@@ -1,0 +1,12 @@
+Summary,Issue Type,Epic Name,Epic Link,Priority,Description
+Business foundation,Epic,Business foundation,,High,Thesis positioning and first offer
+Research and evidence,Epic,Research and evidence,,High,How agents pick tools and what vendors can do about it
+Infrastructure,Epic,Infrastructure,,Medium,Repo tracking and agent workflows
+Write the core thesis (agent-led tool selection),Story,,Business foundation,High,One-page thesis in docs/strategy/thesis.md
+Define ideal customer profile for SaaS vendors,Story,,Business foundation,High,Which vendors feel this first and why
+Draft first service offer and pricing hypothesis,Story,,Business foundation,Medium,Audit / optimization package outline
+Research how coding agents choose libraries and SaaS tools,Story,,Research and evidence,High,Docs training data MCP servers registries llms.txt
+Build an agent-readiness audit checklist for a vendor,Story,,Research and evidence,High,Criteria to score a vendor's agent discoverability
+Run the audit on 3 sample vendors,Story,,Research and evidence,Medium,Findings in docs/research/
+Connect GitHub repo to Jira (smart commits / dev panel),Task,,Infrastructure,Medium,Install GitHub for Jira app on the repo
+Add project repo to Claude project settings,Task,,Infrastructure,Medium,So every thread starts with the repo
