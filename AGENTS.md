@@ -2,6 +2,8 @@
 
 This repo holds the strategy, research and (later) code for Agent Led Growth Optimization.
 
+**Read [`docs/strategy/thesis.md`](docs/strategy/thesis.md) first.** It is the core thesis (north star, problem, audience, bet, success metric, non-goals). Keep work consistent with it, and flag conflicts rather than quietly diverging.
+
 - Work is tracked in Jira project `ALG`. Before starting, find the issue; put its key in the branch name (`ALG-<n>-short-slug`) and commit messages.
 - Write docs in Markdown. Research findings go in `docs/research/`, one file per topic, with sources linked.
 - Record any non-obvious decision as `docs/decisions/YYYY-MM-DD-<slug>.md`: context, decision, consequences.

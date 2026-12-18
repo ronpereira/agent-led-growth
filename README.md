@@ -2,6 +2,8 @@
 
 Helping SaaS vendors adapt to a world where AI tools and coding agents drive tool selection when solutions get built.
 
+Start with the **[core thesis](docs/strategy/thesis.md)**: north star, problem, who it is for, why now, the bet, success metric and non-goals.
+
 ## Layout
 
 | Path | What lives there |
