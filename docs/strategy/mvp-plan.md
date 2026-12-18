@@ -4,7 +4,7 @@ Status: draft for Ron's review, 2026-12-18. Jira: ALG-6. Built on the [core thes
 
 ## The MVP in one paragraph
 
-The MVP is a **baseline readout** that Ron delivers to a SaaS vendor's senior leadership. It shows, on external evidence, how AI tools and coding agents find, choose, connect to and trust the vendor's product across three dimensions: **interoperability, distribution and trust**. It ends with a short ranked list of **recommended optimizations** with owners. The system gathers and scores the evidence; Ron curates it, writes the recommendations and delivers them. Nothing is built for the vendor by the system in the MVP. The readout succeeds when leadership records a decision and engages for a **detailed assessment**. Target from the thesis: 3 of the first 10 readouts convert within 90 days.
+The MVP is a **baseline readout** that Ron delivers to a SaaS vendor's senior leadership. It shows, on external evidence, how AI tools and coding agents find, choose, connect to and trust the vendor's product across three dimensions: **interoperability, distribution and trust**. It ends with a short ranked list of **recommended optimizations** with owners. The system gathers and scores the evidence; Ron curates it, writes the recommendations and delivers them. Nothing is built for the vendor by the system in the MVP; later, Claude recommends and builds the optimizations. The readout succeeds when leadership records a decision and engages for a **detailed assessment**. Target from the thesis: 3 of the first 10 readouts convert within 90 days.
 
 ## The three dimensions
 
@@ -53,29 +53,44 @@ The readout is only worth something if the runs are clean. These rules are part 
 
 Ron's friendly customers. Order them by access to senior leadership, research already on hand, and spread (at least one vendor that already offers agent routes and one that doesn't). Ron to name them.
 
-## The first three weeks: an initial working solution
+## What we build: an operator console outside the Claude apps
 
-Ron's goal is an initial solution in under three weeks. That is realistic if "initial solution" means **the engine running all three stages cleanly for one vendor and producing a reviewed draft readout**, not ten readouts or a polished product. Today is Friday 18 December; the window includes the holidays.
+A standalone web app that Ron operates through a chat interface, and can demo live to a vendor's leadership. It does not live inside the Claude apps. Claude models are used through the API, and later to recommend and build the optimizations themselves.
 
-**Week 1 (21 to 27 December): harness and inputs.**
-- Repo layout: engine (shared) kept apart from per-vendor folders.
-- Clean-run harness for the coding-agent lane (Claude Code run headless, one fresh workspace per run), with the leak check, logging and repeats built in.
-- Readout template and scoring rubric for the three dimensions.
+| Part | What it does |
+|---|---|
+| **Chat console (Ron)** | Ron sets up a vendor and outcome, approves the brief, starts runs, asks questions of the results ("what won instead in stage 1, and why?"), edits recommendations and exports the readout. A model behind the chat calls the engine's tools; it never runs assessments itself. |
+| **Run engine** | Runs each stage as a separate job in a fresh, isolated workspace, given only the approved brief. The chat conversation never reaches a run, so the clean-run rules hold. Drives several AI tools, since the assessment has to test more than one. |
+| **Results store** | Every run's log, scores, recommendations and readout, kept apart per vendor. |
+| **Readout view** | The readout as a page Ron can walk through on a call, with drill-down into the runs behind each finding, plus an export. |
+
+Defaults unless Ron says otherwise: a TypeScript web app with a database and a job queue, on a simple cloud host behind a login.
+
+Later, on the same data: a vendor-facing view where leadership questions its own readout, and an optimization step where Claude drafts and builds the recommended changes (docs, listings, skills, MCP servers) for Ron to review.
+
+## The first three weeks: demo-ready by 8 January
+
+Ron demos to leadership on a call on Friday 8 January. Today is Friday 18 December, and the window includes the holidays. "Initial solution" means **the console running all three stages cleanly for one vendor and showing a reviewed readout**, not ten readouts or a finished product.
+
+**Week 1 (21 to 27 December): engine and harness.**
+- Repo layout: engine kept apart from per-vendor data.
+- Clean-run harness for the first tool (a coding agent run headless, one fresh workspace per run), with the leak check, logging and repeats built in.
+- Results store, scoring rubric for the three dimensions, readout template.
 - Brief and prompt variants for vendor 1, pre-registered.
 
-**Week 2 (28 December to 3 January): run vendor 1.**
-- Stage 1 runs (for example 3 prompt variants × 5 repeats per lane), then stage 2, then stage 3.
-- Second lane: a chat assistant run through its API with web search, using the same harness.
-- Scoring scripts over the logs.
+**Week 2 (28 December to 3 January): console and runs.**
+- Chat console with its tools (set up vendor, approve brief, start runs, query results, edit recommendations).
+- Stage 1, 2 and 3 runs for vendor 1, then the second tool (a chat assistant through its API with web search) on the same harness.
+- Scoring over the logs.
 
-**Week 3 (4 to 8 January): readout and review.**
-- Draft readout for vendor 1 rendered from the scored runs.
-- Ron reviews, spot-checks runs and writes the recommendations.
-- If time allows, start vendor 2 on the same engine to prove it reuses.
+**Week 3 (4 to 8 January): readout and demo.**
+- Readout view and export, built from the scored runs.
+- 5 to 6 January: Ron reviews, spot-checks runs and writes the recommendations.
+- 7 January: dry run of the demo. 8 January: demo.
 
-**Cut from the first three weeks:** more than two lanes; more than one model per lane; automated reading of trust pages beyond what the stage 3 agent finds; dashboards; scheduled re-runs (a re-run is a command, not a schedule yet); pricing; recruiting beyond the friendly customers.
+**Cut from the first three weeks:** more than two tools; more than one model per tool; the vendor-facing view; Claude building optimizations; automated trust-page reading beyond what the stage 3 agent finds; scheduled re-runs; pricing.
 
-**Dependencies:** API credentials and a spending cap for the runs (each stage 1 cell is many agent sessions); Ron's choice of vendor 1 and the outcome brief for it; about two hours of Ron's review in week 3.
+**Dependencies:** an Anthropic API key (and keys for any other tool tested) with a spending cap; a hosting account; Ron's choice of vendor 1 and the outcome brief; about two hours of Ron's review on 5 to 6 January.
 
 ## After the first three weeks
 
@@ -106,10 +121,10 @@ Prices are set after a pricing research pass and the first debriefs.
 
 ## Decisions for Ron
 
-1. Which vendor goes first, and what outcome brief do we give the agent?
-2. Which second lane: a chat assistant through its API (scriptable, so it fits the clean-run rules), or another coding agent?
+1. Which vendor goes first, and what outcome brief do we give the agent? (This is the vendor shown in the 8 January demo, unless the demo uses a different one.)
+2. Which second tool: a chat assistant through its API (scriptable, so it fits the clean-run rules), or another coding agent?
 3. Free baseline readouts for the first friendly customers, or charge from the start?
 
 ## Jira issues to add once approved
 
-Under a new epic "MVP: baseline readouts": clean-run harness; readout template and rubric; vendor 1 brief and prompt variants; vendor 1 stage 1 to 3 runs; second lane; scoring scripts; vendor 1 readout; readouts 2 to 5; recruit vendors to reach 10; pricing test; re-run and impact tracking.
+Under a new epic "MVP: baseline readouts": clean-run harness; results store; chat console; readout view; readout template and rubric; vendor 1 brief and prompt variants; vendor 1 stage 1 to 3 runs; second lane; scoring scripts; vendor 1 readout; readouts 2 to 5; recruit vendors to reach 10; pricing test; re-run and impact tracking.
