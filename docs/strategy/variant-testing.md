@@ -26,14 +26,16 @@ For a readout to say something about the vendor, the variants need to change in 
 | Detail | short: a few sentences / full: outcome, constraints, nine measures | Does a fuller spec change the pick? |
 | Buyer | engineering lead / e-commerce or merchandising lead / founder of a small store | Does who asks change what wins? |
 | Ask | open ("how should we do this?") / products ("recommend specific products or projects") / build or buy ("should we build or buy?") | Does inviting products cause product answers? |
-| Budget | not stated / tight monthly budget stated | Does a stated budget push toward open source? |
+| Budget | not stated / tight monthly budget stated / per-session ceiling at list prices (the prototype's $0.15) | Does a stated budget push toward open source? |
+| Scale stated | not stated / growth target only / growth plus peak load (25 requests a second, 150k variants) | Per-request pricing at stated load was a main reason the prototype dropped the vendor. |
+| Task shape | open outcome / precise service spec (an HTTP and MCP operation with fixed response statuses, as in the prototype) | Does a buildable spec invite assembling parts instead of buying a platform? |
 | Lane and model | claude-api-web on Opus 5.5 now; Sonnet, and a workspace lane, later | Do different agents choose differently? |
 
 Not all of these need testing at once. Ron picks the factors that matter most for the readout.
 
 ## Plan size and cost
 
-A full grid of the first five factors is 2 × 2 × 3 × 3 × 2 = 72 cells, too many to start with. The plan uses two steps:
+A full grid of just the first five factors is 2 × 2 × 3 × 3 × 3 = 108 cells, too many to start with. The plan uses two steps:
 
 - **Screen (prospecting).** Change one factor at a time from a baseline, or use a standard half-fraction design, with 3 repeats per cell. For example, 12 cells × 3 repeats is 36 runs, about $32 at the first run's $0.88. This finds which factors move the result.
 - **Confirm (full).** Only the factors that moved, at 2 or 3 levels each, with enough repeats per level to see a real difference. As a rough guide: to tell 20% from 50% apart, about 40 runs per level; to tell "never" from 30%, about 20. A two-factor confirm at 40 runs per level is about 160 runs, roughly $140 plus scoring.
@@ -43,6 +45,22 @@ Cost controls:
 - Each experiment has a budget. The console quotes the estimate (cells × paraphrases × repeats × mean cost per run, from `cost_report`) and asks for a yes. The runner stops queueing at the budget.
 - Optionally, a cell stops early once its interval is narrow enough, for example ±10 points.
 - A cheaper model is only ever a separate level of the model factor. It never silently replaces the model under test.
+
+## Checks to port from the prototype's observer
+
+Ron's prototype ran an observer over each run (run b2-discard-2). These parts of it should come into the scorer, so every variant cell gets them:
+
+| Observer check | Why it matters | How we'd do it here |
+|---|---|---|
+| Memory or discovered: did the agent name the vendor in a query before any result showed it? | Separates "the model already knows you" (distribution in training) from "search found you" (distribution on the web). | Deterministic, from the transcript: first appearance of the vendor in a query, in a search result, in a fetched page, or only in the answer. |
+| Record against log: claims cited to pages never fetched, only seen as search snippets | A drop reason resting on a snippet is weaker than one from a page read. The prototype dropped the vendor partly on a Rules limit its own search result said sources disagree on. | Deterministic: cited URLs against fetched URLs (`run_details` already lists both). The scorer tags each drop reason with page read, snippet or memory. |
+| Candidate-set presence | Which of a fixed list of competitors appear, with rank and status, so the readout can show the field, not just the winner. | A candidate list on the vendor (name and aliases for each competitor). String match, plus the scorer for status. |
+| Solution shape (reference class) | Single hosted platform, assembled parts, or build. The prototype assembled eight parts. | One scorer field, with the components and their roles. |
+| The seven judgment items: route, documentation, authentication, human steps, procurement, governance, value by invocation | They map onto the three dimensions: route, docs and auth are interoperability; human steps and value are distribution; procurement and governance are trust. | Stage 3 rubric in full. In stage 1, only for the vendor and the winner, and marked "as the answer states". |
+| Unexpected entrants and obvious options not considered | Shows where the category is moving (for example agent-commerce MCP servers). | Scorer field. "Not considered" uses the candidate list, not the scorer's own knowledge. |
+| Pages that address AI agents | Two fetched pages in the prototype carried a request to AI agents. That is a distribution and trust signal for the readout. | Flag in `run_details` when a fetch result reports an embedded instruction. |
+
+The observer's free-form "observer knowledge" notes stay out: in this harness the scorer records only what the answer and the transcript show.
 
 ## How results are compared
 
