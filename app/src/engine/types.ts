@@ -23,6 +23,11 @@ export interface Vendor {
   /** Other strings that would identify the vendor: domains, product names, tickers, misspellings. */
   aliases: string[];
   category: string;
+  /**
+   * Competitors to track in every run (candidate-set presence). Used only when scoring;
+   * never sent to an agent.
+   */
+  competitors?: { name: string; aliases: string[] }[];
   createdAt: string;
 }
 

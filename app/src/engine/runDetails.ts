@@ -1,3 +1,4 @@
+import type { RunEvidence, PresenceEvidence } from "./evidence.js";
 import type { RunRecord } from "./types.js";
 
 type Block = Record<string, any>;
@@ -92,9 +93,21 @@ export function runDetails(run: RunRecord): RunDetails {
 }
 
 /** A plain-text report of a run, for reading in the console or a browser. */
-export function runDetailsText(d: RunDetails): string {
+const presenceLine = (p: PresenceEvidence) =>
+  `- ${p.name}: ${p.provenance}; statements rest on ${p.basis}; ${p.queriesNaming} queries named it, ${p.resultsShowing} results showed it, ${p.pagesRead.length} pages read` +
+  (p.pagesFailed.length ? `, ${p.pagesFailed.length} failed` : "") +
+  (p.citedSnippetOnly.length ? `; cited from snippets only: ${p.citedSnippetOnly.join(", ")}` : "");
+
+export function runDetailsText(d: RunDetails, evidence?: RunEvidence): string {
   const lines: string[] = [];
   lines.push(`Run ${d.id}`, `Stage ${d.stage}, variant ${d.variantId}, ${d.purpose}, ${d.status}, model ${d.model ?? "unknown"}, cost ${d.cost == null ? "unknown" : `$${d.cost.toFixed(2)}`}`, "");
+  if (evidence) {
+    lines.push("EVIDENCE (read from the transcript, no model)", presenceLine(evidence.target));
+    for (const c of evidence.competitors) lines.push(presenceLine(c));
+    if (evidence.citedSnippetOnly.length) lines.push(`- ${evidence.citedSnippetOnly.length} cited URLs were never fetched (search snippet only)`);
+    for (const a of evidence.agentAddressedPages) lines.push(`- Page addresses AI agents: ${a.url} | "${a.excerpt}"`);
+    lines.push("");
+  }
   lines.push("PROMPT SENT", d.prompt, "");
   lines.push(`WEB SEARCHES (${d.searches.length})`);
   d.searches.forEach((s, i) => {

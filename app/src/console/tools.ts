@@ -7,8 +7,9 @@ import { chatOutcome } from "../engine/cases.js";
 import { buildRunInput } from "../engine/inputs.js";
 import { checkForLeaks } from "../engine/leakCheck.js";
 import type { Runner } from "../engine/runner.js";
+import { runEvidence } from "../engine/evidence.js";
 import { runDetails, runDetailsText } from "../engine/runDetails.js";
-import { scoreRun } from "../engine/scorer.js";
+import { RUBRIC_VERSION, scoreRun } from "../engine/scorer.js";
 import { summarizeCosts, summarizeStage1 } from "../engine/summary.js";
 import type { PromptVariant, Stage } from "../engine/types.js";
 import type { Store } from "../store/store.js";
@@ -18,6 +19,8 @@ export interface ToolContext {
   runner: Runner;
   casesDir: string;
 }
+
+const Competitor = z.object({ name: z.string(), aliases: z.array(z.string()).describe("Domains, product names, misspellings.") });
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const json = (v: unknown) => JSON.stringify(v, null, 2);
@@ -41,11 +44,25 @@ export function consoleTools(ctx: ToolContext) {
         name: z.string(),
         aliases: z.array(z.string()),
         category: z.string().describe("The category the buyer would think in, for example 'e-commerce search'."),
+        competitors: z.array(Competitor).optional().describe("Competitors to track in every run. Used only when scoring; never sent to an agent."),
       }),
-      run: async ({ name, aliases, category }) => {
-        const vendor = { id: slug(name), name, aliases, category, createdAt: new Date().toISOString() };
+      run: async ({ name, aliases, category, competitors }) => {
+        const existing = await store.getVendor(slug(name));
+        const vendor = { id: slug(name), name, aliases, category, competitors: competitors ?? existing?.competitors ?? [], createdAt: existing?.createdAt ?? new Date().toISOString() };
         await store.upsertVendor(vendor);
         return json(vendor);
+      },
+    }),
+
+    betaZodTool({
+      name: "set_competitors",
+      description: "Set the competitors tracked for a vendor (candidate-set presence): name and aliases for each. Replaces the list. Used only when scoring; never sent to an agent. Re-score runs afterwards to apply it.",
+      inputSchema: z.object({ vendor_id: z.string(), competitors: z.array(Competitor) }),
+      run: async ({ vendor_id, competitors }) => {
+        const vendor = await store.getVendor(vendor_id);
+        if (!vendor) return `No vendor ${vendor_id}.`;
+        await store.upsertVendor({ ...vendor, competitors });
+        return json({ vendor: vendor.id, competitors: competitors.map((c) => c.name) });
       },
     }),
 
@@ -192,13 +209,15 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "score_runs",
-      description: "Score completed, unscored runs for a vendor and stage with the rubric. Runs in a separate step from the runs themselves.",
-      inputSchema: z.object({ vendor_id: z.string(), stage: z.number().int() }),
-      run: async ({ vendor_id, stage }) => {
+      description: "Score completed runs for a vendor and stage with the rubric, in a separate step from the runs. By default only unscored runs; with rescore, also runs scored with an older rubric version. Scoring calls the API and costs money (about $0.02 a run so far): say how many runs it will score first.",
+      inputSchema: z.object({ vendor_id: z.string(), stage: z.number().int(), rescore: z.boolean().optional().describe("Also re-score runs scored with an older rubric version.") }),
+      run: async ({ vendor_id, stage, rescore }) => {
         const vendor = await store.getVendor(vendor_id);
         if (!vendor) return `No vendor ${vendor_id}.`;
         const runs = (await store.listRuns({ vendorId: vendor_id, stage })).filter((r) => r.status === "completed");
-        const scored = new Set((await store.listScores(runs.map((r) => r.id))).map((s) => s.runId));
+        const scored = new Set(
+          (await store.listScores(runs.map((r) => r.id))).filter((s) => !rescore || s.scorer.rubricVersion === RUBRIC_VERSION).map((s) => s.runId),
+        );
         let ok = 0;
         const errors: string[] = [];
         for (const r of runs.filter((r) => !scored.has(r.id))) {
@@ -219,7 +238,8 @@ export function consoleTools(ctx: ToolContext) {
       inputSchema: z.object({ vendor_id: z.string() }),
       run: async ({ vendor_id }) => {
         const runs = await store.listRuns({ vendorId: vendor_id, stage: 1 });
-        return json(summarizeStage1(runs, await store.listScores(runs.map((r) => r.id))));
+        const vendor = await store.getVendor(vendor_id);
+        return json(summarizeStage1(runs, await store.listScores(runs.map((r) => r.id)), vendor ?? undefined));
       },
     }),
 
@@ -252,7 +272,8 @@ export function consoleTools(ctx: ToolContext) {
       run: async ({ run_id, max_chars }) => {
         const r = await store.getRun(run_id);
         if (!r) return `No run ${run_id}.`;
-        const text = runDetailsText(runDetails(r));
+        const vendor = await store.getVendor(r.vendorId);
+        const text = runDetailsText(runDetails(r), vendor ? runEvidence(r, vendor) : undefined);
         const limit = max_chars ?? 20000;
         return text.length > limit ? `${text.slice(0, limit)}\n\n[cut at ${limit} characters; the full report is at /api/runs/${run_id}/details]` : text;
       },

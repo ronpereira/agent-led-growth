@@ -48,6 +48,8 @@ Cost controls:
 
 ## Checks to port from the prototype's observer
 
+Status: ported into the scorer in rubric 2026-12-18.2 (see `app/README.md`, "Evidence from the transcript").
+
 Ron's prototype ran an observer over each run (run b2-discard-2). These parts of it should come into the scorer, so every variant cell gets them:
 
 | Observer check | Why it matters | How we'd do it here |

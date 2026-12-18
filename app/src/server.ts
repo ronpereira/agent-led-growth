@@ -7,6 +7,7 @@ import { basicAuth } from "hono/basic-auth";
 import { chatTurn } from "./console/chat.js";
 import { createClaudeApiLane } from "./engine/lanes/claudeApi.js";
 import { Runner } from "./engine/runner.js";
+import { runEvidence } from "./engine/evidence.js";
 import { runDetails, runDetailsText } from "./engine/runDetails.js";
 import { summarizeCosts, summarizeStage1 } from "./engine/summary.js";
 import { storeFromEnv } from "./store/fileStore.js";
@@ -52,7 +53,8 @@ app.post("/api/chat", async (c) => {
 app.get("/api/vendors", async (c) => c.json(await store.listVendors()));
 app.get("/api/vendors/:id/stage1", async (c) => {
   const runs = await store.listRuns({ vendorId: c.req.param("id"), stage: 1 });
-  return c.json(summarizeStage1(runs, await store.listScores(runs.map((r) => r.id))));
+  const vendor = await store.getVendor(c.req.param("id"));
+  return c.json(summarizeStage1(runs, await store.listScores(runs.map((r) => r.id)), vendor ?? undefined));
 });
 app.get("/api/vendors/:id/costs", async (c) => {
   const runs = await store.listRuns({ vendorId: c.req.param("id") });
@@ -61,7 +63,9 @@ app.get("/api/vendors/:id/costs", async (c) => {
 app.get("/api/runs/:id/details", async (c) => {
   const run = await store.getRun(c.req.param("id"));
   if (!run) return c.text("not found", 404);
-  return c.req.query("format") === "json" ? c.json(runDetails(run)) : c.text(runDetailsText(runDetails(run)));
+  const vendor = await store.getVendor(run.vendorId);
+  const evidence = vendor ? runEvidence(run, vendor) : undefined;
+  return c.req.query("format") === "json" ? c.json({ ...runDetails(run), evidence }) : c.text(runDetailsText(runDetails(run), evidence));
 });
 app.get("/api/runs/:id", async (c) => {
   const run = await store.getRun(c.req.param("id"));
