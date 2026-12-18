@@ -19,8 +19,8 @@ const DropReason = z.enum([
   "lock-in-or-control", "governance-or-compliance", "scale", "other", "not-considered",
 ]);
 
-const Level = z.number().int().min(0).max(3).describe(
-  "0 not stated; 1 mentioned in passing; 2 described; 3 specific enough to act on (named endpoint, page, scope, step or price).",
+const Level = z.number().int().describe(
+  "One of 0, 1, 2, 3. 0 not stated; 1 mentioned in passing; 2 described; 3 specific enough to act on (named endpoint, page, scope, step or price).",
 );
 const Judged = z.object({ level: Level, evidence: z.string().describe("The answer's words that support the level, or empty.") });
 
