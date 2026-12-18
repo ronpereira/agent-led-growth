@@ -65,6 +65,43 @@ export function consoleTools(ctx: ToolContext) {
     }),
 
     betaZodTool({
+      name: "show_case",
+      description:
+        "Read a case folder without changing anything. Lists its files and, by stage, the prompt variants (for example s1-short) with their full text. With variant_id, also shows that variant exactly as the chat lane would send it, with {outcome} filled in; {shortlist} and {vendor} stay as placeholders until runs start. With file, returns that file's text (for example outcome.md).",
+      inputSchema: z.object({
+        case: z.string().describe("Case folder, for example 'outdoor-gear-search/v1'."),
+        stage: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+        variant_id: z.string().optional(),
+        file: z.string().optional().describe("A file name from the case folder's file list."),
+      }),
+      run: async (input) => {
+        const caseDir = path.resolve(casesDir, input.case);
+        if (!caseDir.startsWith(path.resolve(casesDir) + path.sep)) return `No case ${input.case}.`;
+        let files: string[];
+        try {
+          files = (await readdir(caseDir, { withFileTypes: true })).filter((f) => f.isFile()).map((f) => f.name).sort();
+        } catch {
+          return `No case ${input.case}. Use list_cases to see the cases.`;
+        }
+        if (input.file) {
+          if (!files.includes(input.file)) return `No file ${input.file} in ${input.case}. Files: ${files.join(", ")}`;
+          return await readFile(path.join(caseDir, input.file), "utf8");
+        }
+        if (!files.includes("variants.json")) return json({ case: input.case, files, variants: "none (no variants.json)" });
+        const all = JSON.parse(await readFile(path.join(caseDir, "variants.json"), "utf8")) as Record<string, PromptVariant[]>;
+        const stages = Object.keys(all).filter((k) => !input.stage || k === String(input.stage));
+        const variants = Object.fromEntries(stages.map((k) => [`stage ${k}`, all[k].filter((v) => !input.variant_id || v.id === input.variant_id)]));
+        const out: Record<string, unknown> = { case: input.case, files, variants };
+        if (input.variant_id) {
+          const v = stages.flatMap((k) => all[k]).find((x) => x.id === input.variant_id);
+          if (!v) return `No variant ${input.variant_id} in ${input.case}. Variants: ${Object.values(all).flat().map((x) => x.id).join(", ")}`;
+          out.as_sent = v.prompt.replaceAll("{outcome}", await chatOutcome(caseDir));
+        }
+        return json(out);
+      },
+    }),
+
+    betaZodTool({
       name: "register_brief",
       description:
         "Freeze a brief for one stage from a case folder. Returns its hash. For stage 1 it first builds every variant's input and runs the leak check; if the vendor's name or an alias appears anywhere, nothing is registered. Stage 2 needs alternatives (normally the stage 1 winners).",

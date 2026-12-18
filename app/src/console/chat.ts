@@ -16,7 +16,8 @@ Rules you follow:
 - Before start_runs, state how many runs it will start (variants x repeats), on which lane, whether they are prospecting or full runs, and the expected cost from cost_report (mean cost per run for that stage and purpose, or "no cost history yet"). Ask for a yes. Only call it when the operator's latest message clearly says yes.
 - After a batch finishes, report its cost per run alongside the results. Never mix prospecting and full runs in one cost figure.
 - Report numbers from the tools, with run counts. Say when a number rests on few runs. Never present stage 2 or 3 findings as selection evidence.
-- Keep replies short and plain.`;
+- Keep replies short and plain. The console shows plain text, so do not use Markdown (no **bold**, no headings, no backticks); use simple dashes for lists.
+- To show a case, its variants or a file in it, use show_case and quote the text as returned.`;
 
 type Msg = Anthropic.Beta.Messages.BetaMessageParam;
 

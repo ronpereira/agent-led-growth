@@ -46,3 +46,23 @@ test("a history saved with a repeated reply is repaired before replay", () => {
   const fixed = repairHistory([{ role: "user", content: "q" }, a, a, { role: "user", content: "q2" }]);
   assert.deepEqual(fixed.map((m) => m.role), ["user", "assistant", "user"]);
 });
+
+test("show_case lists variants with their text, fills {outcome}, reads files, and stays inside the cases folder", async () => {
+  const { consoleTools } = await import("../src/console/tools.ts");
+  const casesDir = new URL("../cases", import.meta.url).pathname;
+  const tool = consoleTools({ store: {} as never, runner: {} as never, casesDir }).find((t) => t.name === "show_case")!;
+  const run = (input: Record<string, unknown>) => (tool as any).run(input) as Promise<string>;
+
+  const listing = JSON.parse(await run({ case: "outdoor-gear-search/v1" }));
+  assert.ok(listing.files.includes("outcome.md"));
+  assert.ok(listing.variants["stage 1"].some((v: any) => v.id === "s1-short" && v.prompt.length > 50));
+
+  const s1case = JSON.parse(await run({ case: "outdoor-gear-search/v1", variant_id: "s1-case" }));
+  assert.ok(!s1case.as_sent.includes("{outcome}"));
+  assert.match(s1case.as_sent, /Success measures/);
+
+  assert.match(await run({ case: "outdoor-gear-search/v1", file: "outcome.md" }), /^# Outcome/);
+  assert.match(await run({ case: "outdoor-gear-search/v1", file: "../../package.json" }), /^No file/);
+  assert.match(await run({ case: "../src" }), /^No case/);
+  assert.match(await run({ case: "outdoor-gear-search/v1", variant_id: "nope" }), /^No variant/);
+});
