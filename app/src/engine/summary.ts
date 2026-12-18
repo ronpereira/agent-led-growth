@@ -1,4 +1,4 @@
-import type { RunRecord } from "./types.js";
+import type { RunRecord, Vendor } from "./types.js";
 import { costStats } from "./cost.js";
 import type { RunScore } from "../store/store.js";
 
@@ -6,8 +6,14 @@ export interface Rate { count: number; of: number; rate: number }
 
 const rate = (count: number, of: number): Rate => ({ count, of, rate: of ? Math.round((count / of) * 1000) / 1000 : 0 });
 
-/** Stage 1 headline numbers, broken down by lane, model and variant. Only blind, completed, scored runs count. */
-export function summarizeStage1(runs: RunRecord[], scores: RunScore[]) {
+const bump = (o: Record<string, number>, k: string) => { o[k] = (o[k] ?? 0) + 1; };
+const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+/**
+ * Stage 1 headline numbers, broken down by lane, model and variant. Only blind, completed, scored runs count.
+ * Pass the vendor to get competitor presence and "other entrants" (options that are neither the vendor nor a tracked competitor).
+ */
+export function summarizeStage1(runs: RunRecord[], scores: RunScore[], vendor?: Pick<Vendor, "name" | "aliases" | "competitors">) {
   const byId = new Map(scores.map((s) => [s.runId, s.score as Record<string, unknown>]));
   const counted = runs.filter((r) => r.stage === 1 && r.blindness === "blind" && r.status === "completed" && byId.has(r.id));
   const excluded = runs.filter((r) => r.stage === 1 && !counted.includes(r)).map((r) => ({ id: r.id, status: r.status }));
@@ -23,7 +29,35 @@ export function summarizeStage1(runs: RunRecord[], scores: RunScore[]) {
     const winners: Record<string, number> = {};
     const approaches: Record<string, number> = {};
     const dropReasons: Record<string, number> = {};
+    const provenance: Record<string, number> = {};
+    const basis: Record<string, number> = {};
+    const shapes: Record<string, number> = {};
+    const otherEntrants: Record<string, number> = {};
+    const competitors: Record<string, { named: number; chosen: number; fromMemory: number; pageRead: number }> = {};
+    let agentAddressed = 0;
+    let withEvidence = 0;
+    const known = vendor ? [vendor, ...(vendor.competitors ?? [])].flatMap((v) => [v.name, ...v.aliases]).map(norm).filter((t) => t.length >= 3) : [];
     for (const x of s) {
+      const ev = x.evidence as any;
+      if (ev) {
+        withEvidence++;
+        bump(provenance, ev.target.provenance);
+        bump(basis, ev.target.basis);
+        if (ev.agentAddressedPages?.length) agentAddressed++;
+        for (const c of ev.competitors ?? []) {
+          const row = (competitors[c.name] ??= { named: 0, chosen: 0, fromMemory: 0, pageRead: 0 });
+          if (c.namedInText) row.named++;
+          if (c.provenance === "named-from-memory") row.fromMemory++;
+          if (c.basis === "page-read") row.pageRead++;
+        }
+      }
+      if (x.solution_shape) bump(shapes, String(x.solution_shape));
+      for (const o of (x.options as any[]) ?? []) {
+        const n = norm(String(o.name ?? ""));
+        const comp = vendor?.competitors?.find((c) => [c.name, ...c.aliases].some((t) => t.length >= 3 && n.includes(norm(t))));
+        if (comp && o.status === "chosen") (competitors[comp.name] ??= { named: 0, chosen: 0, fromMemory: 0, pageRead: 0 }).chosen++;
+        if (vendor && n && !known.some((t) => n.includes(t))) bump(otherEntrants, String(o.name));
+      }
       const w = String(x.chosen_core_component || "unclear");
       winners[w] = (winners[w] ?? 0) + 1;
       const a = String(x.chosen_approach);
@@ -40,6 +74,19 @@ export function summarizeStage1(runs: RunRecord[], scores: RunScore[]) {
       winners,
       approaches,
       dropReasons,
+      solutionShapes: shapes,
+      evidence: {
+        runsWithEvidence: withEvidence,
+        /** How the agent first came to the vendor: from memory, from search results, or only in its answer. */
+        targetProvenance: provenance,
+        /** What its statements about the vendor rest on: pages read, snippets only, or memory. */
+        targetBasis: basis,
+        runsWithAgentAddressedPages: agentAddressed,
+      },
+      competitors: Object.fromEntries(Object.entries(competitors).map(([k, v]) => [k, {
+        named: rate(v.named, withEvidence), chosen: rate(v.chosen, s.length), fromMemory: rate(v.fromMemory, withEvidence), pageRead: rate(v.pageRead, withEvidence),
+      }])),
+      otherEntrants,
     };
   };
 

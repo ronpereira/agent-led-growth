@@ -23,6 +23,17 @@ A standalone web app that Ron operates through a chat interface. It runs the thr
 7. **Separate scoring.** A scorer reads the finished answer afterwards (`scorer.ts`). Name mentions are counted by string match, not by the model.
 8. **Stages kept apart.** Each run carries its stage and blindness; the stage 1 summary counts only blind, completed, scored runs.
 
+## Evidence from the transcript
+
+Scoring adds evidence read straight from each run's transcript, with no model (`engine/evidence.ts`), ported from the prototype's observer:
+
+- **Memory or search:** whether the agent named the vendor in a query (or fetched its page) before any search result showed it, found it in results, or named it only in its answer.
+- **Basis:** whether what it says about the vendor rests on pages it read, search snippets only, or memory, and which cited URLs were never fetched.
+- **Competitors:** the same for each tracked competitor (`set_competitors`; used only when scoring, never sent to an agent).
+- **Pages that address AI agents**, flagged with an excerpt.
+
+The rubric (version 2026-12-18.2) also records every option with its status, the solution shape (single platform, assembled, build) and the prototype's seven judgment items for the vendor and the winner, scored only from what the answer states. `score_runs` with `rescore` re-scores runs scored under an older rubric.
+
 ## Cost per run
 
 Every run is tagged `prospecting` (a small, cheap first look at a vendor) or `full` (the repeated runs a readout is built on). After a run, its cost is estimated at list prices from the token and web-search counts the API reports, and stored with the price-table version (`engine/cost.ts`). Scoring cost is stored with each score. Ask the console for a cost report, or open `/api/vendors/<id>/costs`: total, mean, min and max per run, by purpose and stage, then by lane, model and variant. Before starting a batch, the console quotes the expected cost from past runs of the same stage and purpose. No budgets are enforced yet.
