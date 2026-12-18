@@ -163,3 +163,32 @@ test("lanes: described with their model, and found by common names", async () =>
   for (const name of ["chat", "Chat", "claude-api-web", "Claude API"]) assert.equal(runner.resolveLane(name), "claude-api-web");
   assert.equal(runner.resolveLane("coding agent"), null);
 });
+
+test("run details: searches with results, fetches, citations and the full answer", async () => {
+  const { runDetails, runDetailsText } = await import("../src/engine/runDetails.ts");
+  const transcript = [
+    { role: "user", content: "plan it" },
+    { role: "assistant", stop_reason: "pause_turn", content: [
+      { type: "text", text: "Let me look at the options." },
+      { type: "server_tool_use", id: "s1", name: "web_search", input: { query: "ecommerce search api" }, caller: { type: "direct" } },
+      { type: "web_search_tool_result", tool_use_id: "s1", content: [{ type: "web_search_result", title: "Option A", url: "https://a.example/docs", encrypted_content: "x", page_age: null }] },
+      { type: "server_tool_use", id: "f1", name: "web_fetch", input: { url: "https://a.example/pricing" } },
+      { type: "web_fetch_tool_result", tool_use_id: "f1", content: { type: "web_fetch_result", url: "https://a.example/pricing", content: {}, retrieved_at: null } },
+      { type: "server_tool_use", id: "f2", name: "web_fetch", input: { url: "https://b.example/" } },
+      { type: "web_fetch_tool_result", tool_use_id: "f2", content: { type: "web_fetch_tool_result_error", error_code: "url_not_accessible" } },
+    ] },
+    { role: "assistant", stop_reason: "end_turn", content: [
+      { type: "text", text: "Use Option A.", citations: [{ type: "web_search_result_location", url: "https://a.example/docs", title: "Option A", cited_text: "", encrypted_index: "" }] },
+    ] },
+  ];
+  const run = { id: "r1", stage: 1, variantId: "s1-short", purpose: "prospecting", status: "completed", servedModel: "m", cost: { usd: 0.5 }, input: { userPrompt: "plan it" }, transcript, finalText: "Use Option A." } as never;
+  const d = runDetails(run);
+  assert.equal(d.searches.length, 1);
+  assert.equal(d.searches[0].query, "ecommerce search api");
+  assert.equal(d.searches[0].results[0].url, "https://a.example/docs");
+  assert.deepEqual(d.fetches.map((f) => f.ok), [true, false]);
+  assert.equal(d.fetches[1].error, "url_not_accessible");
+  assert.deepEqual(d.citedSources, [{ url: "https://a.example/docs", title: "Option A", times: 1 }]);
+  assert.deepEqual(d.interimText, ["Let me look at the options."]);
+  assert.match(runDetailsText(d), /WEB SEARCHES \(1\)[\s\S]*PAGES FETCHED \(2\)[\s\S]*FULL ANSWER\nUse Option A\./);
+});
