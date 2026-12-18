@@ -43,6 +43,8 @@ export function createClaudeApiLane(opts: ClaudeApiLaneOptions = {}): Lane {
 
   return {
     config,
+    description: `Chat assistant: ${model} through the Claude API with web search and web fetch, effort ${effort}. One message per run, no system prompt, no memory, no files.`,
+    aliases: ["chat", "chat assistant", "claude", "claude chat", "claude api", "api", "web"],
     toolsForLog: () => tools,
     async run(input: RunInput): Promise<LaneResult> {
       client ??= new Anthropic();

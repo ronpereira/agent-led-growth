@@ -149,13 +149,20 @@ export function consoleTools(ctx: ToolContext) {
     }),
 
     betaZodTool({
+      name: "list_lanes",
+      description: "List the lanes runs can use: each lane's name, what it is, the pinned model, its settings and other names it answers to (for example 'chat').",
+      inputSchema: z.object({}),
+      run: async () => json(runner.describeLanes()),
+    }),
+
+    betaZodTool({
       name: "start_runs",
       description:
         "Start a batch of runs: every chosen variant of a registered brief, repeated N times, on one lane. This spends API money. Before calling it, tell the operator how many runs it will start, whether they are prospecting or full runs, and the expected cost from cost_report's mean cost per run for the same stage and purpose (or say there is no cost history yet); then get a clear yes in their latest message. Returns immediately; runs continue in the background.",
       inputSchema: z.object({
         vendor_id: z.string(),
         brief_hash: z.string(),
-        lane: z.string(),
+        lane: z.string().describe("A lane name from list_lanes, or one of its other names such as 'chat'."),
         purpose: z.enum(["prospecting", "full"]).describe("prospecting: a small, cheap first look at a vendor. full: the repeated runs a readout is built on."),
         repeats: z.number().int().min(1).max(50),
         variant_ids: z.array(z.string()).optional(),
@@ -166,7 +173,7 @@ export function consoleTools(ctx: ToolContext) {
           input.lane,
         );
         handle.done.catch(() => undefined);
-        return json({ started: handle.runIds.length, runIds: handle.runIds, lanes: runner.laneNames() });
+        return json({ started: handle.runIds.length, lane: runner.resolveLane(input.lane), runIds: handle.runIds });
       },
     }),
 

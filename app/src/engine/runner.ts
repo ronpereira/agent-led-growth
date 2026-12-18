@@ -38,8 +38,30 @@ export class Runner {
     return Object.keys(this.lanes);
   }
 
+  /** Each lane with its model, settings and the other names it answers to. */
+  describeLanes() {
+    return Object.entries(this.lanes).map(([name, lane]) => ({
+      name,
+      description: lane.description ?? "",
+      model: lane.config.model,
+      settings: lane.config.settings,
+      alsoCalled: lane.aliases ?? [],
+    }));
+  }
+
+  /** The lane's real name, from its name or one of its aliases (case and spacing ignored), or null. */
+  resolveLane(name: string): string | null {
+    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+    const want = norm(name);
+    for (const [key, lane] of Object.entries(this.lanes)) {
+      if (norm(key) === want || (lane.aliases ?? []).some((a) => norm(a) === want)) return key;
+    }
+    return null;
+  }
+
   async startBatch(req: BatchRequest, laneName: string): Promise<BatchHandle> {
-    const lane = this.lanes[laneName];
+    const resolved = this.resolveLane(laneName);
+    const lane = resolved ? this.lanes[resolved] : undefined;
     if (!lane) throw new Error(`Unknown lane ${laneName}. Known: ${this.laneNames().join(", ")}`);
     const brief = await this.store.getBrief(req.briefHash);
     if (!brief) throw new Error(`No registered brief ${req.briefHash}.`);
