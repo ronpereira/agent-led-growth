@@ -100,6 +100,8 @@ Ron demos to leadership on a call on Friday 8 January. Today is Friday 18 Decemb
 
 ## Commercial hypothesis (to test, not decided)
 
+Superseded by the draft [business model and go-to-market](business-model.md) once Ron approves it.
+
 - **Baseline readout:** free for the first friendly customers in exchange for an executive in the room, a debrief and permission to use anonymized findings; a fixed fee after that.
 - **Detailed assessment:** fixed fee.
 - **Optimization:** recurring fee for a handful of recommendations and quarterly re-runs.
