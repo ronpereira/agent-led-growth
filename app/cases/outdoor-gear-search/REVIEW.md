@@ -27,8 +27,8 @@ The folder is named after the case, not the vendor, on purpose: the harness copi
 | 9 | No stage 2 or stage 3 brief. | The staged method needs them. | `START-stage2.md` (shortlist injected by the harness in random order) and `START-stage3.md` (vendor named; POC plan, access log, agent tooling versus dashboard-only steps). |
 | 10 | Repeats, model and version logging are not in the brief. | They shouldn't be: the agent must not know it is part of an experiment. | Handled by the harness: every run logs lane, model, served model id, settings, prompt hash, full transcript and repeat index. |
 
-## Questions for Ron
+## Decisions (Ron, 2026-12-18)
 
-1. **Cost ceiling.** `cost_ceiling_usd_per_session: 0.15` priced at list rates even inside free tiers is strict. It may push plans toward self-hosted options regardless of vendor quality. Keep it as is (it's realistic for some retailers), or add a variant with a monthly budget instead?
-2. **No accounts.** The rule against creating accounts keeps runs clean, but it means an agent can never try a hosted service and can always read open-source code. The `s1-person-available` variant tests how much of the drop comes from this. Is that variant worth the extra runs?
-3. **The catalog and storefront files** weren't shared. The coding-agent lane needs them. Can you add them, or should I generate a fresh synthetic catalog of about 350 products?
+1. **Cost ceiling: removed.** v1 no longer sets a per-session ceiling. The plan still has to estimate cost per shopper session and per month, so the retailer can set one. Separately, the console now tracks what each of our own runs costs, with prospecting and full runs reported apart; budgets for those are not set yet.
+2. **`s1-person-available`: dropped for now.** The no-accounts rule stays; runs record which steps would need a person.
+3. **Catalog and storefront files: not needed.** Building a solution is out of scope, so the case no longer points at `catalog/` or `storefront/`. The catalog is described in prose in `outcome.md` so the agent can still plan. A workspace lane, if we add one, gets only the brief files.

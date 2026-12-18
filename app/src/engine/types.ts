@@ -88,8 +88,16 @@ export type RunStatus =
   | "refused"
   | "error";
 
+/**
+ * Why a run was started. Prospecting runs are a small, cheap first look at a vendor;
+ * full runs are the repeated runs a readout is built on. Costs are reported separately.
+ */
+export type RunPurpose = "prospecting" | "full";
+
 export interface RunRecord {
   id: string;
+  /** Missing on runs recorded before purposes existed. */
+  purpose?: RunPurpose;
   vendorId: string;
   briefHash: string;
   stage: Stage;
@@ -108,6 +116,8 @@ export interface RunRecord {
   servedModel: string | null;
   stopReason: string | null;
   usage: Record<string, unknown> | null;
+  /** Estimated cost of the run at list prices (see engine/cost.ts). */
+  cost?: import("./cost.js").CostEstimate | null;
   error: string | null;
   queuedAt: string;
   startedAt: string | null;

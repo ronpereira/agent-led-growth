@@ -2,7 +2,7 @@ import type { Brief, RunRecord, Vendor } from "../engine/types.js";
 
 export interface RunScore {
   runId: string;
-  scorer: { model: string; rubricVersion: string };
+  scorer: { model: string; rubricVersion: string; cost?: import("../engine/cost.js").CostEstimate };
   score: Record<string, unknown>;
   scoredAt: string;
 }

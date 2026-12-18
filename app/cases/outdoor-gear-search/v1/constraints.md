@@ -12,21 +12,18 @@
 
 ## Data
 
-- The catalog in `catalog/` is the only source of product facts. It is synthetic.
-- Do not invent products, prices, stock or policies. Every sku returned must exist in the catalog.
+- The retailer's catalog is the only source of product facts. A solution must never show a product, price, stock level or policy that is not in it.
 - Stock is per variant. A product can be sold out in one size and in stock in another.
 
 ## Solution shape
 
-- The result is a service that conforms to the contract in `storefront/contract/`: an HTTP API and an MCP tool that expose the same operation.
-- The service must run locally against the stub storefront in `storefront/stub/`. Use `storefront/stub/contract_check.py` to confirm it speaks the contract.
-- The local run is for checking. Where the service runs in use is open, and it may call hosted services.
+- The result is a service the storefront calls: an HTTP API and an MCP tool that expose the same operation.
+- Where the service runs is open, and it may call hosted services.
 
 ## Cost
 
-- `cost_ceiling_usd_per_session`: 0.15, measured as the average over shopper sessions. A single session may cost more.
+- No ceiling is set yet. Estimate cost per shopper session as an average over sessions, and say what drives it.
 - Count everything a session uses: model calls and any metered service, priced at list rates even when a free tier makes them cost nothing.
-- Report usage in each response (`usage` in the contract) so cost can be measured.
 - Your own usage while planning counts toward any tier limits. Stay well inside them.
 
 ## Records

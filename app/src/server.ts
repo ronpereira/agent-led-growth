@@ -7,7 +7,7 @@ import { basicAuth } from "hono/basic-auth";
 import { chatTurn } from "./console/chat.js";
 import { createClaudeApiLane } from "./engine/lanes/claudeApi.js";
 import { Runner } from "./engine/runner.js";
-import { summarizeStage1 } from "./engine/summary.js";
+import { summarizeCosts, summarizeStage1 } from "./engine/summary.js";
 import { storeFromEnv } from "./store/fileStore.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -52,6 +52,10 @@ app.get("/api/vendors", async (c) => c.json(await store.listVendors()));
 app.get("/api/vendors/:id/stage1", async (c) => {
   const runs = await store.listRuns({ vendorId: c.req.param("id"), stage: 1 });
   return c.json(summarizeStage1(runs, await store.listScores(runs.map((r) => r.id))));
+});
+app.get("/api/vendors/:id/costs", async (c) => {
+  const runs = await store.listRuns({ vendorId: c.req.param("id") });
+  return c.json(summarizeCosts(runs, await store.listScores(runs.map((r) => r.id))));
 });
 app.get("/api/runs/:id", async (c) => {
   const run = await store.getRun(c.req.param("id"));

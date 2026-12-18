@@ -8,7 +8,7 @@ import { buildRunInput } from "../engine/inputs.js";
 import { checkForLeaks } from "../engine/leakCheck.js";
 import type { Runner } from "../engine/runner.js";
 import { scoreRun } from "../engine/scorer.js";
-import { summarizeStage1 } from "../engine/summary.js";
+import { summarizeCosts, summarizeStage1 } from "../engine/summary.js";
 import type { PromptVariant, Stage } from "../engine/types.js";
 import type { Store } from "../store/store.js";
 
@@ -114,17 +114,18 @@ export function consoleTools(ctx: ToolContext) {
     betaZodTool({
       name: "start_runs",
       description:
-        "Start a batch of runs: every chosen variant of a registered brief, repeated N times, on one lane. This spends API money. Only call it after telling the operator how many runs it will start and getting a clear yes in their latest message. Returns immediately; runs continue in the background.",
+        "Start a batch of runs: every chosen variant of a registered brief, repeated N times, on one lane. This spends API money. Before calling it, tell the operator how many runs it will start, whether they are prospecting or full runs, and the expected cost from cost_report's mean cost per run for the same stage and purpose (or say there is no cost history yet); then get a clear yes in their latest message. Returns immediately; runs continue in the background.",
       inputSchema: z.object({
         vendor_id: z.string(),
         brief_hash: z.string(),
         lane: z.string(),
+        purpose: z.enum(["prospecting", "full"]).describe("prospecting: a small, cheap first look at a vendor. full: the repeated runs a readout is built on."),
         repeats: z.number().int().min(1).max(50),
         variant_ids: z.array(z.string()).optional(),
       }),
       run: async (input) => {
         const handle = await runner.startBatch(
-          { vendorId: input.vendor_id, briefHash: input.brief_hash, repeats: input.repeats, variantIds: input.variant_ids },
+          { vendorId: input.vendor_id, briefHash: input.brief_hash, purpose: input.purpose, repeats: input.repeats, variantIds: input.variant_ids },
           input.lane,
         );
         handle.done.catch(() => undefined);
@@ -174,6 +175,17 @@ export function consoleTools(ctx: ToolContext) {
       run: async ({ vendor_id }) => {
         const runs = await store.listRuns({ vendorId: vendor_id, stage: 1 });
         return json(summarizeStage1(runs, await store.listScores(runs.map((r) => r.id))));
+      },
+    }),
+
+    betaZodTool({
+      name: "cost_report",
+      description: "Cost per run at list prices: total, mean, min and max, for prospecting and full runs separately, by stage, and by lane | model | variant. Scoring cost is shown on its own line. Leave vendor_id out for all vendors.",
+      inputSchema: z.object({ vendor_id: z.string().optional() }),
+      run: async ({ vendor_id }) => {
+        const vendorIds = vendor_id ? [vendor_id] : (await store.listVendors()).map((v) => v.id);
+        const runs = (await Promise.all(vendorIds.map((id) => store.listRuns({ vendorId: id })))).flat();
+        return json(summarizeCosts(runs, await store.listScores(runs.map((r) => r.id))));
       },
     }),
 

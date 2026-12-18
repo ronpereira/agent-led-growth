@@ -7,7 +7,8 @@ import { chatOutcome, toChatForm } from "../src/engine/cases.ts";
 import { buildRunInput } from "../src/engine/inputs.ts";
 import { checkForLeaks } from "../src/engine/leakCheck.ts";
 import { Runner } from "../src/engine/runner.ts";
-import { summarizeStage1 } from "../src/engine/summary.ts";
+import { summarizeCosts, summarizeStage1 } from "../src/engine/summary.ts";
+import { addUsage, costFromUsage } from "../src/engine/cost.ts";
 import type { BriefContent, Lane, PromptVariant, Vendor } from "../src/engine/types.ts";
 import { FileStore } from "../src/store/fileStore.ts";
 
@@ -90,7 +91,7 @@ test("runner: repeats, leak rejection, errors, and everything logged", async () 
 
   const clean = makeBrief(s1([{ id: "a", prompt: "{outcome} plan" }, { id: "b", prompt: "{outcome} boom" }]));
   await store.registerBrief(clean);
-  const done = await (await runner.startBatch({ vendorId: "acme", briefHash: clean.hash, repeats: 3 }, "fake")).done;
+  const done = await (await runner.startBatch({ vendorId: "acme", briefHash: clean.hash, purpose: "prospecting", repeats: 3 }, "fake")).done;
   assert.equal(done.length, 6);
   assert.equal(done.filter((r) => r.status === "completed").length, 3);
   assert.equal(done.filter((r) => r.status === "error").length, 3);
@@ -99,11 +100,13 @@ test("runner: repeats, leak rejection, errors, and everything logged", async () 
   assert.equal(r0.lane.model, "fake-1");
   assert.equal(r0.leakCheck?.passed, true);
   assert.ok(r0.startedAt && r0.finishedAt);
+  assert.equal(r0.purpose, "prospecting");
+  assert.equal(r0.cost?.unpriced, "fake-1-served", "unknown models are flagged, not silently priced");
 
   const leaky = makeBrief(s1([{ id: "a", prompt: "{outcome} vs Acme Search" }]));
   await store.registerBrief(leaky);
   const before = seen.length;
-  const rejected = await (await runner.startBatch({ vendorId: "acme", briefHash: leaky.hash, repeats: 2 }, "fake")).done;
+  const rejected = await (await runner.startBatch({ vendorId: "acme", briefHash: leaky.hash, purpose: "full", repeats: 2 }, "fake")).done;
   assert.ok(rejected.every((r) => r.status === "rejected_leak"));
   assert.equal(seen.length, before, "a leaking run must never reach the lane");
 });
@@ -122,4 +125,30 @@ test("stage 1 summary counts only blind, completed, scored runs", () => {
   assert.equal(s.overall.buildOrOpenSource.count, 1);
   assert.equal(s.overall.dropReasons.cost, 1);
   assert.equal(s.excluded.length, 1);
+});
+
+test("cost: list-price estimate from usage, including web searches", () => {
+  const totals = addUsage({}, { input_tokens: 100_000, output_tokens: 10_000, cache_read_input_tokens: 0, server_tool_use: { web_search_requests: 5 } });
+  addUsage(totals, { input_tokens: 50_000, output_tokens: 0, server_tool_use: { web_search_requests: 1 } });
+  assert.equal(totals["server_tool_use.web_search_requests"], 6);
+  const c = costFromUsage(totals, "claude-opus-5-5");
+  // 150k input at $4/M = 0.60; 10k output at $20/M = 0.20; 6 searches at $10/1000 = 0.06
+  assert.equal(c.usd, 0.86);
+  assert.equal(c.parts.webSearch, 0.06);
+  assert.equal(c.unpriced, undefined);
+});
+
+test("cost summary keeps prospecting and full runs apart and skips leak-rejected runs", () => {
+  const mk = (id: string, purpose: "prospecting" | "full", usd: number, status = "completed") => ({
+    id, purpose, status, stage: 1, variantId: "a", servedModel: "claude-opus-5-5", lane: { lane: "claude-api-web", model: "claude-opus-5-5", settings: {} },
+    cost: { usd, priceVersion: "v", parts: { input: usd, output: 0, cacheRead: 0, cacheWrite: 0, webSearch: 0 } },
+  });
+  const runs = [mk("1", "prospecting", 1), mk("2", "prospecting", 3), mk("3", "full", 2), mk("4", "full", 9, "rejected_leak")] as never[];
+  const s = summarizeCosts(runs, []);
+  const p = s.byPurposeAndStage.find((g) => g.group === "prospecting | stage 1")!;
+  const f = s.byPurposeAndStage.find((g) => g.group === "full | stage 1")!;
+  assert.equal(p.runs, 2);
+  assert.equal(p.meanUsd, 2);
+  assert.equal(f.runs, 1);
+  assert.equal(s.totalUsd, 6);
 });
