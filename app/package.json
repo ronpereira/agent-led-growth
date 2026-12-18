@@ -1,0 +1,30 @@
+{
+  "name": "alg-console",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent Led Growth operator console: three-stage assessment engine with clean runs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && cp -r src/public dist/public && cp src/store/schema.sql dist/store/schema.sql",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

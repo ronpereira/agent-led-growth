@@ -1,0 +1,49 @@
+# Operator console (MVP)
+
+A standalone web app that Ron operates through a chat interface. It runs the three-stage assessment from [`docs/strategy/mvp-plan.md`](../docs/strategy/mvp-plan.md) with clean runs built in, stores every run, and scores the results. Jira epic: ALG-12.
+
+## How it fits together
+
+| Part | Where | What it does |
+|---|---|---|
+| Chat console | `src/console/`, `src/public/index.html` | The operator chats; a model calls the engine's tools (set up vendor, register brief, start runs, score, summarize). It never runs an assessment itself. |
+| Run engine | `src/engine/` | Builds each run's input from a registered brief, leak-checks stage 1, calls a lane, logs everything. |
+| Lanes | `src/engine/lanes/` | One per AI tool under test. Today: `claude-api-web` (Claude through the Messages API with web search and fetch). Next: a coding-agent lane with a fresh workspace per run. |
+| Results store | `src/store/` | Postgres when `DATABASE_URL` is set, a local JSON file otherwise. |
+| Cases | `cases/` | Outcome, constraints and prompt variants. Named after the case, never the vendor. |
+
+## Clean-run rules, as implemented
+
+1. **Fresh context.** Each run is a new API request with one user message, no system prompt, no memory, no files, no earlier turns (`lanes/claudeApi.ts`, `inputs.ts`).
+2. **No vendor leakage in stage 1.** Every string the agent receives, including tool configuration and object keys, is searched for the vendor's name and aliases, also with spaces and punctuation removed. A failing run is recorded as `rejected_leak` and never sent (`leakCheck.ts`, `runner.ts`). Briefs are checked again when registered.
+3. **Pre-registered inputs.** A brief is frozen and identified by the SHA-256 of its content; every run records the hash (`briefs.ts`).
+4. **Everything logged.** Lane, pinned model, the model the API reports serving, settings, exact prompt, full transcript, usage, stop reason, timestamps.
+5. **Repeats.** Each variant runs N times; summaries report counts and rates per lane, model and variant.
+6. **No steering, no model swaps.** Runs are unattended. Server-side refusal fallbacks are off for runs, because they would switch the model under test; a refusal is its own status.
+7. **Separate scoring.** A scorer reads the finished answer afterwards (`scorer.ts`). Name mentions are counted by string match, not by the model.
+8. **Stages kept apart.** Each run carries its stage and blindness; the stage 1 summary counts only blind, completed, scored runs.
+
+## Run locally
+
+```bash
+cd app
+npm install
+ant auth login        # or set ANTHROPIC_API_KEY
+npm run dev           # http://localhost:3000 (no password needed on localhost)
+npm test
+```
+
+## Deploy on Railway
+
+1. In Railway, create a project from the GitHub repo `ronpereira/agent-led-growth`, and set the service's **Root Directory** to `app`.
+2. Add a **Postgres** database to the project. Railway sets `DATABASE_URL` on the service when you reference it (Variables, then Add reference, then `DATABASE_URL`).
+3. Under the service's **Variables**, add:
+   - `ANTHROPIC_API_KEY`: your key (create one in the Claude Console, with a spending limit set there).
+   - `OPERATOR_PASSWORD`: the password for the console. The app refuses to start without it when deployed.
+4. Under **Settings, Networking**, generate a domain. Open it, sign in as `operator` with your password.
+
+Optional variables: `RUN_MODEL` (default `claude-opus-5-5`), `CONSOLE_MODEL` (default `claude-opus-5-5`), `RUN_CONCURRENCY` (default 3), `OPERATOR_USER`.
+
+## Not built yet
+
+Coding-agent lane, readout view and export, Railway background worker (runs execute inside the web process for now), vendor-facing view.

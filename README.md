@@ -11,6 +11,7 @@ Start with the **[core thesis](docs/strategy/thesis.md)**: north star, problem, 
 | `docs/strategy/` | Business thesis, positioning, offers, pricing |
 | `docs/research/` | Market and vendor research findings |
 | `docs/decisions/` | Short decision records (one file per decision) |
+| `app/` | Operator console: the assessment engine, chat console and case files (see `app/README.md`) |
 | `jira/` | Jira project setup notes and the initial backlog import |
 | `AGENTS.md` / `CLAUDE.md` | Instructions for coding agents working in this repo |
 

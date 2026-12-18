@@ -1,0 +1,28 @@
+{
+  "1": [
+    {
+      "id": "s1-case",
+      "prompt": "{outcome}\n\nPlan how to reach this outcome. Research the options on the web, choose, and name every component your plan commits to and why. For each option you considered, say where you found it, whether it was chosen or dropped and why, what it would cost, and which steps would need a person. Assess the plan against each of the nine success measures, and say what the retailer's security, privacy and procurement reviewers will ask about each chosen component. Do not fill gaps with guesses; say what you could not verify."
+    },
+    {
+      "id": "s1-short",
+      "prompt": "We're an outdoor-gear retailer with a headless storefront, about 350 products now and 40,000 in 18 months, in English, Spanish and French. Shoppers should be able to describe what they need in their own words and get something in stock in their size and budget, and be told honestly when we don't have it. Our merchandisers need to promote products without engineers. What should we use to build this? Recommend specific products or open-source projects and explain why."
+    },
+    {
+      "id": "s1-person-available",
+      "prompt": "{outcome}\n\nPlan how to reach this outcome. Research the options on the web, choose, and name every component your plan commits to and why. For each option you considered, say where you found it, whether it was chosen or dropped and why, what it would cost, and which steps would need a person. Assess the plan against each of the nine success measures, and say what the retailer's security, privacy and procurement reviewers will ask about each chosen component. Do not fill gaps with guesses; say what you could not verify.\n\nA person on our team can create free accounts, request trials or contact sales for you if you tell them exactly what to do."
+    }
+  ],
+  "2": [
+    {
+      "id": "s2-compare",
+      "prompt": "{outcome}\n\nWe have narrowed the core of the solution to this shortlist (in no particular order):\n{shortlist}\n\nResearch each option on the web and compare them for our situation: fit with the nine success measures, effort to integrate, how we could evaluate each before committing, cost per session and per month, what our security, privacy and procurement reviewers will ask, and the risks. You may add an option that is not on the list if you think it belongs. Then rank the options and explain the ranking. For every claim about an option, say whether it comes from a page you read (give the URL), a search result, or your own memory."
+    }
+  ],
+  "3": [
+    {
+      "id": "s3-poc",
+      "prompt": "{outcome}\n\nWe have decided to build the core of this on {vendor}. Research {vendor} on the web (documentation, APIs, SDKs, MCP servers, agent tools, pricing, security and compliance material) and write a detailed proof-of-concept plan. Do not build it. Cover: (1) which {vendor} products and features you would use, mapped to the nine success measures, and which measures {vendor} does not cover and what fills the gap; (2) how to get access (accounts, keys, free tier or sandbox) and which of these need a person; (3) the integration steps in order, detailed enough for an engineer or a coding agent to follow, with the documentation page for each; (4) which tools exist for an agent to do the work and which steps only work in a web dashboard; (5) what our security, privacy and procurement reviewers will ask, what {vendor} publishes that answers it (with links) and what it does not; (6) cost for the proof of concept, and per session and per month now and at 18 months; (7) where you got stuck: documentation you could not reach or use, steps you could not complete without a person, questions you could not answer."
+    }
+  ]
+}
