@@ -152,3 +152,14 @@ test("cost summary keeps prospecting and full runs apart and skips leak-rejected
   assert.equal(f.runs, 1);
   assert.equal(s.totalUsd, 6);
 });
+
+test("lanes: described with their model, and found by common names", async () => {
+  const { createClaudeApiLane } = await import("../src/engine/lanes/claudeApi.ts");
+  const runner = new Runner({} as never, { "claude-api-web": createClaudeApiLane() });
+  const [d] = runner.describeLanes();
+  assert.equal(d.name, "claude-api-web");
+  assert.equal(d.model, "claude-opus-5-5");
+  assert.match(d.description, /claude-opus-5-5/);
+  for (const name of ["chat", "Chat", "claude-api-web", "Claude API"]) assert.equal(runner.resolveLane(name), "claude-api-web");
+  assert.equal(runner.resolveLane("coding agent"), null);
+});

@@ -135,6 +135,10 @@ export interface LaneResult {
 
 export interface Lane {
   config: LaneConfig;
+  /** What the lane is, in plain words, for the operator. */
+  description?: string;
+  /** Other names the operator may use for this lane, such as "chat". */
+  aliases?: string[];
   /** Must use a fresh context on every call: no memory, no prior messages, no shared state. */
   run(input: RunInput): Promise<LaneResult>;
   /** The tool definitions this lane sends, so they can be leak-checked and logged before the run. */
