@@ -1,6 +1,6 @@
 # Beyond discovery: ideas for covering the whole cycle
 
-Status: ideas for Ron to react to, 2026-12-18. Jira: ALG-17. Nothing here is decided or built. Inputs: the [thesis](thesis.md), the [MVP plan](mvp-plan.md), [variant testing](variant-testing.md), the [prototype comparison](../research/prototype-vs-first-run.md), and a read of [Armature, Amplifying and Scope](../research/agent-selection-vendors.md).
+Status: ideas, reviewed by Ron 2026-12-18 (answers at the end). Jira: ALG-17. Nothing here is decided or built. Inputs: the [thesis](thesis.md), the [MVP plan](mvp-plan.md), [variant testing](variant-testing.md), the [prototype comparison](../research/prototype-vs-first-run.md), and a read of [Armature, Amplifying and Scope](../research/agent-selection-vendors.md).
 
 ## What the prototype taught, in one paragraph
 
@@ -82,8 +82,10 @@ Armature, Amplifying and Scope all measure coding agents choosing and using deve
 | Detailed assessment and later | 8 what-if lab, 7 model-release watch, 13, 14, 17, 18 | The recurring offer: test fixes before shipping, watch for drift. |
 | Long bets | 19 sales endpoint for agents, 20 category research | Product and marketing beyond the readout. |
 
-## Questions for Ron
+## Ron's answers (2026-12-18)
 
-1. Should the readout's spine become the eight-step funnel instead of the three dimensions, or show both (funnel across the top, dimensions as the owners' view)?
-2. Is the keep-or-replace test worth building early, given CEOs care most about renewal?
-3. For the detailed assessment, is reading a vendor's own logs (idea 18) acceptable, or should we stay strictly external?
+1. **Readout spine: both.** The eight-step funnel runs across the top; the three dimensions are the view by owner.
+2. **Keep-or-replace test (idea 16): yes, build it early.**
+3. **Vendor logs in a detailed assessment (idea 18): open.** Ron asked what the "paid detailed assessment" assumes about the business model and go-to-market; that goes to a separate business-planning pass before this is decided.
+
+All 20 ideas are meant to be done eventually. Each is a task under the Jira epic "Full-cycle ideas"; which ones go into the "Jan 8 demo" release is decided in the demo scoping.
