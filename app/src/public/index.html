@@ -23,7 +23,7 @@
 </style>
 </head>
 <body>
-<header><h1>Agent Led Growth console</h1><span>Interoperability · Distribution · Trust</span></header>
+<header><h1>Agent Led Growth console</h1><span>Interoperability · Distribution · Trust <button id="reset" type="button" title="Clear this conversation. Vendors, briefs and runs are kept.">New conversation</button></span></header>
 <div id="log"><p class="note">Ask for the vendors, set one up, register a brief, or ask for the stage 1 summary.</p></div>
 <form id="f">
   <textarea id="q" placeholder="Message the console" autofocus></textarea>
@@ -53,6 +53,13 @@
     }
   }
 
+  document.getElementById("reset").addEventListener("click", () => {
+    sessionStorage.removeItem("messages");
+    messages = [];
+    log.textContent = "";
+    q.focus();
+  });
+
   q.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
   });
@@ -75,7 +82,7 @@
       waiting.textContent = data.reply || "(no reply)";
     } catch (err) {
       messages.pop();
-      waiting.textContent = "Error: " + err.message;
+      waiting.textContent = "Error: " + err.message + "\n\nIf this keeps happening, press New conversation. Vendors, briefs and runs are kept.";
     } finally {
       send.disabled = false;
       q.focus();

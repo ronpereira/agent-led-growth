@@ -18,25 +18,50 @@ Rules you follow:
 - Report numbers from the tools, with run counts. Say when a number rests on few runs. Never present stage 2 or 3 findings as selection evidence.
 - Keep replies short and plain.`;
 
-export async function chatTurn(ctx: ToolContext, messages: Anthropic.Beta.Messages.BetaMessageParam[], client = new Anthropic()) {
+type Msg = Anthropic.Beta.Messages.BetaMessageParam;
+
+const sameMessage = (a: Msg | undefined, b: Msg | undefined) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Repairs a history sent by the browser before it is replayed. Thinking blocks are bound to the
+ * exact history before them, so the history must hold each assistant message once, exactly as the
+ * API returned it. Histories saved by an earlier version could hold the last assistant message
+ * twice; the repeat is removed. Nothing else is changed.
+ */
+export function repairHistory(messages: Msg[]): Msg[] {
+  return messages.filter((m, i) => !(m.role === "assistant" && sameMessage(m, messages[i - 1])));
+}
+
+/**
+ * The history after a turn. The tool runner's messages already end with the final reply, so it
+ * is appended only if it is missing.
+ */
+export function historyAfterTurn(transcript: Msg[], final: Anthropic.Beta.Messages.BetaMessage): Msg[] {
+  const reply = { role: "assistant", content: final.content } as Msg;
+  return sameMessage(transcript.at(-1), reply) ? transcript : [...transcript, reply];
+}
+
+export async function chatTurn(ctx: ToolContext, messages: Msg[], client = new Anthropic()) {
   const runner = client.beta.messages.toolRunner({
     model: CONSOLE_MODEL,
     max_tokens: 16000,
     max_iterations: 12,
     system: SYSTEM,
+    // If a replayed thinking block no longer matches the history before it, drop that block
+    // instead of failing the request, so one bad history can't break every later message.
+    thinking: { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } },
     output_config: { effort: "medium" },
     // If the console model declines a turn, the API continues it on a fallback model.
     // (Runs under test never use this; see lanes/claudeApi.ts.)
-    betas: ["server-side-fallback-2026-07-01"],
+    betas: ["server-side-fallback-2026-07-01", "thinking-binding-controls-2026-08-01"],
     fallbacks: "default",
     tools: consoleTools(ctx),
-    messages,
+    messages: repairHistory(messages),
   });
   const final = await runner.runUntilDone();
-  const transcript = runner.params.messages;
   const reply = final.content
     .filter((b): b is Anthropic.Beta.Messages.BetaTextBlock => b.type === "text")
     .map((b) => b.text)
     .join("\n");
-  return { reply, messages: [...transcript, { role: "assistant" as const, content: final.content }], stopReason: final.stop_reason };
+  return { reply, messages: historyAfterTurn(runner.params.messages, final), stopReason: final.stop_reason };
 }
