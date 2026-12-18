@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { checkForLeaks } from "./leakCheck.js";
 import { buildRunInput } from "./inputs.js";
-import type { Brief, Lane, RunRecord, Vendor } from "./types.js";
+import { costFromUsage } from "./cost.js";
+import type { Brief, Lane, RunPurpose, RunRecord, Vendor } from "./types.js";
 import { STAGE_BLINDNESS } from "./types.js";
 import type { Store } from "../store/store.js";
 
 export interface BatchRequest {
   vendorId: string;
   briefHash: string;
+  /** Prospecting (a cheap first look) or full (what a readout is built on). */
+  purpose: RunPurpose;
   /** Run every variant this many times. */
   repeats: number;
   /** Optional subset of variant ids. */
@@ -43,6 +46,7 @@ export class Runner {
     if (brief.vendorId !== req.vendorId) throw new Error("Brief belongs to another vendor.");
     const vendor = await this.store.getVendor(req.vendorId);
     if (!vendor) throw new Error(`No vendor ${req.vendorId}.`);
+    if (req.purpose !== "prospecting" && req.purpose !== "full") throw new Error("purpose must be prospecting or full.");
     if (!Number.isInteger(req.repeats) || req.repeats < 1 || req.repeats > 50) throw new Error("repeats must be 1 to 50.");
 
     const variants = brief.variants.filter((v) => !req.variantIds || req.variantIds.includes(v.id));
@@ -54,6 +58,7 @@ export class Runner {
         const input = buildRunInput(brief, variant, vendor, lane.toolsForLog());
         const record: RunRecord = {
           id: randomUUID(),
+          purpose: req.purpose,
           vendorId: vendor.id,
           briefHash: brief.hash,
           stage: brief.stage,
@@ -69,6 +74,7 @@ export class Runner {
           servedModel: null,
           stopReason: null,
           usage: null,
+          cost: null,
           error: null,
           queuedAt: new Date().toISOString(),
           startedAt: null,
@@ -107,6 +113,7 @@ export class Runner {
           record.servedModel = result.servedModel;
           record.stopReason = result.stopReason;
           record.usage = result.usage;
+          record.cost = costFromUsage(result.usage, result.servedModel || lane.config.model);
           record.status = result.stopReason === "refusal" ? "refused" : "completed";
         } catch (err) {
           record.status = "error";

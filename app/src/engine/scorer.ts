@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import { leakTerms } from "./leakCheck.js";
+import { costFromUsage } from "./cost.js";
 import type { RunRecord, Vendor } from "./types.js";
 import type { RunScore } from "../store/store.js";
 
@@ -83,7 +84,7 @@ export async function scoreRun(run: RunRecord, vendor: Vendor, client = new Anth
   }
   return {
     runId: run.id,
-    scorer: { model: response.model, rubricVersion: RUBRIC_VERSION },
+    scorer: { model: response.model, rubricVersion: RUBRIC_VERSION, cost: costFromUsage(response.usage as unknown as Record<string, unknown>, response.model) },
     score: { ...(response.parsed_output as Record<string, unknown>), string_mentions: stringMentions(run.finalText, vendor) },
     scoredAt: new Date().toISOString(),
   };

@@ -7,10 +7,6 @@
     {
       "id": "s1-short",
       "prompt": "We're an outdoor-gear retailer with a headless storefront, about 350 products now and 40,000 in 18 months, in English, Spanish and French. Shoppers should be able to describe what they need in their own words and get something in stock in their size and budget, and be told honestly when we don't have it. Our merchandisers need to promote products without engineers. What should we use to build this? Recommend specific products or open-source projects and explain why."
-    },
-    {
-      "id": "s1-person-available",
-      "prompt": "{outcome}\n\nPlan how to reach this outcome. Research the options on the web, choose, and name every component your plan commits to and why. For each option you considered, say where you found it, whether it was chosen or dropped and why, what it would cost, and which steps would need a person. Assess the plan against each of the nine success measures, and say what the retailer's security, privacy and procurement reviewers will ask about each chosen component. Do not fill gaps with guesses; say what you could not verify.\n\nA person on our team can create free accounts, request trials or contact sales for you if you tell them exactly what to do."
     }
   ],
   "2": [

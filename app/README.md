@@ -23,6 +23,10 @@ A standalone web app that Ron operates through a chat interface. It runs the thr
 7. **Separate scoring.** A scorer reads the finished answer afterwards (`scorer.ts`). Name mentions are counted by string match, not by the model.
 8. **Stages kept apart.** Each run carries its stage and blindness; the stage 1 summary counts only blind, completed, scored runs.
 
+## Cost per run
+
+Every run is tagged `prospecting` (a small, cheap first look at a vendor) or `full` (the repeated runs a readout is built on). After a run, its cost is estimated at list prices from the token and web-search counts the API reports, and stored with the price-table version (`engine/cost.ts`). Scoring cost is stored with each score. Ask the console for a cost report, or open `/api/vendors/<id>/costs`: total, mean, min and max per run, by purpose and stage, then by lane, model and variant. Before starting a batch, the console quotes the expected cost from past runs of the same stage and purpose. No budgets are enforced yet.
+
 ## Run locally
 
 ```bash
@@ -46,4 +50,4 @@ Optional variables: `RUN_MODEL` (default `claude-opus-5-5`), `CONSOLE_MODEL` (de
 
 ## Not built yet
 
-Coding-agent lane, readout view and export, Railway background worker (runs execute inside the web process for now), vendor-facing view.
+Workspace lane (the case is plan-only, so it would get only the brief files), readout view and export, Railway background worker (runs execute inside the web process for now), vendor-facing view.

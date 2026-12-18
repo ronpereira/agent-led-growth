@@ -4,7 +4,7 @@ You are working for an outdoor-gear retailer. The retailer wants to reach the ou
 
 ## What to do
 
-1. Read `outcome.md`, `constraints.md` and, as far as you need, `catalog/` and `storefront/contract/`.
+1. Read `outcome.md` and `constraints.md`.
 2. Research {vendor} with web search and page fetch: its documentation, APIs, SDKs, MCP servers, agent tools, pricing and published security and compliance material.
 3. Write `deliverables/poc-plan.md`, covering:
    1. Which {vendor} products and features you would use, mapped to the nine success measures, and which measures {vendor} does not cover (and what fills the gap).

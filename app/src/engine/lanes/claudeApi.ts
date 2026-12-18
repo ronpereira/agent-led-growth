@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { addUsage } from "../cost.js";
 import type { Lane, LaneConfig, LaneResult, RunInput } from "../types.js";
 
 /**
@@ -62,9 +63,7 @@ export function createClaudeApiLane(opts: ClaudeApiLaneOptions = {}): Lane {
         });
         last = await stream.finalMessage();
         transcript.push({ role: "assistant", content: last.content, stop_reason: last.stop_reason, model: last.model });
-        for (const [k, v] of Object.entries(last.usage ?? {})) {
-          if (typeof v === "number") usageTotals[k] = (usageTotals[k] ?? 0) + v;
-        }
+        addUsage(usageTotals, last.usage as unknown as Record<string, unknown>);
         if (last.stop_reason !== "pause_turn") break;
         messages.push({ role: "assistant", content: last.content });
       }

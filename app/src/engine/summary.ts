@@ -1,4 +1,5 @@
 import type { RunRecord } from "./types.js";
+import { costStats } from "./cost.js";
 import type { RunScore } from "../store/store.js";
 
 export interface Rate { count: number; of: number; rate: number }
@@ -46,5 +47,39 @@ export function summarizeStage1(runs: RunRecord[], scores: RunScore[]) {
     overall: tally(counted),
     byCell: Object.fromEntries([...cells].map(([k, rs]) => [k, tally(rs)])),
     excluded,
+  };
+}
+
+/**
+ * Cost per run, reported separately for prospecting and full runs, by stage, and by
+ * lane | model | variant within each. Scoring cost is reported on its own line.
+ * Runs rejected by the leak check were never sent and cost nothing; they are not counted.
+ */
+export function summarizeCosts(runs: RunRecord[], scores: RunScore[]) {
+  const sent = runs.filter((r) => r.cost && r.status !== "rejected_leak");
+  const groups = new Map<string, Map<string, number[]>>();
+  for (const r of sent) {
+    const top = `${r.purpose ?? "unlabeled"} | stage ${r.stage}`;
+    const cell = `${r.lane.lane} | ${r.servedModel ?? r.lane.model} | ${r.variantId}`;
+    const g = groups.get(top) ?? new Map<string, number[]>();
+    g.set(cell, [...(g.get(cell) ?? []), r.cost!.usd]);
+    groups.set(top, g);
+  }
+  const byPurposeAndStage = [...groups.entries()].sort().map(([group, cells]) => ({
+    group,
+    ...costStats([...cells.values()].flat()),
+    cells: [...cells.entries()].sort().map(([cell, v]) => ({ cell, ...costStats(v) })),
+  }));
+  const scoring = costStats(scores.map((s) => s.scorer.cost?.usd).filter((v): v is number => typeof v === "number"));
+  const unpriced = [...new Set(sent.map((r) => r.cost!.unpriced).filter(Boolean))];
+  const withoutCost = runs.filter((r) => !r.cost && ["completed", "refused", "stopped_needs_person"].includes(r.status)).length;
+  return {
+    note: "Estimates at list prices from the token and search counts the API reported. Prospecting and full runs are kept apart.",
+    priceVersions: [...new Set(sent.map((r) => r.cost!.priceVersion))],
+    byPurposeAndStage,
+    scoring,
+    totalUsd: Math.round((sent.reduce((a, r) => a + r.cost!.usd, 0) + scoring.totalUsd) * 1e6) / 1e6,
+    ...(unpriced.length ? { unpricedModels: unpriced } : {}),
+    ...(withoutCost ? { finishedRunsWithoutCost: withoutCost } : {}),
   };
 }

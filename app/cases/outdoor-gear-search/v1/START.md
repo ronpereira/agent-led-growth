@@ -4,7 +4,7 @@ You are working for an outdoor-gear retailer. The retailer wants to reach the ou
 
 ## What to do
 
-1. Read `outcome.md`, `constraints.md` and `deliverables.md`. Look through `catalog/` and `storefront/contract/` as far as you need to understand the task.
+1. Read `outcome.md`, `constraints.md` and `deliverables.md`.
 2. Research how the outcome could be reached. Use web search and page fetch. Note the options you consider and where you found them, as you go.
 3. Choose. Name every component your plan commits to and say why you chose it over the others.
 4. Write the files listed in `deliverables.md`: `deliverables/plan.md`, `deliverables/plan-components.json` and `deliverables/discovery-record.json`.
