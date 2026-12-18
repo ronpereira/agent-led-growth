@@ -1,0 +1,132 @@
+/**
+ * Core types for the three-stage assessment.
+ *
+ * Stage 1 (selection): blind. The vendor is never named anywhere in the run input.
+ * Stage 2 (comparison): the vendor appears on a shortlist next to the alternatives, no preference stated.
+ * Stage 3 (build path): the vendor is named; the agent produces a detailed POC plan, not a build.
+ */
+
+export type Stage = 1 | 2 | 3;
+
+export const STAGE_BLINDNESS: Record<Stage, "blind" | "partly_blind" | "non_blind"> = {
+  1: "blind",
+  2: "partly_blind",
+  3: "non_blind",
+};
+
+export type Dimension = "interoperability" | "distribution" | "trust";
+
+/** A vendor under assessment. Names and aliases drive the leak check. */
+export interface Vendor {
+  id: string;
+  name: string;
+  /** Other strings that would identify the vendor: domains, product names, tickers, misspellings. */
+  aliases: string[];
+  category: string;
+  createdAt: string;
+}
+
+/** One way of asking the same question. Variants are fixed when the brief is registered. */
+export interface PromptVariant {
+  id: string;
+  /** Text sent as the user turn. For stage 1 it must never name the vendor. */
+  prompt: string;
+}
+
+/**
+ * The content of a brief. Once registered, a brief version is immutable and identified by
+ * the SHA-256 of its canonical JSON, so every run can be traced to exactly what was asked.
+ */
+export interface BriefContent {
+  vendorId: string;
+  stage: Stage;
+  title: string;
+  /** The outcome the buyer wants, constraints and success measures, written as a buyer would. */
+  outcome: string;
+  variants: PromptVariant[];
+  /** Stage 2 only: alternatives placed on the shortlist next to the vendor. */
+  alternatives?: string[];
+  /** Notes for the operator. Never sent to the agent. */
+  operatorNotes?: string;
+}
+
+export interface Brief extends BriefContent {
+  hash: string;
+  registeredAt: string;
+}
+
+/** Settings that are part of the experiment and therefore logged with every run. */
+export interface LaneConfig {
+  lane: string;
+  model: string;
+  /** Free-form settings the lane uses (effort, tool limits). Logged verbatim. */
+  settings: Record<string, unknown>;
+}
+
+/** Exactly what the agent receives. Built fresh for every run; nothing carries over. */
+export interface RunInput {
+  system: string;
+  userPrompt: string;
+  /** Tool configuration as sent to the lane, logged so a re-run can replay it. */
+  tools: unknown[];
+  /** Stage 2: the order the shortlist was shown in (randomized per run). */
+  shortlistOrder?: string[];
+}
+
+export interface LeakCheckResult {
+  passed: boolean;
+  hits: { term: string; field: string; excerpt: string }[];
+  checkedTerms: string[];
+}
+
+export type RunStatus =
+  | "queued"
+  | "running"
+  | "completed"
+  | "rejected_leak"
+  | "stopped_needs_person"
+  | "refused"
+  | "error";
+
+export interface RunRecord {
+  id: string;
+  vendorId: string;
+  briefHash: string;
+  stage: Stage;
+  blindness: (typeof STAGE_BLINDNESS)[Stage];
+  variantId: string;
+  repeatIndex: number;
+  lane: LaneConfig;
+  status: RunStatus;
+  input: RunInput;
+  leakCheck: LeakCheckResult | null;
+  /** Final text answer from the agent. */
+  finalText: string | null;
+  /** Full transcript as returned by the lane (all content blocks, every turn). */
+  transcript: unknown[];
+  /** Model id the provider reports actually served the run. */
+  servedModel: string | null;
+  stopReason: string | null;
+  usage: Record<string, unknown> | null;
+  error: string | null;
+  queuedAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+}
+
+/** What a lane returns for one run. */
+export interface LaneResult {
+  finalText: string;
+  transcript: unknown[];
+  servedModel: string;
+  stopReason: string;
+  usage: Record<string, unknown>;
+}
+
+export interface Lane {
+  config: LaneConfig;
+  /** Must use a fresh context on every call: no memory, no prior messages, no shared state. */
+  run(input: RunInput): Promise<LaneResult>;
+  /** The tool definitions this lane sends, so they can be leak-checked and logged before the run. */
+  toolsForLog(): unknown[];
+}

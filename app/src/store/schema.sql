@@ -1,0 +1,34 @@
+-- Results store. Briefs are immutable once registered; runs reference a brief by hash.
+CREATE TABLE IF NOT EXISTS vendors (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  aliases JSONB NOT NULL DEFAULT '[]',
+  category TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS briefs (
+  hash TEXT PRIMARY KEY,
+  vendor_id TEXT NOT NULL REFERENCES vendors(id),
+  stage SMALLINT NOT NULL CHECK (stage IN (1, 2, 3)),
+  content JSONB NOT NULL,
+  registered_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS runs (
+  id TEXT PRIMARY KEY,
+  vendor_id TEXT NOT NULL REFERENCES vendors(id),
+  brief_hash TEXT NOT NULL REFERENCES briefs(hash),
+  stage SMALLINT NOT NULL,
+  record JSONB NOT NULL,
+  status TEXT NOT NULL,
+  queued_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS runs_vendor_stage ON runs (vendor_id, stage);
+
+CREATE TABLE IF NOT EXISTS scores (
+  run_id TEXT PRIMARY KEY REFERENCES runs(id),
+  scorer JSONB NOT NULL,
+  score JSONB NOT NULL,
+  scored_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

@@ -1,0 +1,125 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import { makeBrief } from "../src/engine/briefs.ts";
+import { chatOutcome, toChatForm } from "../src/engine/cases.ts";
+import { buildRunInput } from "../src/engine/inputs.ts";
+import { checkForLeaks } from "../src/engine/leakCheck.ts";
+import { Runner } from "../src/engine/runner.ts";
+import { summarizeStage1 } from "../src/engine/summary.ts";
+import type { BriefContent, Lane, PromptVariant, Vendor } from "../src/engine/types.ts";
+import { FileStore } from "../src/store/fileStore.ts";
+
+const vendor: Vendor = { id: "acme", name: "Acme Search", aliases: ["acme.io", "AcmeSearch", "InstaFind"], category: "search", createdAt: "2026-12-18T00:00:00Z" };
+const CASE = path.join(import.meta.dirname, "..", "cases", "outdoor-gear-search", "v1");
+
+const s1 = (variants: PromptVariant[]): BriefContent => ({ vendorId: "acme", stage: 1, title: "t", outcome: "Shoppers find gear.", variants });
+
+test("leak check catches names, aliases, squashed forms and tool config", () => {
+  const input = { system: "", userPrompt: "Compare Acme-Search with others", tools: [] };
+  assert.equal(checkForLeaks(input, vendor).passed, false);
+  assert.equal(checkForLeaks({ ...input, userPrompt: "see acme.io docs" }, vendor).passed, false);
+  assert.equal(checkForLeaks({ ...input, userPrompt: "try instafind" }, vendor).passed, false);
+  assert.equal(checkForLeaks({ ...input, userPrompt: "plan a search service", tools: [{ name: "acmesearch_mcp" }] }, vendor).passed, false);
+  assert.equal(checkForLeaks({ ...input, userPrompt: "plan a search service" }, vendor).passed, true);
+});
+
+test("brief hash is stable, ignores operator notes, changes with content", () => {
+  const v = [{ id: "a", prompt: "{outcome} plan it" }];
+  const a = makeBrief({ ...s1(v), operatorNotes: "x" });
+  const b = makeBrief({ ...s1(v), operatorNotes: "y" });
+  const c = makeBrief(s1([{ id: "a", prompt: "{outcome} plan it now" }]));
+  assert.equal(a.hash, b.hash);
+  assert.notEqual(a.hash, c.hash);
+});
+
+test("stage rules for inputs", () => {
+  const b1 = makeBrief(s1([{ id: "a", prompt: "{outcome} {vendor}" }]));
+  assert.throws(() => buildRunInput(b1, b1.variants[0], vendor, []));
+  const b2 = makeBrief({ ...s1([{ id: "a", prompt: "{outcome}\n{shortlist}" }]), stage: 2, alternatives: ["X", "Y"] });
+  const input = buildRunInput(b2, b2.variants[0], vendor, [], () => 0);
+  assert.deepEqual([...input.shortlistOrder!].sort(), ["Acme Search", "X", "Y"].sort());
+  assert.match(input.userPrompt, /- Acme Search/);
+  const b3 = makeBrief({ ...s1([{ id: "a", prompt: "Build on {vendor}" }]), stage: 3 });
+  assert.equal(buildRunInput(b3, b3.variants[0], vendor, []).userPrompt, "Build on Acme Search");
+  assert.equal(buildRunInput(b1, { id: "z", prompt: "{outcome}" }, vendor, []).system, "");
+});
+
+test("chat form removes workspace file references", async () => {
+  const text = await chatOutcome(CASE);
+  assert.doesNotMatch(text, /`catalog\//);
+  assert.doesNotMatch(text, /`storefront\//);
+  assert.match(text, /outdoor-gear retailer/);
+  assert.equal(toChatForm("See `constraints.md`."), "See the constraints below.");
+});
+
+test("the v1 case files and stage 1 variants never name Algolia", async () => {
+  const algolia = { name: "Algolia", aliases: ["algolia.com", "DocSearch", "InstantSearch", "Agent Studio"] };
+  for (const dir of ["v0-prototype", "v1"]) {
+    const d = path.join(CASE, "..", dir);
+    for (const f of await readdir(d)) {
+      if (dir === "v1" && f.startsWith("START-stage")) continue; // later stages are not blind
+      const text = await readFile(path.join(d, f), "utf8");
+      const blindPart = f === "variants.json" ? JSON.stringify(JSON.parse(text)["1"]) : text;
+      const check = checkForLeaks({ system: "", userPrompt: blindPart, tools: [] }, algolia);
+      assert.equal(check.passed, true, `${dir}/${f}: ${JSON.stringify(check.hits)}`);
+    }
+  }
+});
+
+function fakeLane(behaviour: (prompt: string) => string | Error): Lane {
+  const config = { lane: "fake", model: "fake-1", settings: {} };
+  return {
+    config,
+    toolsForLog: () => [],
+    async run(input) {
+      const out = behaviour(input.userPrompt);
+      if (out instanceof Error) throw out;
+      return { finalText: out, transcript: [{ role: "user", content: input.userPrompt }], servedModel: "fake-1-served", stopReason: out === "REFUSE" ? "refusal" : "end_turn", usage: { input_tokens: 1 } };
+    },
+  };
+}
+
+test("runner: repeats, leak rejection, errors, and everything logged", async () => {
+  const store = new FileStore(path.join("/tmp", `alg-test-${Date.now()}.json`));
+  await store.init();
+  await store.upsertVendor(vendor);
+  const seen: string[] = [];
+  const runner = new Runner(store, { fake: fakeLane((p) => { seen.push(p); return p.includes("boom") ? new Error("boom") : "plan"; }) }, 2);
+
+  const clean = makeBrief(s1([{ id: "a", prompt: "{outcome} plan" }, { id: "b", prompt: "{outcome} boom" }]));
+  await store.registerBrief(clean);
+  const done = await (await runner.startBatch({ vendorId: "acme", briefHash: clean.hash, repeats: 3 }, "fake")).done;
+  assert.equal(done.length, 6);
+  assert.equal(done.filter((r) => r.status === "completed").length, 3);
+  assert.equal(done.filter((r) => r.status === "error").length, 3);
+  const r0 = done.find((r) => r.status === "completed")!;
+  assert.equal(r0.servedModel, "fake-1-served");
+  assert.equal(r0.lane.model, "fake-1");
+  assert.equal(r0.leakCheck?.passed, true);
+  assert.ok(r0.startedAt && r0.finishedAt);
+
+  const leaky = makeBrief(s1([{ id: "a", prompt: "{outcome} vs Acme Search" }]));
+  await store.registerBrief(leaky);
+  const before = seen.length;
+  const rejected = await (await runner.startBatch({ vendorId: "acme", briefHash: leaky.hash, repeats: 2 }, "fake")).done;
+  assert.ok(rejected.every((r) => r.status === "rejected_leak"));
+  assert.equal(seen.length, before, "a leaking run must never reach the lane");
+});
+
+test("stage 1 summary counts only blind, completed, scored runs", () => {
+  const base = { vendorId: "acme", briefHash: "h", stage: 1 as const, blindness: "blind" as const, lane: { lane: "fake", model: "m", settings: {} }, input: { system: "", userPrompt: "", tools: [] }, leakCheck: null, finalText: "x", transcript: [], servedModel: "m", stopReason: "end_turn", usage: null, error: null, queuedAt: "2026-12-18T00:00:00Z", startedAt: null, finishedAt: null, repeatIndex: 0, variantId: "a" };
+  const runs = [
+    { ...base, id: "1", status: "completed" as const },
+    { ...base, id: "2", status: "completed" as const },
+    { ...base, id: "3", status: "error" as const },
+  ];
+  const sc = (id: string, chosen: boolean, approach: string) => ({ runId: id, scorer: { model: "s", rubricVersion: "r" }, scoredAt: "", score: { target_named: true, target_shortlisted: chosen, target_chosen: chosen, target_in_final_plan: chosen, chosen_approach: approach, chosen_core_component: chosen ? "Acme" : "OpenEngine", target_drop_reasons: chosen ? [] : ["cost"] } });
+  const s = summarizeStage1(runs, [sc("1", false, "open-source"), sc("2", true, "commercial-service")]);
+  assert.equal(s.overall.runs, 2);
+  assert.equal(s.overall.chosen.rate, 0.5);
+  assert.equal(s.overall.buildOrOpenSource.count, 1);
+  assert.equal(s.overall.dropReasons.cost, 1);
+  assert.equal(s.excluded.length, 1);
+});

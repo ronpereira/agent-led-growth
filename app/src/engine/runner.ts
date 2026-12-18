@@ -1,0 +1,121 @@
+import { randomUUID } from "node:crypto";
+import { checkForLeaks } from "./leakCheck.js";
+import { buildRunInput } from "./inputs.js";
+import type { Brief, Lane, RunRecord, Vendor } from "./types.js";
+import { STAGE_BLINDNESS } from "./types.js";
+import type { Store } from "../store/store.js";
+
+export interface BatchRequest {
+  vendorId: string;
+  briefHash: string;
+  /** Run every variant this many times. */
+  repeats: number;
+  /** Optional subset of variant ids. */
+  variantIds?: string[];
+}
+
+export interface BatchHandle {
+  runIds: string[];
+  done: Promise<RunRecord[]>;
+}
+
+/**
+ * Queues and executes a batch of runs. Every run gets freshly built input and a fresh lane
+ * call. Stage 1 runs are leak-checked against the vendor's name and aliases (prompt, system
+ * text and tool configuration); a run that fails the check is recorded and never sent.
+ */
+export class Runner {
+  constructor(
+    private store: Store,
+    private lanes: Record<string, Lane>,
+    private concurrency = 3,
+  ) {}
+
+  laneNames() {
+    return Object.keys(this.lanes);
+  }
+
+  async startBatch(req: BatchRequest, laneName: string): Promise<BatchHandle> {
+    const lane = this.lanes[laneName];
+    if (!lane) throw new Error(`Unknown lane ${laneName}. Known: ${this.laneNames().join(", ")}`);
+    const brief = await this.store.getBrief(req.briefHash);
+    if (!brief) throw new Error(`No registered brief ${req.briefHash}.`);
+    if (brief.vendorId !== req.vendorId) throw new Error("Brief belongs to another vendor.");
+    const vendor = await this.store.getVendor(req.vendorId);
+    if (!vendor) throw new Error(`No vendor ${req.vendorId}.`);
+    if (!Number.isInteger(req.repeats) || req.repeats < 1 || req.repeats > 50) throw new Error("repeats must be 1 to 50.");
+
+    const variants = brief.variants.filter((v) => !req.variantIds || req.variantIds.includes(v.id));
+    if (variants.length === 0) throw new Error("No matching variants.");
+
+    const records: RunRecord[] = [];
+    for (const variant of variants) {
+      for (let i = 0; i < req.repeats; i++) {
+        const input = buildRunInput(brief, variant, vendor, lane.toolsForLog());
+        const record: RunRecord = {
+          id: randomUUID(),
+          vendorId: vendor.id,
+          briefHash: brief.hash,
+          stage: brief.stage,
+          blindness: STAGE_BLINDNESS[brief.stage],
+          variantId: variant.id,
+          repeatIndex: i,
+          lane: lane.config,
+          status: "queued",
+          input,
+          leakCheck: null,
+          finalText: null,
+          transcript: [],
+          servedModel: null,
+          stopReason: null,
+          usage: null,
+          error: null,
+          queuedAt: new Date().toISOString(),
+          startedAt: null,
+          finishedAt: null,
+        };
+        if (brief.stage === 1) {
+          record.leakCheck = checkForLeaks(input, vendor, { laneSettings: lane.config.settings });
+          if (!record.leakCheck.passed) {
+            record.status = "rejected_leak";
+            record.finishedAt = record.queuedAt;
+          }
+        }
+        await this.store.saveRun(record);
+        records.push(record);
+      }
+    }
+
+    const done = this.execute(records.filter((r) => r.status === "queued"), lane, brief, vendor).then(() =>
+      Promise.all(records.map(async (r) => (await this.store.getRun(r.id)) ?? r)),
+    );
+    return { runIds: records.map((r) => r.id), done };
+  }
+
+  private async execute(queue: RunRecord[], lane: Lane, _brief: Brief, _vendor: Vendor) {
+    let next = 0;
+    const worker = async () => {
+      while (next < queue.length) {
+        const record = queue[next++];
+        record.status = "running";
+        record.startedAt = new Date().toISOString();
+        await this.store.saveRun(record);
+        try {
+          const result = await lane.run(record.input);
+          record.finalText = result.finalText;
+          record.transcript = result.transcript;
+          record.servedModel = result.servedModel;
+          record.stopReason = result.stopReason;
+          record.usage = result.usage;
+          record.status = result.stopReason === "refusal" ? "refused" : "completed";
+        } catch (err) {
+          record.status = "error";
+          record.error = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+        }
+        record.finishedAt = new Date().toISOString();
+        await this.store.saveRun(record);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(this.concurrency, queue.length) }, worker));
+  }
+}

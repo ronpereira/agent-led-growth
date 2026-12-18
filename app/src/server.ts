@@ -1,0 +1,65 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
+import { serve } from "@hono/node-server";
+import { Hono } from "hono";
+import { basicAuth } from "hono/basic-auth";
+import { chatTurn } from "./console/chat.js";
+import { createClaudeApiLane } from "./engine/lanes/claudeApi.js";
+import { Runner } from "./engine/runner.js";
+import { summarizeStage1 } from "./engine/summary.js";
+import { storeFromEnv } from "./store/fileStore.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const appRoot = path.resolve(here, "..");
+
+const store = await storeFromEnv();
+await store.init();
+
+const lanes = {
+  "claude-api-web": createClaudeApiLane({ model: process.env.RUN_MODEL ?? "claude-opus-5-5" }),
+};
+const runner = new Runner(store, lanes, Number(process.env.RUN_CONCURRENCY ?? 3));
+const ctx = { store, runner, casesDir: process.env.CASES_DIR ?? path.join(appRoot, "cases") };
+
+const app = new Hono();
+app.get("/healthz", (c) => c.text("ok"));
+
+const password = process.env.OPERATOR_PASSWORD;
+const deployed = Boolean(process.env.RAILWAY_ENVIRONMENT || process.env.NODE_ENV === "production");
+if (!password && deployed) {
+  throw new Error("OPERATOR_PASSWORD must be set when deployed.");
+}
+if (password) {
+  app.use("*", basicAuth({ username: process.env.OPERATOR_USER ?? "operator", password }));
+} else {
+  console.warn("OPERATOR_PASSWORD is not set: listening on 127.0.0.1 only.");
+}
+
+app.post("/api/chat", async (c) => {
+  const body = await c.req.json<{ messages: unknown[] }>();
+  if (!Array.isArray(body.messages) || body.messages.length === 0) return c.json({ error: "messages required" }, 400);
+  try {
+    const result = await chatTurn(ctx, body.messages as never);
+    return c.json(result);
+  } catch (err) {
+    console.error(err);
+    return c.json({ error: err instanceof Error ? err.message : String(err) }, 500);
+  }
+});
+
+app.get("/api/vendors", async (c) => c.json(await store.listVendors()));
+app.get("/api/vendors/:id/stage1", async (c) => {
+  const runs = await store.listRuns({ vendorId: c.req.param("id"), stage: 1 });
+  return c.json(summarizeStage1(runs, await store.listScores(runs.map((r) => r.id))));
+});
+app.get("/api/runs/:id", async (c) => {
+  const run = await store.getRun(c.req.param("id"));
+  return run ? c.json(run) : c.json({ error: "not found" }, 404);
+});
+
+app.get("/", async (c) => c.html(await readFile(path.join(here, "public", "index.html"), "utf8")));
+
+const port = Number(process.env.PORT ?? 3000);
+serve({ fetch: app.fetch, port, hostname: password ? "0.0.0.0" : "127.0.0.1" });
+console.log(`Console on http://localhost:${port}`);
