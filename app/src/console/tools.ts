@@ -7,6 +7,7 @@ import { chatOutcome } from "../engine/cases.js";
 import { buildRunInput } from "../engine/inputs.js";
 import { checkForLeaks } from "../engine/leakCheck.js";
 import type { Runner } from "../engine/runner.js";
+import { runDetails, runDetailsText } from "../engine/runDetails.js";
 import { scoreRun } from "../engine/scorer.js";
 import { summarizeCosts, summarizeStage1 } from "../engine/summary.js";
 import type { PromptVariant, Stage } from "../engine/types.js";
@@ -230,6 +231,30 @@ export function consoleTools(ctx: ToolContext) {
         const vendorIds = vendor_id ? [vendor_id] : (await store.listVendors()).map((v) => v.id);
         const runs = (await Promise.all(vendorIds.map((id) => store.listRuns({ vendorId: id })))).flat();
         return json(summarizeCosts(runs, await store.listScores(runs.map((r) => r.id))));
+      },
+    }),
+
+    betaZodTool({
+      name: "list_runs",
+      description: "List a vendor's runs, newest first: id, stage, variant, purpose, status, model, cost and when queued. Use it to find a run id.",
+      inputSchema: z.object({ vendor_id: z.string(), stage: z.number().int().optional(), limit: z.number().int().optional() }),
+      run: async ({ vendor_id, stage, limit }) => {
+        const runs = (await store.listRuns({ vendorId: vendor_id, stage })).sort((a, b) => b.queuedAt.localeCompare(a.queuedAt));
+        return json(runs.slice(0, limit ?? 20).map((r) => ({ id: r.id, stage: r.stage, variant: r.variantId, purpose: r.purpose ?? "unlabeled", status: r.status, model: r.servedModel ?? r.lane.model, costUsd: r.cost?.usd ?? null, queuedAt: r.queuedAt })));
+      },
+    }),
+
+    betaZodTool({
+      name: "run_details",
+      description:
+        "Show how a run reached its answer: the exact prompt, every web search with the results it returned, every page fetched (and failures), sources cited in the answer, notes between tool calls and the full answer. Also give the operator the link /api/runs/<id>/details to read it in a browser.",
+      inputSchema: z.object({ run_id: z.string(), max_chars: z.number().int().optional().describe("Cut the report to this length; default 20000.") }),
+      run: async ({ run_id, max_chars }) => {
+        const r = await store.getRun(run_id);
+        if (!r) return `No run ${run_id}.`;
+        const text = runDetailsText(runDetails(r));
+        const limit = max_chars ?? 20000;
+        return text.length > limit ? `${text.slice(0, limit)}\n\n[cut at ${limit} characters; the full report is at /api/runs/${run_id}/details]` : text;
       },
     }),
 

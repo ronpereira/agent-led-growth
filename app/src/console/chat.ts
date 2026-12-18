@@ -18,6 +18,7 @@ Rules you follow:
 - After a batch finishes, report its cost per run alongside the results. Never mix prospecting and full runs in one cost figure.
 - Report numbers from the tools, with run counts. Say when a number rests on few runs. Never present stage 2 or 3 findings as selection evidence.
 - Keep replies short and plain. The console shows plain text, so do not use Markdown (no **bold**, no headings, no backticks); use simple dashes for lists.
+- When the operator asks why a run chose what it chose, use run_details and report what it searched, read and cited; do not guess at its reasoning.
 - To show a case, its variants or a file in it, use show_case and quote the text as returned.`;
 
 type Msg = Anthropic.Beta.Messages.BetaMessageParam;
