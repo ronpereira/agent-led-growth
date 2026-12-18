@@ -1,15 +1,15 @@
 # Buyer-side flywheel: checked against this week's calls
 
-Status: 2026-12-18, partial. Jira: ALG-40. Tests section 5 of [defensibility](../strategy/defensibility.md) (ideas A to F: buyers trade their RFPs or planning prompts for something we give them). Ron asked for it to be checked against this week's calls with John Duncan and Sajid.
+Status: 2026-12-18. Both calls checked. Jira: ALG-40. Tests section 5 of [defensibility](../strategy/defensibility.md) (ideas A to F: buyers trade their RFPs or planning prompts for something we give them). Ron asked for it to be checked against this week's calls with John Duncan and Sajid.
 
 ## Sources
 
 | Call | What was read | Limits |
 |---|---|---|
 | John Duncan (co-founder and CEO of 64Labs, a Salesforce Commerce Cloud agency), 15 December 2026 | "Carry: John Duncan Call Record and Hypotheses (2026-12-15)" in Ron's Drive, a record made on 17 December from the full transcript Ron pasted in; and Ron's own notes "Agenteering" (Drive). Both read whole. | The transcript itself (an Attio link) blocks automated reading, so this works from the record of it. Everything is John's own statement about his practice, or his prediction: one practitioner, one corner of the market. Letters (A3, B4…) point to sections of that record. |
-| Sajid | Not found. Drive search for "Sajid" and spelling variants, and the project's uploaded files, found nothing. | Waiting on Ron for where it is. |
+| Sajid Momin (Algolia; working on site search for content customers such as healthcare and finance, beside Algolia's e-commerce core), 16 December 2026 | The full automated transcript, pasted by Ron ("Review agentic ecosystem thoughts"). Read whole; only the business part (about 4:15 to the end) is used here. | His statements and ideas as an Algolia employee, so a vendor-side view of the buyer side. Minute marks are from the transcript. Algolia is the demo vendor: keep what he said confidential. |
 
-## Against each idea (John's call only)
+## Against each idea: John Duncan
 
 | Idea | What John said | Verdict |
 |---|---|---|
@@ -22,14 +22,28 @@ Status: 2026-12-18, partial. Jira: ALG-40. Tests section 5 of [defensibility](..
 | **E. Investors, F. agent builders** | Not discussed. | Not tested. |
 | **The fix library (section 2b)** | Skeptical that vendors can influence Claude's choice at all (C1). On Ron's prototype (Claude dropped Algolia because it needed human steps and built on open source instead), he said it was "not extreme enough" (D3). | **A warning for the core flywheel:** one practitioner doubts fixes move agents. Reruns after real changes are the only way to settle it. |
 
-## What it changes
 
-1. **Lead the buyer side through agencies, not enterprise buyers.** Offer agencies a second opinion that widens the shortlist (what agents choose blind across tools, what they leave out, where each vendor stalls) on the client briefs they already run through Claude. In return, the anonymized brief joins the use-case catalog.
-2. **Treat "replace the RFP" as the biggest version of the idea, and decide it on purpose.** Pre-arranged vendor sandboxes plus agent-built prototypes for a buyer's brief is the strongest flywheel heard so far. It conflicts with the thesis non-goal "not building solutions for customers" and with stage 3 ending at a plan. A middle path: we prototype nothing for buyers, but we measure, for each vendor, whether an agent *could* get from a brief to a working prototype without a person (the trial step), which is what such a bake-off would need.
-3. **Independence is now a live question.** An agency that sells independence (John's own description) may not trust an assessment paid for by vendors; this was on the call list (H8) and not discussed. It matters more once buyers and agencies use our output.
+## Against each idea: Sajid Momin
+
+| Idea | What Sajid said | Verdict |
+|---|---|---|
+| **Buyers need their AI checked** (A) | Agent answers "tend to be believable, but may not mirror full reality"; there has to be human review; the agent is good for first research "that then gets verified" (10:27 to 11:34). He also saw an agent hit an outcome by hard-coding values (24:32 to 25:37). | **Supports the "check your AI" pitch,** the opposite of John's view. Different jobs: John sells with the output, Sajid thinks about the buyer relying on it. |
+| **The brief decides the answer** (why real briefs matter) | Build versus buy turns on what the brief includes: total cost of ownership over 5 to 15 years, team size, how much the buyer is willing to own, compliance and security, and the cost of IT moving slower than the business (11:34 to 23:19). Without these, the agent defaults to build. As a developer he would build too, because maintenance, uptime and other non-functional needs are not considered at first (35:48). | **Strong support for collecting real briefs:** whether real buyers' prompts carry these factors is the thing that decides vendors' fate, and only real briefs show it. |
+| **A, in a new form: a brief builder** (his idea) | Unprompted, he proposed a platform of "injectable prompts": based on your business, it suggests the factors to add, assembles them into one prompt, and the model then evaluates every option, including building, against that rubric (44:54). Asked who would buy it, he and Ron landed on the IT department building the solution, and "doing both sides": make the vendor agent-ready, and give buyers a tool to evaluate options properly (45:53 to 47:03). | **The clearest support for the buyer-side flywheel from either call,** and it solves the capture problem: if buyers compose their planning prompt in our brief builder, the real brief arrives by design. Caution: he framed it as putting the vendor "in the right position" against building; buyers will only use it if it is visibly neutral. |
+| **Fix library and proven lifts** (section 2b, section 3) | Model providers "can provide that recommendation, analyze your site and make sure it's agent ready" and could beat a generic service. The answer is to be niche: "these changes were made, and here we have proven outcomes", "measurements and real impact on how it can move the needle" (49:21 to 51:04). He also wondered about "an analytics play" (55:50). | **Strong support,** the opposite of John's skepticism. He names proven outcomes as the defense against model providers, which is the proposed north star. |
+| **Replace the RFP** (John's idea) | Agreed it "needs to be changing" (56:37). | Supported in one line. |
+| **B. Outcome loop, C. fact layer, D. partners, E, F** | Vendors should put context on their site that an agent can read so it can recommend them rather than build (33:49, 35:48); Ron put agencies aside for this call. Nothing on outcomes, investors or agent builders. | C supported in direction only (vendor content, not a shared layer). Others not tested. |
+| **Talk track** (not a flywheel, but useful) | He pushed back on "the agent is a stakeholder" until Ron reframed it as the agent being a member of the buying team (8:43, 33:49 to 34:57: "why don't you just start off with that"). He likened the idea to developer-led growth: the agent tries it, likes it, and recommends it (32:59). | Lead with "the agent is now on the buying team". |
+
+## What it changes (both calls)
+
+1. **Make idea A a brief builder plus a second opinion.** Sajid's idea: help the buyer write a complete brief (cost of ownership, team, compliance, speed), then run it blind across tools and show the build-or-buy answer and the options. The buyer gets a better decision; we get the real brief as part of the use. It has to be visibly neutral.
+2. **Two first audiences, not one.** Agencies (John) hold many clients' briefs and want a wider shortlist more than a check. Internal IT teams (Sajid) are the ones who would trust the agent too much and benefit from a rubric. Test both with a handful of each.
+3. **Treat "replace the RFP" as the biggest version of the idea, and decide it on purpose.** Pre-arranged vendor sandboxes plus agent-built prototypes for a buyer's brief is the strongest flywheel heard so far. It conflicts with the thesis non-goal "not building solutions for customers" and with stage 3 ending at a plan. A middle path: we prototype nothing for buyers, but we measure, for each vendor, whether an agent *could* get from a brief to a working prototype without a person (the trial step), which is what such a bake-off would need.
+4. **Proven lifts stays the north star, and it is contested.** Sajid sees proven outcomes as the only defense against model providers; John doubts vendors can move agents at all. Only reruns after real changes settle it, so the first readouts should commit to them.
+5. **Independence is now a live question.** An agency that sells independence (John's own description) may not trust an assessment paid for by vendors; this was on the call list (H8) and not discussed. It matters more once buyers and agencies use our output.
 
 ## Still open
 
-- The Sajid call.
-- Whether enterprise buyers (not agencies) would trade briefs for anything: not covered by John's call.
+- Whether buyers themselves (not an agency, not a vendor) would use a brief builder and share briefs: neither call was with a buyer.
 - Who would pay in John's bake-off model: buyer, vendor, or agency.
