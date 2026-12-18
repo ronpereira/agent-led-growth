@@ -7,6 +7,7 @@ Status: draft for Ron, 2026-12-18. Jira: ALG-40. Nothing here is decided. Builds
 - **"I can do this myself with Claude" is half true, and we should say so.** Anyone can ask an AI tool about their product. What they get back is one answer, to a question that names them, from one model, on one day. That is a different measurement from whether an agent that has never heard their name picks them while planning a solution, measured hundreds of times, across tools, through approval and renewal. The run engine itself can be copied by a good team in a few weeks, so it is not the moat.
 - **The moat is what compounds across customers.** Three things get better with every vendor we serve, and none of them can be built by one vendor alone: (1) a **category benchmark**, because every blind run measures every competitor in the category at once; (2) a **library of proven fixes**, because every change a vendor ships and we re-measure tells us what actually moves agents; (3) a **history across model releases**, which cannot be rebuilt after the fact. The second one is the real flywheel.
 - **That points the north star at proven lifts, not readouts.** Keep Ron's mission wording in the thesis. Add one measure under it: the number of vendor changes that a blind rerun showed moved their standing. Each one is value for the customer, a row in the fix library, and a case study for sales.
+- **Bigger flywheels (section 5):** buyers can feed the system too. A free "second opinion" on their AI's recommendation, in return for their real planning prompts or RFPs, gives us a catalog of real demand; following their decisions gives ground truth; a verified fact layer their agents call would be a true two-sided network effect.
 - **For the earliest demos:** show the gap between "ask it yourself" and blind runs, show the category and not just the vendor, record every recommendation as a testable bet with a rerun date, and start a small standing panel now so the history clock starts.
 
 ## 1. "I can do this myself, just fire up Claude"
@@ -122,9 +123,85 @@ The 8 January scope (PR 11) already shows the funnel, the three dimensions, the 
 
 And one choice for after the demo: **pick the next friendly customers inside e-commerce search or next to it** (commerce platforms, product data, personalization), so the benchmark and fix library build density.
 
+## 5. Thinking bigger: flywheels beyond the fix library
+
+Ron asked (2026-12-18) whether the fix library is the only flywheel, and what buying groups could get from us in return for their RFPs or the planning prompts they really use. It is not the only one. The fix library learns from **vendors**. Two more can learn from **buyers** and from **what happened after the decision**, and together they make a real two-sided network effect.
+
+### Why buyers would play
+
+Buyers already lean on AI, and they do not fully trust it:
+
+- 81% of IT decision-makers use AI somewhere in purchasing; about 4 in 10 use it to vet vendors and about a third to write RFPs (Foundry survey, via [CIO, October 2025](https://www.cio.com/article/4069100/cios-turn-to-ai-to-assist-with-it-purchasing-decisions.html)).
+- Half of business buyers say their company restricts putting sensitive data into AI tools, and many must verify AI output (Responsive survey of 350 buyers, via [Digital Commerce 360, January 2026](https://www.digitalcommerce360.com/2026/01/05/ai-reshapes-b2b-buying-rfps/)).
+
+So the offer to buyers is not "use our AI". It is **"check your AI"**.
+
+### Idea A: a second opinion on the agent's recommendation (buyer side, Ron's idea)
+
+A buying group (enterprise architect, IT, procurement) pastes its planning prompt or RFP. We run it blind across several AI tools and models, repeated, and give back within a day:
+
+- how much the answers disagree, and which vendors, build options and open-source picks came up;
+- what the agents assumed that the buyer never said (load, budget, existing stack);
+- which claims about vendors were wrong or stale (the belief audit, pointed the other way);
+- cost at their stated load, and the approval gaps (security, data terms) the agents skipped.
+
+**What we learn:** real use cases, in buyers' own words, with real loads and constraints, and how often each comes up. That turns our brief catalog from our guesses into a sample of actual demand, which also answers the toughest question a vendor CEO will ask about our method: "are your test prompts what my buyers really ask?"
+
+**How to get them to share:**
+
+- **Immediate value:** the second opinion itself, free.
+- **Give-to-get:** contributors get a quarterly benchmark ("what peers in your industry asked agents to plan, and what the agents recommended"); others do not. This is the salary-survey model.
+- **Privacy built in:** redact names, figures and identifiers before anything is stored; keep only the shape of the task (category, outcome wanted, load, stack, constraints). A private mode stores nothing.
+- **Channel:** enterprise architects and procurement leaders in Ron's network first, then CIO and procurement communities, then systems integrators (idea D).
+
+### Idea B: the outcome loop (ground truth)
+
+Follow up with those buying groups at decision time and after six months: what did they actually choose, did the agent's plan survive security and procurement, is it still in place? This links an agent's recommendation to a real purchase and to retention. Today our funnel is a proxy; outcome data tells us which steps of it actually predict a win, and gives vendors something nobody sells: **win and loss analysis for agent-shaped deals**. The buyer's reward is a peer benchmark of outcomes ("teams that followed the agent's build advice in search spent more and took longer").
+
+### Idea C: a verified fact layer that buyers' agents call
+
+Publish vendors' checked facts (pricing at load, limits, certifications, data terms, how to get a sandbox) through a tool server that a buyer's agent can query while it plans. Buyers' agents stop guessing; vendors want their facts in it; and the anonymized queries show us live, in real time, what agents need to know in each category. This is the strongest network effect of all: more buyers' agents calling it makes it worth more to vendors, and more vendors in it makes it worth more to buyers. It is also where model providers and registries will compete, and it needs strict neutrality (vendors cannot pay to change what buyers see).
+
+### Idea D: partners who already hold buying tasks
+
+Systems integrators, consultancies and resellers write solution plans for clients every week. Give their architects the second-opinion engine under their own brand; in return they contribute anonymized task shapes. It brings demand data at volume and is a sales channel into vendors (phase 3 of the business model).
+
+### Idea E: investors as a source of both sides
+
+Private equity and venture firms could use agent standing in due diligence on targets ("how do agents treat this company, and is that getting better?") and run it across their portfolios. They pay, and they bring many vendors per category at once, which feeds the benchmark.
+
+### Idea F: agent builders as a third side (long shot)
+
+Makers of AI tools and agent platforms care whether their agents recommend wrong prices or stale facts. A "selection quality" evaluation of their agents could earn us early access to new models, so the model-release watch runs before a release, not after.
+
+### How the pieces fit
+
+| Flywheel | Learns from | What compounds | First test |
+|---|---|---|---|
+| Fix library (2b) | Vendors | What changes move agents | Every readout's recommendations stored as bets |
+| Demand catalog (A, D) | Buyers, partners | What real buyers ask agents to plan | Ron asks 5 architects or buyers in his network for a free second opinion on a recent decision |
+| Outcome loop (B) | Buyers | Which agent behavior predicts a real win | Follow up those 5 at 90 days |
+| Fact layer (C) | Buyers' agents and vendors | Verified facts, live demand signal | Later; design only after A works |
+
+The loop: real buyer tasks make our vendor measurement credible; vendors fix what agents get wrong; buyers' agents get better answers; more buyers bring tasks.
+
+### Tensions to decide, not hide
+
+1. **The thesis audience is vendor leadership.** Buyers would be a source of data, not (at first) paying customers. That keeps the thesis intact but adds a second group to serve.
+2. **Neutrality.** Vendors pay; buyers trust us. A firewall is needed: vendors never pay to change buyer-facing results, and no buyer task is shown to a vendor in a form that identifies the buyer.
+3. **Non-goals.** The fact layer (C) comes close to "an answer-engine visibility tool". It differs by being verified facts read by agents, not mentions tracked for marketers, but it should be a conscious decision.
+
+### What it changes for the north star and the early demos
+
+- The north star measure becomes sharper: **proven lifts on real buyer tasks**. A lift measured on a brief we wrote is good; a lift on tasks real buyers asked is far harder to argue with, and only we would have the tasks.
+- Add one supporting measure: real buyer tasks in the catalog.
+- For 8 January: if a friendly vendor will share anonymized RFPs or lost-deal descriptions, base one stage 1 brief on that wording and say so on the call. And Ron can start idea A by hand now with a handful of buyers from his network, before anything is built.
+
 ## Decisions for Ron
 
 1. **North star measure:** add "proven lifts" under the mission, or keep the readout-to-assessment metric as the only number for now?
 2. **Category depth:** go deep in one or two categories and accept serving competitors under neutrality rules (recommended), or spread across categories?
 3. **Demo changes:** add the four items in section 4 to the 8 January scope?
 4. **Data rights:** ask friendly customers now for permission to use their results anonymized in benchmarks and the fix library?
+5. **Buyer side:** test the second opinion (idea A) by hand with about 5 buyers from Ron's network in January, alongside the vendor readouts?
+6. **Which big bet to design next:** the outcome loop (B), the fact layer (C), or partners (D)?
