@@ -8,6 +8,9 @@ import { buildRunInput } from "../engine/inputs.js";
 import { checkForLeaks } from "../engine/leakCheck.js";
 import type { Runner } from "../engine/runner.js";
 import { runEvidence } from "../engine/evidence.js";
+import { experimentResults } from "../engine/analysis.js";
+import { costStats } from "../engine/cost.js";
+import { type Experiment, experimentBriefContent, experimentCells, validateExperiment } from "../engine/experiments.js";
 import { runDetails, runDetailsText } from "../engine/runDetails.js";
 import { RUBRIC_VERSION, scoreRun } from "../engine/scorer.js";
 import { summarizeCosts, summarizeStage1 } from "../engine/summary.js";
@@ -29,6 +32,23 @@ const Competitor = z.object({
 
 /** Candidate sets live outside the case folders, so no lane that copies a case can ever see them. */
 const candidateSetsDir = (casesDir: string) => process.env.CANDIDATE_SETS_DIR ?? path.join(casesDir, "..", "candidate-sets");
+
+/** Reads and checks an experiment file from a case folder's experiments/ directory. */
+export async function loadExperiment(casesDir: string, caseName: string, id: string): Promise<Experiment> {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error("Experiment id must be lowercase letters, digits and hyphens.");
+  const exp = JSON.parse(await readFile(path.join(casesDir, caseName, "experiments", `${id}.json`), "utf8")) as Experiment;
+  validateExperiment(exp);
+  return exp;
+}
+
+/** Mean cost per run for a stage and purpose, from this vendor's runs, else every vendor's. */
+async function meanRunCost(store: Store, vendorId: string, stage: number, purpose: string) {
+  const pick = (runs: import("../engine/types.js").RunRecord[]) =>
+    runs.filter((r) => r.stage === stage && (r.purpose ?? "prospecting") === purpose && r.cost && r.status !== "rejected_leak").map((r) => r.cost!.usd);
+  let values = pick(await store.listRuns({ vendorId, stage }));
+  if (!values.length) values = pick((await Promise.all((await store.listVendors()).map((v) => store.listRuns({ vendorId: v.id, stage })))).flat());
+  return values.length ? costStats(values) : null;
+}
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const json = (v: unknown) => JSON.stringify(v, null, 2);
@@ -235,7 +255,105 @@ export function consoleTools(ctx: ToolContext) {
           input.lane,
         );
         handle.done.catch(() => undefined);
-        return json({ started: handle.runIds.length, lane: runner.resolveLane(input.lane), runIds: handle.runIds });
+        return json({ started: handle.runIds.length, batchId: handle.batchId, lane: runner.resolveLane(input.lane), runIds: handle.runIds });
+      },
+    }),
+
+    betaZodTool({
+      name: "list_experiments",
+      description: "List the experiment files in a case folder: their factors, levels, design, default repeats and budget. An experiment generates many variants (cells) from a few factors, so a result can say which part of a buyer's ask moves selection.",
+      inputSchema: z.object({ case: z.string().describe("Case folder, for example 'outdoor-gear-search/v1'.") }),
+      run: async (input) => {
+        const dir = path.join(casesDir, input.case, "experiments");
+        const files = (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith(".json")).sort();
+        const out = [];
+        for (const f of files) {
+          const exp = await loadExperiment(casesDir, input.case, f.replace(/\.json$/, ""));
+          out.push({
+            id: exp.id, stage: exp.stage, title: exp.title, design: exp.design, repeats: exp.repeats, budgetUsd: exp.budgetUsd,
+            cells: experimentCells(exp).length,
+            factors: exp.factors.map((fc) => ({ id: fc.id, question: fc.question, baseline: fc.baseline, levels: fc.levels.map((l) => l.label ?? l.id) })),
+          });
+        }
+        return out.length ? json(out) : `No experiments in ${input.case}.`;
+      },
+    }),
+
+    betaZodTool({
+      name: "plan_experiment",
+      description: "Show what an experiment would run, without spending anything: every cell with its factor levels and full prompt, the leak check, the number of runs, and the expected cost from the mean cost of earlier runs of the same stage and purpose. Use this before start_experiment and tell the operator the run count and expected cost.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        case: z.string(),
+        experiment: z.string().describe("Experiment id, the file name without .json."),
+        repeats: z.number().int().min(1).max(50).optional().describe("Default: the experiment's own."),
+        purpose: z.enum(["prospecting", "full"]).optional(),
+      }),
+      run: async (input) => {
+        const vendor = await store.getVendor(input.vendor_id);
+        if (!vendor) return `No vendor ${input.vendor_id}.`;
+        const exp = await loadExperiment(casesDir, input.case, input.experiment);
+        const brief = makeBrief(experimentBriefContent(exp, vendor.id, await chatOutcome(path.join(casesDir, input.case))));
+        const repeats = input.repeats ?? exp.repeats;
+        const purpose = input.purpose ?? exp.purpose ?? "prospecting";
+        const leaks = brief.stage === 1 ? brief.variants.map((v) => ({ cell: v.id, check: checkForLeaks(buildRunInput(brief, v, vendor, []), vendor, { title: brief.title }) })).filter((x) => !x.check.passed) : [];
+        const mean = await meanRunCost(store, vendor.id, brief.stage, purpose);
+        const runs = brief.variants.length * repeats;
+        return json({
+          experiment: exp.id, briefHash: brief.hash, design: exp.design, purpose,
+          cells: brief.variants.map((v) => ({ cell: v.id, levels: v.factors, prompt: v.prompt })),
+          repeats, runs,
+          leakCheck: brief.stage !== 1 ? "not applicable (stage is not blind)" : leaks.length ? leaks : "passed",
+          expectedCost: mean ? { meanPerRunUsd: mean.meanUsd, fromRuns: mean.runs, totalUsd: Math.round(mean.meanUsd * runs * 100) / 100 } : "no cost history for this stage and purpose yet",
+          budgetUsd: exp.budgetUsd,
+          note: "Runs are interleaved in random order across cells, and sending stops once the budget is spent.",
+        });
+      },
+    }),
+
+    betaZodTool({
+      name: "start_experiment",
+      description: "Register an experiment's variants as one frozen brief (leak-checked for stage 1) and start its runs: every cell, repeated, interleaved in random order, stopping at the budget. This spends API money. First call plan_experiment, tell the operator the run count, purpose, expected cost and budget, and get a clear yes in their latest message. Returns immediately; runs continue in the background.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        case: z.string(),
+        experiment: z.string(),
+        lane: z.string().describe("A lane name from list_lanes, or one of its other names such as 'chat'."),
+        purpose: z.enum(["prospecting", "full"]).optional().describe("Default: the experiment's own, else prospecting."),
+        repeats: z.number().int().min(1).max(50).optional(),
+        budget_usd: z.number().positive().optional().describe("Default: the experiment's own budget."),
+      }),
+      run: async (input) => {
+        const vendor = await store.getVendor(input.vendor_id);
+        if (!vendor) return `No vendor ${input.vendor_id}.`;
+        const exp = await loadExperiment(casesDir, input.case, input.experiment);
+        const brief = makeBrief(experimentBriefContent(exp, vendor.id, await chatOutcome(path.join(casesDir, input.case))));
+        if (brief.stage === 1) {
+          const failures = brief.variants.map((v) => ({ cell: v.id, check: checkForLeaks(buildRunInput(brief, v, vendor, []), vendor, { title: brief.title }) })).filter((x) => !x.check.passed);
+          if (failures.length) return `Not started: the leak check found the vendor in the stage 1 input.\n${json(failures)}`;
+        }
+        await store.registerBrief(brief);
+        const budgetUsd = input.budget_usd ?? exp.budgetUsd;
+        const purpose = input.purpose ?? exp.purpose ?? "prospecting";
+        const handle = await runner.startBatch(
+          { vendorId: vendor.id, briefHash: brief.hash, purpose, repeats: input.repeats ?? exp.repeats, interleave: true, budgetUsd },
+          input.lane,
+        );
+        handle.done.catch(() => undefined);
+        return json({ experiment: exp.id, briefHash: brief.hash, batchId: handle.batchId, started: handle.runIds.length, cells: brief.variants.length, purpose, budgetUsd, lane: runner.resolveLane(input.lane) });
+      },
+    }),
+
+    betaZodTool({
+      name: "experiment_results",
+      description: "Results of an experiment brief: named, shortlisted and chosen rates and the share of plans that buy a commercial service, per cell, with 95% intervals; and each factor level's effect against the baseline, read as a clear effect only if its interval excludes zero. Score the runs first with score_runs.",
+      inputSchema: z.object({ vendor_id: z.string(), brief_hash: z.string() }),
+      run: async ({ vendor_id, brief_hash }) => {
+        const brief = await store.getBrief(brief_hash);
+        if (!brief || brief.vendorId !== vendor_id) return `No brief ${brief_hash} for ${vendor_id}.`;
+        if (!brief.experiment) return "That brief was not generated from an experiment; use stage1_summary instead.";
+        const runs = await store.listRuns({ vendorId: vendor_id, briefHash: brief_hash });
+        return json(experimentResults(brief, runs, await store.listScores(runs.map((r) => r.id))));
       },
     }),
 

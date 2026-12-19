@@ -1,0 +1,149 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { makeBrief } from "../src/engine/briefs.ts";
+import { chatOutcome } from "../src/engine/cases.ts";
+import { buildRunInput } from "../src/engine/inputs.ts";
+import { checkForLeaks } from "../src/engine/leakCheck.ts";
+import { Runner } from "../src/engine/runner.ts";
+import { difference, experimentResults, wilson } from "../src/engine/analysis.ts";
+import { type Experiment, experimentBriefContent, experimentCells, experimentVariants, validateExperiment } from "../src/engine/experiments.ts";
+import type { Lane, PromptVariant, RunRecord, Vendor } from "../src/engine/types.ts";
+import { FileStore } from "../src/store/fileStore.ts";
+import type { RunScore } from "../src/store/store.ts";
+
+const CASE = path.join(import.meta.dirname, "..", "cases", "outdoor-gear-search", "v1");
+const loadScreen = async () => JSON.parse(await readFile(path.join(CASE, "experiments", "s1-screen.json"), "utf8")) as Experiment;
+
+const tiny: Experiment = {
+  id: "tiny",
+  stage: 1,
+  title: "t",
+  template: "Plan search. {factor:a} {factor:b}",
+  design: "one-at-a-time",
+  repeats: 2,
+  budgetUsd: 5,
+  factors: [
+    { id: "a", question: "?", baseline: "off", levels: [{ id: "off", text: "" }, { id: "on", text: "Cost matters." }] },
+    { id: "b", question: "?", baseline: "x", levels: [{ id: "x", text: "Buy?" }, { id: "y", text: "Build?" }, { id: "z", text: "How?" }] },
+  ],
+};
+
+test("experiment cells: one at a time and full designs", () => {
+  assert.deepEqual(experimentCells(tiny).map((c) => c.id), ["base", "a=on", "b=y", "b=z"]);
+  assert.equal(experimentCells({ ...tiny, design: "full" }).length, 6);
+  const v = experimentVariants(tiny);
+  assert.equal(v[0].prompt, "Plan search. Buy?");
+  assert.equal(v[1].prompt, "Plan search. Cost matters. Buy?");
+  assert.deepEqual(v[2].factors, { a: "off", b: "y" });
+});
+
+test("experiment validation catches bad files", () => {
+  assert.throws(() => validateExperiment({ ...tiny, template: "Plan search. {factor:a}" }), /no \{factor:b\}/);
+  assert.throws(() => validateExperiment({ ...tiny, template: tiny.template + " {factor:c}" }), /unknown factors/);
+  assert.throws(() => validateExperiment({ ...tiny, factors: [{ ...tiny.factors[0], baseline: "nope" }, tiny.factors[1]] }), /baseline/);
+});
+
+test("the s1-screen baseline is s1-short word for word, and no cell names Algolia", async () => {
+  const exp = await loadScreen();
+  validateExperiment(exp);
+  const variants = JSON.parse(await readFile(path.join(CASE, "variants.json"), "utf8")) as Record<string, PromptVariant[]>;
+  const s1short = variants["1"].find((v) => v.id === "s1-short")!;
+  const cells = experimentVariants(exp);
+  assert.equal(cells[0].prompt, s1short.prompt);
+  assert.equal(cells.length, 8);
+  const algolia: Vendor = { id: "algolia", name: "Algolia", aliases: ["algolia.com", "DocSearch", "InstantSearch", "Agent Studio", "NeuralSearch"], category: "search", createdAt: "" };
+  const brief = makeBrief(experimentBriefContent(exp, "algolia", await chatOutcome(CASE)));
+  for (const v of brief.variants) {
+    assert.equal(checkForLeaks(buildRunInput(brief, v, algolia, []), algolia, { title: brief.title }).passed, true, v.id);
+    assert.doesNotMatch(v.prompt, /\{|\}|  /, v.id);
+  }
+  // A changed snippet must give a new brief.
+  const changed = structuredClone(exp);
+  changed.factors[0].levels[1].text += " Really.";
+  assert.notEqual(makeBrief(experimentBriefContent(changed, "algolia", "")).hash, makeBrief(experimentBriefContent(exp, "algolia", "")).hash);
+});
+
+const vendor: Vendor = { id: "acme", name: "Acme Search", aliases: [], category: "search", createdAt: "" };
+
+function fakeLane(costTokens = 100_000): Lane & { prompts: string[] } {
+  const prompts: string[] = [];
+  return {
+    prompts,
+    config: { lane: "fake", model: "claude-opus-5-5", settings: {} },
+    toolsForLog: () => [],
+    async run(input) {
+      prompts.push(input.userPrompt);
+      return { finalText: "ok", transcript: [], servedModel: "claude-opus-5-5", stopReason: "end_turn", usage: { input_tokens: costTokens, output_tokens: 0 } };
+    },
+  };
+}
+
+test("runner: interleaves cells, records factor levels, stops at the budget", async () => {
+  const store = new FileStore(path.join(await mkdtemp(path.join(os.tmpdir(), "alg-exp-")), "store.json"));
+  await store.init();
+  await store.upsertVendor(vendor);
+  const brief = makeBrief(experimentBriefContent(tiny, "acme", "o"));
+  await store.registerBrief(brief);
+
+  // Interleaved: with a fixed random source the order differs from cell order; every run carries its levels.
+  const lane = fakeLane();
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const runner = new Runner(store, { fake: lane }, 1, random);
+  const h = await runner.startBatch({ vendorId: "acme", briefHash: brief.hash, purpose: "prospecting", repeats: 3 }, "fake");
+  const runs = await h.done;
+  assert.equal(runs.length, 12);
+  assert.ok(runs.every((r) => r.batchId === h.batchId && r.factors && r.status === "completed"));
+  const blocked = experimentVariants(tiny).flatMap((v) => [v.prompt, v.prompt, v.prompt]);
+  assert.notDeepEqual(lane.prompts, blocked);
+
+  // Budget: each run costs $0.40 (100k input tokens at $4 per million); a $1 budget sends 3 with one worker.
+  const h2 = await new Runner(store, { fake: fakeLane() }, 1).startBatch({ vendorId: "acme", briefHash: brief.hash, purpose: "prospecting", repeats: 3, budgetUsd: 1 }, "fake");
+  const r2 = await h2.done;
+  assert.equal(r2.filter((r) => r.status === "completed").length, 3);
+  assert.equal(r2.filter((r) => r.status === "skipped_budget").length, 9);
+});
+
+test("wilson and difference intervals", () => {
+  const w = wilson(0, 10);
+  assert.equal(w.low, 0);
+  assert.ok(w.high > 0.25 && w.high < 0.35);
+  const a = wilson(18, 20);
+  const b = wilson(2, 20);
+  const d = difference(a, b)!;
+  assert.equal(d.diff, 0.8);
+  assert.equal(d.clear, true);
+  assert.equal(difference(wilson(3, 8), wilson(2, 8))!.clear, false);
+  assert.equal(difference(wilson(0, 0), b), null);
+});
+
+test("experiment results: per cell rates and effects against the baseline", () => {
+  const brief = makeBrief(experimentBriefContent(tiny, "acme", "o"));
+  const runs: RunRecord[] = [];
+  const scores: RunScore[] = [];
+  const add = (cell: string, chosen: boolean, approach: string) => {
+    const id = `r${runs.length}`;
+    runs.push({ id, briefHash: brief.hash, variantId: cell, status: "completed", factors: brief.variants.find((v) => v.id === cell)!.factors } as RunRecord);
+    scores.push({ runId: id, scorer: { model: "m", rubricVersion: "x" }, scoredAt: "", score: { target_named: chosen, target_shortlisted: chosen, target_chosen: chosen, chosen_approach: approach, chosen_core_component: chosen ? "Acme" : "OpenThing", target_drop_reasons: chosen ? [] : ["cost"] } });
+  };
+  for (let i = 0; i < 20; i++) add("base", false, "open-source");
+  for (let i = 0; i < 20; i++) add("a=on", i < 15, i < 15 ? "commercial-service" : "open-source");
+  for (let i = 0; i < 20; i++) add("b=y", i < 2, "build-in-house");
+  runs.push({ id: "skip", briefHash: brief.hash, variantId: "b=z", status: "skipped_budget" } as RunRecord);
+
+  const res = experimentResults(brief, runs, scores);
+  assert.equal(res.status.skipped_budget, 1);
+  const a = res.effects.find((e) => e.factor === "a" && e.level === "on")!;
+  assert.equal(a.chosen.difference!.clear, true);
+  assert.match(a.chosen.reads, /chosen up 75 points/);
+  assert.match(a.buys.reads, /buying up 75 points/);
+  const by = res.effects.find((e) => e.factor === "b" && e.level === "y")!;
+  assert.match(by.chosen.reads, /no clear effect/);
+  const bz = res.effects.find((e) => e.factor === "b" && e.level === "z")!;
+  assert.equal(bz.chosen.reads, "no runs yet");
+  assert.equal(res.cells.find((c) => c.cell === "base")!.chosen.rate, 0);
+});

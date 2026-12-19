@@ -36,7 +36,7 @@ The rubric (version 2026-12-18.2) also records every option with its status, the
 
 ## Cost per run
 
-Every run is tagged `prospecting` (a small, cheap first look at a vendor) or `full` (the repeated runs a readout is built on). After a run, its cost is estimated at list prices from the token and web-search counts the API reports, and stored with the price-table version (`engine/cost.ts`). Scoring cost is stored with each score. Ask the console for a cost report, or open `/api/vendors/<id>/costs`: total, mean, min and max per run, by purpose and stage, then by lane, model and variant. Before starting a batch, the console quotes the expected cost from past runs of the same stage and purpose. No budgets are enforced yet.
+Every run is tagged `prospecting` (a small, cheap first look at a vendor) or `full` (the repeated runs a readout is built on). After a run, its cost is estimated at list prices from the token and web-search counts the API reports, and stored with the price-table version (`engine/cost.ts`). Scoring cost is stored with each score. Ask the console for a cost report, or open `/api/vendors/<id>/costs`: total, mean, min and max per run, by purpose and stage, then by lane, model and variant. Before starting a batch, the console quotes the expected cost from past runs of the same stage and purpose. A batch can carry a budget: the runner stops sending runs once it is spent and records the rest as `skipped_budget` (runs already in flight finish, so it can go over by up to their cost).
 
 ## Run locally
 
@@ -59,6 +59,12 @@ npm test
 
 Optional variables: `RUN_MODEL` (default `claude-opus-5-5`), `CONSOLE_MODEL` (default `claude-opus-5-5`), `RUN_CONCURRENCY` (default 3), `OPERATOR_USER`.
 
+## Experiments (variant screen)
+
+An experiment file in a case's `experiments/` folder names a few factors a buyer's ask can vary in, each with two or three levels written as short snippets, and a template that puts them together (`engine/experiments.ts`). The generator turns the design (one factor at a time from a baseline, or every combination) into cells, renders one prompt per cell, leak-checks them, and freezes the whole set as one brief whose hash covers the experiment file. Runs are interleaved in random order across cells, carry their cell's factor levels, and stop at the budget. `engine/analysis.ts` reports named, shortlisted and chosen rates and the share of plans that buy a commercial service, per cell with 95% Wilson intervals, and each level's effect against the baseline with a 95% Newcombe interval; an effect counts only if that interval excludes zero. Console tools: `list_experiments`, `plan_experiment` (no spending), `start_experiment`, `experiment_results`.
+
+The first experiment is `outdoor-gear-search/v1/experiments/s1-screen.json`: the baseline cell is `s1-short` word for word, and one cell each adds three-year cost of ownership, a two-developer team, SOC 2 and GDPR needs, a ten-week launch, stated peak load, or a different ask (build or buy, open question). 8 cells, 8 repeats, $80 budget.
+
 ## Not built yet
 
-Workspace lane (the case is plan-only, so it would get only the brief files), readout view and export, Railway background worker (runs execute inside the web process for now), vendor-facing view.
+Paraphrases per cell (designed, not built), workspace lane (the case is plan-only, so it would get only the brief files), readout view and export, Railway background worker (runs execute inside the web process for now), vendor-facing view.
