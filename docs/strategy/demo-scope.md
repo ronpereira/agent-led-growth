@@ -8,8 +8,10 @@ Agents are now part of the buying team on every surface. Here is how they see Al
 
 ## What changed in this revision
 
-- **The product is the optimizations, not the assessment.** The demo now leads to two or three built artifacts and the test of one, and the evidence is there to justify them.
-- **Several surfaces.** Buyers and their agents use ChatGPT, Codex, Gemini, Copilot and Claude. The demo adds a second surface, or at least states the plan for covering them.
+- **The product is the optimizations, not the assessment.** The demo leads with three to five optimizations, each a page Algolia could publish, and the evidence is there to justify each one. Two different tests are involved, and they shouldn't be confused:
+  - **Before the call, one page on its own (simulated).** The what-if test swaps one draft page in for one live page and shows whether that single change moves selection.
+  - **After the call, all the pages together (the pilot).** Algolia publishes all three to five, and the re-run measures their combined effect on how often agents choose Algolia. The pilot result is for the set, not for each page. The report also splits runs by which new pages the agent actually read, which gives a rough sense of each page's part, but not a clean per-page result.
+- **Several surfaces.** Buyers and their agents use ChatGPT, Codex, Gemini, Copilot and Claude. The demo states the plan for covering them; it runs on Claude only (Ron, 2026-12-19).
 - **The buyer lens.** Briefs read like the way an enterprise really buys (an RFP or a requirements list), and category share is shown across the whole candidate set, not only Algolia.
 - **Risks.** A section says what the demo starts to test about the two biggest risks: that there is no problem leaders will pay to fix, and that fixes are hard to find, build or measure.
 - **Proven lifts is the north star.** Every artifact and recommendation names the buying step and the measure it targets, and the date of the re-run that will show whether it worked.
@@ -123,18 +125,28 @@ The engine and console are done, about a week and a half ahead of the original t
 | Dates | Work |
 |---|---|
 | 19 to 23 December | Variant screen with business factors (5), cost at load, gates and docs depth (9), stage 2 and 3 runs (7), pilot measurement plan (18) |
-| 26 to 30 December | Variant screen runs, then the frozen pilot baseline on Claude by 30 December (6), belief audit (10), artifacts drafted (12), what-if lane (13) |
+| 26 to 30 December | Variant screen runs; count drop reasons and pick the what-if page (about 27 December); then the frozen pilot baseline on Claude by 30 December (6), belief audit (10), artifacts drafted (12), what-if lane (13) |
 | 31 December to 4 January | What-if runs (13), artifacts made publish-ready (12), ask-it-yourself (14), weekly panel started (15), readout view with category share and the pilot offer (11, 16), first full readout |
 | 5 to 7 January | Ron's review and recommendations, dry run on 7 January (17) |
 
 The pilot adds about 1.5 days (more and publish-ready artifacts, the measurement plan). That fits only if the second surface becomes a stated plan with no runs (8), which is the recommendation anyway. If something else slips, cut ask-it-yourself (14) next, then show category share as a table only (11).
 
-## Needs from Ron
+## Decisions and open items
 
-1. Agree to or change this scope.
-2. Whether the demo needs a second surface at all. Your lane order covers lane classes (coding agents next) but not surfaces within the chat class. If yes: ChatGPT/OpenAI or Gemini, with its API key put in Railway Variables (never in chat). With the pilot, the recommendation is no: item 8 becomes a stated plan, and the budget below assumes that. Keeping it adds about $100 and 1.5 days.
-3. A run budget for the demo. About $400 covers the runs above with Claude only, including the frozen baseline, the what-if arms and two weeks of the panel, with room for re-runs. After the demo, at our risk: about $180 per pilot round (the 135-run re-run plus four weeks of the panel), so about $360 if a partial result leads to a second round.
-4. Which Algolia page the what-if test replaces. Pricing is the suggestion, because cost at load was the prototype's main drop reason.
-5. A real RFP or requirements list for e-commerce search, if you can share one (anonymized is fine). Without one, the briefs stay as they are.
-6. About 3 hours on 5 to 7 January, plus a review of the artifacts before the what-if runs and again before they are marked ready to publish.
-7. Decided 2026-12-19: pilot bar is a 15-point rise on about 135 runs a side. The pilot offer in PR 12 has the price and terms.
+Decided by Ron on 2026-12-19 (PR 11 review):
+
+- **Second surface:** not in the demo. Item 8 is a stated plan with no runs.
+- **Budget:** about $400 for the demo, plus about $180 per pilot round after it, at our risk.
+- **Pilot bar:** a 15-point rise on about 135 runs a side. Price and terms are in the pilot offer (PR 12).
+- **Ron's time:** about 3 hours on 5 to 7 January, plus reviewing the artifacts before the what-if runs and again before they are marked ready to publish.
+- **Custom briefs:** a brief built from a vendor's own RFP, or variant sequences they design, is a feature of the full product, not the demo. It goes on the list of topics for the Algolia call. The demo briefs stay as they are.
+
+Still open:
+
+1. Ron's OK on the scope as a whole.
+2. **Which page the what-if test replaces.** We don't yet have enough data to say that pricing is the hole. The evidence so far is Ron's prototype runs, where cost at load was the main reason Algolia was dropped, and one live run that chose Algolia. That is a hypothesis, not a finding. So the page is picked from the data: once the variant screen runs are in (around 27 December), we count the drop reasons, and the most common one that a single page could answer sets the what-if page. We report how many runs that reason appeared in, so the confidence is visible. Pricing stays the placeholder until then. The what-if lane is built the same way whichever page wins.
+
+## Topics for the Algolia call
+
+- Custom briefs from Algolia's own RFPs or deal notes, and variant sequences they design, as a feature of the full product.
+- The pilot terms (PR 12).
