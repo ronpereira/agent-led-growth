@@ -1,6 +1,6 @@
 # Business model and go-to-market (draft)
 
-Status: draft for Ron's review. First version 2026-12-18; revised 2026-12-19 after Ron's feedback across PRs 11, 12 and 13. Jira: ALG-27 (related: ALG-5 ideal customer, ALG-17 full-cycle ideas, ALG-40 defensibility). Nothing here is decided. Builds on the [thesis](thesis.md), the [MVP plan](mvp-plan.md), the [full-cycle ideas](full-cycle-ideas.md), the [competitor read](../research/agent-selection-vendors.md) and the defensibility draft (PR 13), revised the same day. This doc follows its framing: the product (its section 1), surfaces (section 3), the buyer side (section 5), risks (section 6) and the north star measure (section 7).
+Status: draft for Ron's review. First version 2026-12-18; revised 2026-12-19 after Ron's feedback across PRs 11, 12 and 13. Jira: ALG-27 (related: ALG-5 ideal customer, ALG-17 full-cycle ideas, ALG-40 defensibility). Ron's decisions on PR 13 (2026-12-19, recorded in [docs/decisions/2026-12-19-north-star-and-product.md](../decisions/2026-12-19-north-star-and-product.md)) are marked below; everything else is open. Builds on the [thesis](thesis.md), the [MVP plan](mvp-plan.md), the [full-cycle ideas](full-cycle-ideas.md), the [competitor read](../research/agent-selection-vendors.md) and the defensibility draft (PR 13), revised the same day. This doc follows its framing: the product (its section 1), surfaces (section 3), the buyer side (section 5), risks (section 6) and the north star measure (section 7).
 
 ## What changed in this revision
 
@@ -43,7 +43,7 @@ Why this matters for the business:
 - **Optimizations are per surface.** A change that moves Codex may do nothing in ChatGPT. Learning which artifact shape works on which surface is the core of the fix library in PR 13, and it gets better with every customer.
 - **Independence is a selling point.** Each model provider can only show its own surface. We show all of them, blind.
 
-The engine has one lane today (a Claude chat assistant). Next are a coding-agent lane and then ChatGPT and Gemini. The cross-surface view is the promise, so the demo should say which surfaces come next.
+The engine has one lane today (a Claude chat assistant). Ron set the order (2026-12-19): coding agents next, then the further lanes named in PR 13. The cross-surface view is the promise, so the demo should say which surfaces come next.
 
 ## The buyer lens
 
@@ -60,7 +60,7 @@ Hypothesis for ALG-5, to be tested in discovery.
 | | Hypothesis |
 |---|---|
 | **Company** | B2B SaaS, roughly $20M to $500M in annual revenue, sold to enterprises, whose product is one part of larger solutions (it has APIs and integrates with other systems). |
-| **Categories first** | Business SaaS where agents already plan or build: search and commerce, customer data, communications, workflow, analytics. Go deep in one or two categories (PR 13). Not developer tools at first: Armature, Amplifying and Scope already sell there. |
+| **Categories first** | Business SaaS where agents already plan or build: search and commerce, customer data, communications, workflow, analytics. Whether to go deep in one or two categories is open (see decisions). Not developer tools at first: Armature, Amplifying and Scope already sell there. |
 | **Trigger** | A deal lost to "build it in-house", a competitor shipping an MCP server or marketplace listing, a board question about AI, a model release that changed how the product is described. |
 | **Sponsor** | The CEO (per the thesis). |
 | **Budget holder** | Probably the CMO, Chief Product Officer or Chief Strategy Officer. Untested. |
@@ -161,23 +161,25 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 | 7 | Covering every surface is valued over a single surface. | Discovery; readout reactions | Leaders ask about surfaces other than the one shown. |
 | 8 | The engine, not Ron, does the work. | Hours per readout | Halved by readout 5. |
 
-## A tension with the thesis to flag
+## Already decided (Ron, 2026-12-19, on PR 13)
 
-The thesis success metric counts readouts that lead to a "further detailed assessment". If the product is the optimizations, the matching measure is readouts that lead to a paid optimization sprint, and in the end, proven lifts: published optimizations that blind reruns on real briefs, across surfaces, showed moved the vendor's standing (PR 13, section 7). The thesis is Ron's wording, so this doc doesn't change it. Ron can decide whether to reword it.
+1. **The product is the optimizations.** The assessment is the way in and the yardstick. Offers and pricing above follow that.
+2. **North star measure: proven lifts.** Optimizations a vendor published that blind reruns, on real buyer briefs and across surfaces, showed moved its standing. The readout-to-assessment metric in the thesis stays as the early commercial gate; the thesis text is unchanged.
+3. **Discovery first.** January discovery calls come before further build work after the 8 January demo, unless Algolia gives more direct feedback and is willing to pay for something.
+4. **Buyer side: yes.** Test the brief builder and second opinion by hand with agencies and IT teams in January. Buyers are a source of briefs, not customers.
+5. **Surfaces:** coding agents are the next lane after the assistants lane.
 
 ## What this changes for the 8 January demo (PR 11)
 
 - Lead with the optimization: the simulated what-if test (demo item 18) is the headline, not an extra at the end. "Here is what we built, and here is what it did in blind runs."
-- Present the recommendations as optimizations, each with an owner, the surface it targets, the expected lift and a rerun date.
-- Say which surfaces come next (coding agents, ChatGPT, Gemini), even though the demo shows one.
-- Treat the call as a discovery conversation too: ask the discovery questions above and record the answers.
+- Present the recommendations as optimizations, each with an owner, the surface it targets, the expected lift and a rerun date, so proven lifts can be counted later.
+- Say which surfaces come next, even though the demo shows one.
+- Treat the call as a discovery conversation too: ask the discovery questions above, and ask whether there is something Algolia would pay for, since that decides whether building continues before discovery ends.
 
 ## Decisions for Ron
 
-1. **The product:** sell optimizations, with measurement as the way we choose and prove them (recommended), or sell the assessment as the main deliverable?
-2. **Discovery first:** 10 to 15 vendor leaders and 5 to 10 buyers or agencies by February, with the pass mark above, before charging anyone?
-3. **Prices to test:** snapshot free; readout free for the first 5, then $7,500 credited; sprint $30,000; program $6,000 a month; a results-based fee considered later?
-4. **Access:** optional add-on with three levels (none, logs read only, work in place), as recommended?
-5. **Surfaces after the demo:** coding agents next, then ChatGPT and Gemini?
-6. **First channel after friendly customers:** investor portfolio teams, or agencies and integrators (the buyer lens)?
-7. **Thesis metric:** reword it from "detailed assessment" to "optimization sprint" or "proven lifts"?
+1. **Category depth** (passed here from PR 13): go deep in one or two categories, starting with e-commerce search and its neighbors, and serve competing vendors under neutrality rules (recommended), or spread across categories? Depth makes the benchmark and fix library compound faster; the cost is a neutrality policy (no customer's findings or artifacts shown to another, category data only anonymized, no public leaderboard) and some vendors refusing to share a provider with a rival.
+2. **Discovery pass mark:** most of 10 to 15 vendor leaders can name a deal, buyer behavior or board question shaped by AI tools, and several ask about price. Accept this, or set another?
+3. **Prices to test:** snapshot free; readout free for the first 5, then $7,500 credited; sprint $30,000; program $6,000 a month; a results-based fee considered once lifts can be measured?
+4. **Access:** optional add-on with three levels (none, logs read only, work in place through pull requests), as recommended?
+5. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?
