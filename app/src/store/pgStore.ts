@@ -20,9 +20,10 @@ export class PgStore implements Store {
 
   async upsertVendor(v: Vendor) {
     await this.pool.query(
-      `INSERT INTO vendors (id, name, aliases, category, competitors, created_at) VALUES ($1,$2,$3,$4,$5,$6)
-       ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, aliases = EXCLUDED.aliases, category = EXCLUDED.category, competitors = EXCLUDED.competitors`,
-      [v.id, v.name, JSON.stringify(v.aliases), v.category, JSON.stringify(v.competitors ?? []), v.createdAt],
+      `INSERT INTO vendors (id, name, aliases, category, competitors, candidate_set, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)
+       ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, aliases = EXCLUDED.aliases, category = EXCLUDED.category,
+         competitors = EXCLUDED.competitors, candidate_set = EXCLUDED.candidate_set`,
+      [v.id, v.name, JSON.stringify(v.aliases), v.category, JSON.stringify(v.competitors ?? []), v.candidateSet ?? null, v.createdAt],
     );
   }
 
@@ -98,6 +99,7 @@ function rowToVendor(row: Record<string, unknown>): Vendor {
     aliases: row.aliases as string[],
     category: row.category as string,
     competitors: (row.competitors as Vendor["competitors"]) ?? [],
+    candidateSet: (row.candidate_set as string | null) ?? undefined,
     createdAt: new Date(row.created_at as string).toISOString(),
   };
 }

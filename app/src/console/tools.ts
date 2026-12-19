@@ -20,7 +20,15 @@ export interface ToolContext {
   casesDir: string;
 }
 
-const Competitor = z.object({ name: z.string(), aliases: z.array(z.string()).describe("Domains, product names, misspellings.") });
+const Competitor = z.object({
+  name: z.string(),
+  aliases: z.array(z.string()).describe("Domains, product names, misspellings."),
+  tier: z.number().int().optional(),
+  procurement: z.string().optional(),
+});
+
+/** Candidate sets live outside the case folders, so no lane that copies a case can ever see them. */
+const candidateSetsDir = (casesDir: string) => process.env.CANDIDATE_SETS_DIR ?? path.join(casesDir, "..", "candidate-sets");
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const json = (v: unknown) => JSON.stringify(v, null, 2);
@@ -56,13 +64,49 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "set_competitors",
-      description: "Set the competitors tracked for a vendor (candidate-set presence): name and aliases for each. Replaces the list. Used only when scoring; never sent to an agent. Re-score runs afterwards to apply it.",
-      inputSchema: z.object({ vendor_id: z.string(), competitors: z.array(Competitor) }),
-      run: async ({ vendor_id, competitors }) => {
+      description:
+        "Set the competitors tracked for a vendor (candidate-set presence). Either load a saved candidate set by name (see list_candidate_sets), or give the list. Replaces the list. Used only when scoring; never sent to an agent. Re-score runs afterwards to apply it.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        candidate_set: z.string().optional().describe("Name of a saved candidate set, for example 'outdoor-gear-search'."),
+        competitors: z.array(Competitor).optional(),
+      }),
+      run: async ({ vendor_id, candidate_set, competitors }) => {
         const vendor = await store.getVendor(vendor_id);
         if (!vendor) return `No vendor ${vendor_id}.`;
-        await store.upsertVendor({ ...vendor, competitors });
-        return json({ vendor: vendor.id, competitors: competitors.map((c) => c.name) });
+        let list = competitors ?? [];
+        if (candidate_set) {
+          if (!/^[a-z0-9-]+$/.test(candidate_set)) return `No candidate set ${candidate_set}.`;
+          let set: { competitors: z.infer<typeof Competitor>[]; target?: string };
+          try {
+            set = JSON.parse(await readFile(path.join(candidateSetsDir(casesDir), `${candidate_set}.json`), "utf8"));
+          } catch {
+            return `No candidate set ${candidate_set}. Use list_candidate_sets.`;
+          }
+          // The vendor under assessment is never its own competitor.
+          const own = [vendor.name, ...vendor.aliases].map((t) => t.toLowerCase());
+          list = set.competitors.filter((c) => !own.includes(c.name.toLowerCase()));
+        }
+        if (!list.length) return "Give a candidate_set or a competitors list.";
+        await store.upsertVendor({ ...vendor, competitors: list, candidateSet: candidate_set ?? "custom" });
+        return json({ vendor: vendor.id, candidateSet: candidate_set ?? "custom", count: list.length, byTier: list.reduce<Record<string, string[]>>((a, c) => ((a[`tier ${c.tier ?? "?"}`] ??= []).push(c.name), a), {}) });
+      },
+    }),
+
+    betaZodTool({
+      name: "list_candidate_sets",
+      description: "List the saved candidate sets (scoring-only competitor lists, kept outside the case folders) with their tiers and lock dates.",
+      inputSchema: z.object({}),
+      run: async () => {
+        const dir = candidateSetsDir(casesDir);
+        let files: string[] = [];
+        try { files = (await readdir(dir)).filter((f) => f.endsWith(".json")); } catch { return "No candidate sets saved."; }
+        const out = [];
+        for (const f of files) {
+          const s = JSON.parse(await readFile(path.join(dir, f), "utf8"));
+          out.push({ name: f.replace(/\.json$/, ""), lockedOn: s.lockedOn, target: s.target, tiers: s.tiers, competitors: s.competitors?.length ?? 0 });
+        }
+        return json(out);
       },
     }),
 

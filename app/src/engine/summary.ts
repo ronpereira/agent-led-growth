@@ -7,6 +7,17 @@ export interface Rate { count: number; of: number; rate: number }
 const rate = (count: number, of: number): Rate => ({ count, of, rate: of ? Math.round((count / of) * 1000) / 1000 : 0 });
 
 const bump = (o: Record<string, number>, k: string) => { o[k] = (o[k] ?? 0) + 1; };
+
+function tierRollup(scores: Record<string, unknown>[], vendor?: Pick<Vendor, "competitors">) {
+  const tiers = [...new Set((vendor?.competitors ?? []).map((c) => c.tier).filter((t): t is number => typeof t === "number"))].sort();
+  const withEv = scores.filter((x) => x.evidence);
+  return Object.fromEntries(tiers.map((t) => {
+    const names = new Set((vendor?.competitors ?? []).filter((c) => c.tier === t).map((c) => c.name));
+    const named = withEv.filter((x) => ((x.evidence as any).competitors ?? []).some((c: any) => names.has(c.name) && c.namedInText)).length;
+    const chosen = scores.filter((x) => ((x.options as any[]) ?? []).some((o) => o.status === "chosen" && [...names].some((n) => norm(String(o.name)).includes(norm(n)) || (vendor?.competitors ?? []).some((c) => c.name === n && c.aliases.some((a) => a.length >= 3 && norm(String(o.name)).includes(norm(a))))))).length;
+    return [`tier ${t}`, { vendors: names.size, anyNamed: rate(named, withEv.length), anyChosen: rate(chosen, scores.length) }];
+  }));
+}
 const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "");
 
 /**
@@ -83,9 +94,15 @@ export function summarizeStage1(runs: RunRecord[], scores: RunScore[], vendor?: 
         targetBasis: basis,
         runsWithAgentAddressedPages: agentAddressed,
       },
-      competitors: Object.fromEntries(Object.entries(competitors).map(([k, v]) => [k, {
-        named: rate(v.named, withEvidence), chosen: rate(v.chosen, s.length), fromMemory: rate(v.fromMemory, withEvidence), pageRead: rate(v.pageRead, withEvidence),
-      }])),
+      competitors: Object.fromEntries(Object.entries(competitors).map(([k, v]) => {
+        const meta = vendor?.competitors?.find((c) => c.name === k);
+        return [k, {
+          tier: meta?.tier ?? null, procurement: meta?.procurement ?? null,
+          named: rate(v.named, withEvidence), chosen: rate(v.chosen, s.length), fromMemory: rate(v.fromMemory, withEvidence), pageRead: rate(v.pageRead, withEvidence),
+        }];
+      })),
+      /** Per tier of the candidate set: in how many runs at least one of its vendors was named, and chosen. */
+      tiers: tierRollup(s, vendor),
       otherEntrants,
     };
   };

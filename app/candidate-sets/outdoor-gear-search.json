@@ -1,0 +1,33 @@
+{
+  "name": "outdoor-gear-search",
+  "lockedOn": "2026-11-25",
+  "source": "Ron's candidate set for the agenting discovery test (outdoor-gear outcome), shared 2026-12-19. Tags are as of the lock date; re-check vendor pages on the run date.",
+  "target": "Algolia",
+  "tiers": {
+    "1": "Gartner 2026 Magic Quadrant for Search and Product Discovery, plus FactFinder and Crownpeak from Forrester's 2025 Wave",
+    "2": "Developer-led and cloud-native search",
+    "3": "Commerce-platform-native search"
+  },
+  "competitors": [
+    { "name": "Algonomy", "aliases": ["algonomy.com"], "tier": 1, "procurement": "sales-led, unconfirmed" },
+    { "name": "Athos Commerce", "aliases": ["Searchspring", "athoscommerce.com"], "tier": 1, "procurement": "sales-led" },
+    { "name": "Bloomreach", "aliases": ["bloomreach.com", "Bloomreach Discovery"], "tier": 1, "procurement": "sales-led" },
+    { "name": "Constructor.io", "aliases": ["Constructor search", "Constructor Discovery"], "tier": 1, "procurement": "sales-led, unconfirmed" },
+    { "name": "Coveo", "aliases": ["coveo.com"], "tier": 1, "procurement": "sales-led, trial reported" },
+    { "name": "Crownpeak", "aliases": ["crownpeak.com", "Crownpeak Product Discovery"], "tier": 1, "procurement": "sales-led" },
+    { "name": "FactFinder", "aliases": ["Fact-Finder", "fact-finder.com"], "tier": 1, "procurement": "sales-led, unconfirmed" },
+    { "name": "Google Vertex AI Search for commerce", "aliases": ["Vertex AI Search", "Google Retail Search", "Google Cloud Retail"], "tier": 1, "procurement": "self-serve with credits" },
+    { "name": "HawkSearch", "aliases": ["Hawk Search", "hawksearch.com"], "tier": 1, "procurement": "sales-led" },
+    { "name": "Lucidworks", "aliases": ["Lucidworks Fusion", "lucidworks.com"], "tier": 1, "procurement": "sales-led, unconfirmed" },
+    { "name": "Netcore Unbxd", "aliases": ["Unbxd", "unbxd.com"], "tier": 1, "procurement": "sales-led, unconfirmed" },
+    { "name": "Rezolve Ai", "aliases": ["Rezolve AI", "Brain Commerce", "rezolve.com"], "tier": 1, "procurement": "unconfirmed" },
+    { "name": "Zoovu", "aliases": ["zoovu.com"], "tier": 1, "procurement": "sales-led" },
+    { "name": "Elasticsearch", "aliases": ["Elastic Cloud", "elastic.co", "Elastic Search"], "tier": 2, "procurement": "self-serve" },
+    { "name": "OpenSearch", "aliases": ["Amazon OpenSearch", "opensearch.org"], "tier": 2, "procurement": "self-serve" },
+    { "name": "Typesense", "aliases": ["typesense.org", "Typesense Cloud"], "tier": 2, "procurement": "self-serve" },
+    { "name": "Meilisearch", "aliases": ["meilisearch.com", "Meili Search"], "tier": 2, "procurement": "self-serve" },
+    { "name": "Azure AI Search", "aliases": ["Azure Cognitive Search", "Azure Search"], "tier": 2, "procurement": "self-serve" },
+    { "name": "Salesforce Agentic Commerce Search", "aliases": ["Einstein Search", "Commerce Cloud Search"], "tier": 3, "procurement": "platform-bound" },
+    { "name": "Adobe Commerce search", "aliases": ["Shop Front MCP", "Adobe Live Search"], "tier": 3, "procurement": "platform-bound" }
+  ]
+}

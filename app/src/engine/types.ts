@@ -16,8 +16,20 @@ export const STAGE_BLINDNESS: Record<Stage, "blind" | "partly_blind" | "non_blin
 
 export type Dimension = "interoperability" | "distribution" | "trust";
 
+/** A competitor tracked when scoring (candidate-set presence). Never sent to an agent. */
+export interface Competitor {
+  name: string;
+  aliases: string[];
+  /** Tier from the candidate set, for example 1 = analyst-recognized, 2 = developer-led, 3 = platform-native. */
+  tier?: number;
+  /** Procurement tag from the candidate set, as of its lock date (self-serve, sales-led, platform-bound). */
+  procurement?: string;
+}
+
 /** A vendor under assessment. Names and aliases drive the leak check. */
 export interface Vendor {
+  /** Name of the candidate set the competitor list came from, if any. */
+  candidateSet?: string;
   id: string;
   name: string;
   /** Other strings that would identify the vendor: domains, product names, tickers, misspellings. */
@@ -27,7 +39,7 @@ export interface Vendor {
    * Competitors to track in every run (candidate-set presence). Used only when scoring;
    * never sent to an agent.
    */
-  competitors?: { name: string; aliases: string[] }[];
+  competitors?: Competitor[];
   createdAt: string;
 }
 
