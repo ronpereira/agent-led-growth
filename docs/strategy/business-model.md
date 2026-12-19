@@ -112,7 +112,7 @@ Prices for comparable products, for context only (none sells the same thing):
 |---|---|---|
 | Snapshot | Free | It costs a few dollars in runs. |
 | Baseline readout | Free during discovery and for the first 5 friendly customers. After that, $7,500, credited against a sprint signed within 90 days. | Its job is to convert, not to earn. |
-| Pay-on-results pilot | Free. On a pass (a 15-point rise), the vendor signs up for the program at $6,000 a month, agreed on a handshake up front. On a partial result, an optional free 4-week extension. | Prices the outcome. It costs about $250 to $500 in runs per pilot, plus Ron's time. |
+| Pay-on-results pilot | Free. On a pass (a 15-point rise), the vendor signs up for the program at $6,000 a month, agreed on a handshake up front. On a partial result (a 5 to 15 point rise, or 2 supporting measures improved), one free second round: we revise, the vendor republishes, and we rerun for 4 weeks against the original baseline. | Prices the outcome. It costs about $250 to $500 in runs per pilot, plus Ron's time. |
 | Optimization sprint | $30,000 (test $25,000 to $40,000), with work in place as an add-on | It is priced on what gets built: about $6,000 per tested optimization. |
 | Optimization program | $6,000 a month on an annual contract (test $4,000 to $10,000) | In line with an enterprise visibility tool, but it ships artifacts and proves lift, which a tool doesn't. |
 | Later: a fee tied to results | For example, a bonus per proven lift. | It fits "the product is the outcome". Test it once reruns show we can measure lift reliably. |
@@ -211,5 +211,5 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 2. **Discovery pass mark:** most of 10 to 15 vendor leaders can name a deal, buyer behavior or board question shaped by AI tools, and several ask about price. Accept this, or set another?
 3. **Prices to test:** snapshot free; readout free for the first 5, then $7,500 credited; sprint $30,000; program $6,000 a month; a results-based fee considered once lifts can be measured?
 4. **Access:** optional add-on with three levels (none, logs read only, work in place through pull requests), as recommended?
-5. **Pilot terms (mostly set, 2026-12-19):** free pilot; handshake on the program at $6,000 a month on a pass; pass bar a 15-point rise with about 135 runs on each side; the definition confirmed in writing up front. Still open: is a free 4-week extension the right answer to a partial result, and do the same terms go to vendors 2 to 5?
+5. **Pilot terms (mostly set, 2026-12-19):** free pilot; handshake on the program at $6,000 a month on a pass; pass bar a 15-point rise with about 135 runs on each side; the definition confirmed in writing up front. A partial result gets one free second round of revisions and a 4-week rerun, and vendors 2 to 5 get the same terms (Ron, 2026-12-19).
 6. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?

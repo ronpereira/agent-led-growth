@@ -36,8 +36,8 @@ Status: draft for Ron, 2026-12-19. Terms set by Ron the same day: free pilot, ha
 | Outcome | Definition (example values) | What happens |
 |---|---|---|
 | **Pass** | Algolia's chosen share rises by at least **15 points**, with a 90% interval that excludes zero (about 135 runs on each side catch a real 15-point rise about 8 times in 10). | You sign up for the optimization program at **$6,000 a month**, as agreed on the handshake. |
-| **Partial** | The primary measure is not met, but at least 2 supporting measures improve by the agreed amount. | We extend the pilot by 4 weeks on the same terms, at no cost, if you want to. |
-| **No result** | Neither of the above. | You owe nothing. You keep everything you published. |
+| **Partial** | Not a pass, but there are signs it is working. Either the chosen share rose by 5 to 15 points, or at least 2 supporting measures improved by the agreed amount. | **Second round, free.** We revise the optimizations using what the reruns showed, you publish the changes, and we rerun for another 4 weeks. The result is judged against the original baseline, with the same 15-point bar. A pass then means you sign up at $6,000 a month. There is one second round at most. |
+| **No result** | The chosen share rose by less than 5 points, and fewer than 2 supporting measures improved. | You owe nothing. You keep everything you published. |
 | **Lapsed** | Nothing published within 2 weeks. | The pilot ends. You owe nothing. |
 
 ### Terms in brief
