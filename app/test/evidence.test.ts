@@ -94,3 +94,36 @@ test("stage 1 summary: provenance, basis, competitors, shapes and other entrants
   assert.equal(s.competitors["Beta Engine"].chosen.count, 1);
   assert.deepEqual(s.otherEntrants, { "Zeta MCP": 1 });
 });
+
+test("candidate set: loads by name, skips the vendor itself, and the summary rolls up by tier", async () => {
+  const { consoleTools } = await import("../src/console/tools.ts");
+  const { FileStore } = await import("../src/store/fileStore.ts");
+  const store = new FileStore(`/tmp/alg-cs-${Date.now()}.json`);
+  await store.init();
+  await store.upsertVendor({ id: "typesense", name: "Typesense", aliases: [], category: "search", createdAt: "" });
+  const casesDir = new URL("../cases", import.meta.url).pathname;
+  const tools = consoleTools({ store, runner: {} as never, casesDir });
+  const call = (name: string, input: unknown) => (tools.find((t) => t.name === name) as any).run(input) as Promise<string>;
+
+  assert.match(await call("list_candidate_sets", {}), /outdoor-gear-search/);
+  const out = JSON.parse(await call("set_competitors", { vendor_id: "typesense", candidate_set: "outdoor-gear-search" }));
+  assert.equal(out.count, 19, "Typesense, the vendor itself, is left out of its own competitor list");
+  const v = (await store.getVendor("typesense"))!;
+  assert.ok(!v.competitors!.some((c) => c.name === "Typesense"));
+  assert.equal(v.candidateSet, "outdoor-gear-search");
+  assert.match(await call("set_competitors", { vendor_id: "typesense", candidate_set: "../secrets" }), /^No candidate set/);
+
+  const tiered = { name: "Acme Search", aliases: [], competitors: [{ name: "Beta Engine", aliases: [], tier: 1 }, { name: "Gamma", aliases: [], tier: 2 }] };
+  const base = { vendorId: "acme", briefHash: "h", stage: 1 as const, blindness: "blind" as const, status: "completed" as const, variantId: "a", servedModel: "m", lane: { lane: "l", model: "m", settings: {} } };
+  const runs = [{ ...base, id: "1" }, { ...base, id: "2" }] as never[];
+  const ev = (betaNamed: boolean) => ({ target: { provenance: "absent", basis: "none" }, agentAddressedPages: [], competitors: [{ name: "Beta Engine", namedInText: betaNamed }, { name: "Gamma", namedInText: false }] });
+  const scores = [
+    { runId: "1", scorer: {}, scoredAt: "", score: { options: [{ name: "Beta Engine", status: "chosen" }], evidence: ev(true) } },
+    { runId: "2", scorer: {}, scoredAt: "", score: { options: [], evidence: ev(false) } },
+  ];
+  const s = summarizeStage1(runs, scores as never, tiered).overall as any;
+  assert.equal(s.tiers["tier 1"].anyNamed.count, 1);
+  assert.equal(s.tiers["tier 1"].anyChosen.count, 1);
+  assert.equal(s.tiers["tier 2"].anyNamed.count, 0);
+  assert.equal(s.competitors["Beta Engine"].tier, 1);
+});
