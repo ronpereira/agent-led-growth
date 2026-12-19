@@ -10,7 +10,7 @@ Status: draft for Ron, 2026-12-19. Jira: ALG-27. Template, shown with Algolia as
 
 ### What you get, free
 
-1. **Baseline:** how AI assistants choose when an enterprise plans e-commerce search with them, without your name in the question. The baseline covers **[about 250 / about 135]** blind runs on a fixed set of briefs and pinned models, and the same number is run after you publish. It shows what won instead and why.
+1. **Baseline:** how AI assistants choose when an enterprise plans e-commerce search with them, without your name in the question. The baseline covers about 135 blind runs on a fixed set of briefs and pinned models, and the same number is run after you publish. It shows what won instead and why.
 2. **3 to 5 optimizations, ready to publish:** for example, an agent-facing pricing page that works out cost of ownership at three loads, a page on when to choose Algolia and when to build, and corrections for wrong claims agents make about you. Each one names the measure it should move.
 3. **A simulated test** of at least one of them, done before you publish anything, so you can see the expected effect.
 4. **Four weekly reruns** after you publish, with a short written result each week.
@@ -35,7 +35,7 @@ Status: draft for Ron, 2026-12-19. Jira: ALG-27. Template, shown with Algolia as
 
 | Outcome | Definition (example values) | What happens |
 |---|---|---|
-| **Pass** | Algolia's chosen share rises by at least **[10 points, with about 250 runs on each side / 15 points, with about 135 runs on each side]**, with a 90% interval that excludes zero. Ron chooses one (decision in PR 11): with 135 runs, a real 10-point rise would pass only about half the time. | The agreed order takes effect: **[the optimization program at $6,000 a month for 12 months]** or **[a one-time fee of $25,000]**. |
+| **Pass** | Algolia's chosen share rises by at least **15 points**, with a 90% interval that excludes zero (about 135 runs on each side catch a real 15-point rise about 8 times in 10). | The agreed order takes effect: **[the optimization program at $6,000 a month for 12 months]** or **[a one-time fee of $25,000]**. |
 | **Partial** | The primary measure is not met, but at least 2 supporting measures improve by the agreed amount. | You choose: pay **[$7,500]**, or extend the pilot by 4 weeks on the same terms. |
 | **No result** | Neither of the above. | You owe nothing. You keep everything you published. |
 | **Lapsed** | Nothing published within 2 weeks. | The pilot ends. You owe nothing. |
