@@ -15,6 +15,7 @@ Agents are now part of the buying team on every surface. Here is how they see Al
 - **Proven lifts is the north star.** Every artifact and recommendation names the buying step and the measure it targets, and the date of the re-run that will show whether it worked.
 - **Lane order after the demo:** coding agents next, then the services channel or suite studios. Build work after the demo waits for the discovery calls, unless Algolia asks for and will pay for something sooner.
 - **Keep-or-replace moves to just after the demo** to make room.
+- **Pay-on-results pilot (Ron, 2026-12-19).** The offer at the end of the call: Algolia publishes the optimizations, we re-run the same measurement 3 to 4 weeks later, and they pay if it meets a bar agreed in writing. This turns the baseline into a fixed, pre-registered measurement and makes the artifacts publish-ready. See "What the pilot changes" below.
 
 ## What the demo shows
 
@@ -26,13 +27,13 @@ The AI agent is now part of the buying team, on whichever surface the buyer uses
 
 ### 2. The product: optimizations
 
-- **Two or three artifacts, built.** For example: an agent-facing pricing page with cost of ownership worked out at three loads; a short integration quick-start the agent can follow to a proof-of-concept plan; a page that answers the claims agents get wrong. Each one carries the drop reason it answers, the buying step it targets (for example shortlist or final plan), the measure it should move (for example chosen rate in the blind runs) and the date of the re-run that checks it.
+- **Three to five artifacts, ready to publish.** For example: an agent-facing pricing page with cost of ownership worked out at three loads; a short integration quick-start the agent can follow to a proof-of-concept plan; a page that answers the claims agents get wrong. Each one carries the drop reason it answers, the buying step it targets (for example shortlist or final plan), the measure it should move (for example chosen rate in the blind runs) and the date of the re-run that checks it.
 - **One artifact tested (simulated).** The same blind cells are run with and without the draft page, and the result shows whether selection moves. It is labelled simulated. Algolia doesn't have to change anything before the call. How it works is below.
-- **What Algolia would do next:** ship the tested page, and let us build and test the rest.
+- **What Algolia would do next:** the pilot offer on one page. They publish the three to five artifacts; we re-run the frozen baseline 3 to 4 weeks after they publish; they pay if the agreed bar is met.
 
 ### 3. The evidence behind them
 
-- **The funnel, across surfaces:** of N blind runs where an enterprise plans e-commerce search with an AI agent, how many framed it as buy, named Algolia, shortlisted it, chose it and kept it in the final plan. Shown for Claude and a second surface side by side, and what won instead and why.
+- **The funnel, across surfaces:** of N blind runs where an enterprise plans e-commerce search with an AI agent, how many framed it as buy, named Algolia, shortlisted it, chose it and kept it in the final plan. Shown for Claude, with a second surface side by side only if Ron keeps it in, and what won instead and why.
 - **Category share of choice:** how often each of the 20 vendors in Ron's candidate set was named, shortlisted and chosen, grouped by tier. This is what a buyer's agent would give them.
 - **Do business factors flip build to buy?** The same blind brief, with and without cost of ownership, team size, compliance needs and time to launch. The result is how often the agent switches from building (or open source) to buying, and to Algolia in particular.
 - **Why, by owner:** the same evidence through interoperability, distribution and trust, with the drop reasons, the human gates and the cost-at-load result.
@@ -56,18 +57,31 @@ The AI agent is now part of the buying team, on whichever surface the buyer uses
 | 3 | Algolia briefs for stages 1 to 3, with the stated-load wording; grounded in a real RFP if Ron shares one | Original plan, buyer lens | ALG-15 | Done (v1 case) | Stated-load wording; an RFP-based brief only if one is shared |
 | 4 | Scorer with observer evidence and Ron's candidate set | Prototype review | ALG-16 | Done (PRs 9, 14) | Check against live runs |
 | 5 | Programmatic variant screen with business factors: generator, budget stop, interleaving, intervals | Variant-testing design, Ron | new | Not started | About 2 days |
-| 6 | Stage 1 full runs on Claude: screen plus confirm, about 100 to 150 runs | Original plan | ALG-16 | 1 prospecting run | Runs over about 2 days, about $100 to $150 |
+| 6 | Stage 1 runs on Claude in two parts: the variant screen (explore), then the frozen pilot baseline: fixed briefs and cells, pinned model, about 135 runs, saved as a named measurement that is re-run unchanged after Algolia publishes | Original plan, pilot | ALG-16 | 1 prospecting run | Screen about $60 to $80; baseline about $120. Baseline frozen by 30 December |
 | 7 | Stage 2 and stage 3 runs | Original plan | ALG-16 | Briefs ready, no runs | Register and run, 10 to 20 runs each |
 | 8 | Second surface: one lane on another agent surface (ChatGPT/OpenAI or Gemini), same briefs, same clean-run rules; a smaller set of runs | Ron, several surfaces | new | Not started | About 1.5 days. Needs Ron's choice and an API key in Railway Variables |
 | 9 | Cost at load, human gates and docs depth, recorded per run | Ideas doc, prototype | new | Partly (PR 9) | About 1 day in total |
 | 10 | Belief audit, light: extract claims about Algolia, check the top ones against Algolia's public pages | Ideas doc | new | Partly (basis per claim) | About 1 day. Ron spot-checks |
 | 11 | Category share by tier, from the candidate set | Buyer lens | new | Partly (stage 1 summary has tiers) | About half a day, in the readout |
-| 12 | Optimization artifacts: two or three drafts, each with its drop reason, target step, measure and re-run date, from Algolia's public facts only | Ron, product = optimizations | new | Not started | About 1 day, plus Ron's review |
+| 12 | Optimization artifacts: three to five, publish-ready (final copy, URL and placement, facts sourced to Algolia's public pages), each with its drop reason, target step, measure and re-run date | Ron, product = optimizations | new | Not started | About 2 days, plus Ron's review |
 | 13 | What-if lane (simulated): our own fetch tool serves one draft artifact in place of one live Algolia page; same blind cells with and without | Ideas doc, Ron | new | Not started | About 2 days |
 | 14 | Ask it yourself vs blind: a few named questions per surface, shown next to blind results | Buyer lens | new | Not started | About half a day |
-| 15 | Standing weekly panel: a fixed small set of blind runs each week, trend stored | Ron, measuring impact | new | Not started | About 1 day; about $10 to $15 a week |
-| 16 | Readout view: frame, optimizations first, then funnel, category share, three dimensions by owner, beliefs; export to PDF | Original plan, Ron | ALG-16 | Not started | About 2 days |
+| 15 | Standing weekly panel: a small subset of the frozen baseline, run weekly, so drift shows up before the pilot re-run; competitors' share is tracked too, so a shift that moves every vendor reads as drift, not lift | Ron, pilot | new | Not started | About 1 day; about $10 to $15 a week |
+| 18 | Pilot measurement plan: primary measure (Algolia chosen rate in blind runs), backup measures (shortlisted rate, cost at load priced), the bar, run count, pinned model and surfaces, what counts as "published"; shown on the pilot one-pager | Ron, pilot | new | Not started | About half a day; one-pager comes from the business-model thread |
+| 16 | Readout view: frame, optimizations first, then funnel, category share, three dimensions by owner, beliefs, the pilot offer last; export to PDF | Original plan, Ron | ALG-16 | Not started | About 2 days |
 | 17 | Ron's review and recommendations; dry run on 7 January | Original plan | ALG-16 | Waiting on runs | About 3 hours of Ron's time, 5 to 7 January |
+
+## What the pilot changes
+
+Ron's pay-on-results idea fits the plan well: the evidence, artifacts, what-if test and weekly panel were already there. What changes is that the baseline becomes a measurement Algolia will pay against, so it has to be fair and fixed.
+
+- **The baseline is frozen and pre-registered.** The variant screen is for exploring. The pilot baseline is separate: a fixed set of briefs and cells, a pinned model, a fixed run count, saved before the call. After Algolia publishes, exactly the same set is re-run. Nothing is tuned in between.
+- **Size.** About 135 runs on each side detects a 15-point gain in Algolia's chosen rate about 8 times in 10, but a 10-point gain only about half the time. So the bar should be 15 points on the primary measure, or the backup measures should count too. A 10-point bar needs about 250 runs a side.
+- **Only surfaces that search the web count.** What a model learned in training won't change in a month, so the measurement uses search-enabled lanes only. If a second surface is in the demo, it needs its own pinned baseline, which roughly doubles the measurement cost. Recommendation: Claude only for the pilot measure, and the second surface as a stated plan.
+- **Drift control.** Models and search results change over 3 to 4 weeks without Algolia doing anything. The weekly panel and the competitors' share show that drift, and the pilot report says how much of the change it could explain.
+- **Artifacts must be ready to publish,** not drafts: final copy, where each one goes on Algolia's site, and every fact traced to their public pages. Three to five of them, so one weak one doesn't sink the pilot.
+- **The what-if test is the preview.** It shows the likely size of the lift before Algolia commits, and helps set a bar that is fair to both sides.
+- **The clock starts when they publish.** The re-run is 3 to 4 weeks after the last artifact goes live, not after the call.
 
 ## Risks the demo starts to test
 
@@ -76,7 +90,7 @@ The demo is also customer discovery. It can't settle these risks, but it can giv
 - **There is no problem leaders will pay to fix.** Signal: does Algolia's leadership agree the funnel matters, ask for the artifacts, or ask what the next step costs? Ron notes the reaction against the business model's offers. One call is one data point; the GTM plan's discovery calls carry the rest.
 - **Fixes are hard to find.** Signal: can every artifact be tied to a specific drop reason in the evidence? If not, it doesn't go in the demo.
 - **Fixes are hard to implement.** Signal: each artifact is something Algolia could publish in days (a page, a doc), not a product change. The demo says so for each one.
-- **Fixes don't move the needle, or the move can't be measured.** Signal: the what-if test. If the draft page doesn't move selection, the demo says so, and says what we'd test next. The weekly panel is how a shipped change gets measured after the call.
+- **Fixes don't move the needle, or the move can't be measured.** Signal: the what-if test, and then the pilot itself, which is a direct test of this risk with money on it. If the draft page doesn't move selection, the demo says so, and says what we'd test next.
 
 ## Cut from the demo
 
@@ -103,18 +117,19 @@ The engine and console are done, about a week and a half ahead of the original t
 
 | Dates | Work |
 |---|---|
-| 19 to 23 December | Variant screen with business factors (5), cost at load, gates and docs depth (9), stage 2 and 3 runs (7), second-surface lane (8) |
-| 26 to 30 December | Stage 1 screen and confirm runs on Claude (6), second-surface runs (8), belief audit (10), artifacts drafted (12), what-if lane (13) |
-| 31 December to 4 January | What-if runs (13), ask-it-yourself (14), weekly panel started (15), readout view with category share (11, 16), first full readout |
+| 19 to 23 December | Variant screen with business factors (5), cost at load, gates and docs depth (9), stage 2 and 3 runs (7), pilot measurement plan (18) |
+| 26 to 30 December | Variant screen runs, then the frozen pilot baseline on Claude by 30 December (6), belief audit (10), artifacts drafted (12), what-if lane (13) |
+| 31 December to 4 January | What-if runs (13), artifacts made publish-ready (12), ask-it-yourself (14), weekly panel started (15), readout view with category share and the pilot offer (11, 16), first full readout |
 | 5 to 7 January | Ron's review and recommendations, dry run on 7 January (17) |
 
-That leaves about half a day of slack. If something slips, cut in this order: the second surface becomes a stated plan with no runs (8), then ask-it-yourself (14), then category share shown as a table only (11).
+The pilot adds about 1.5 days (more and publish-ready artifacts, the measurement plan). That fits only if the second surface becomes a stated plan with no runs (8), which is the recommendation anyway. If something else slips, cut ask-it-yourself (14) next, then show category share as a table only (11).
 
 ## Needs from Ron
 
 1. Agree to or change this scope.
-2. Whether the demo needs a second surface at all. Your lane order covers lane classes (coding agents next) but not surfaces within the chat class. If yes: ChatGPT/OpenAI or Gemini, with its API key put in Railway Variables (never in chat). If no, item 8 becomes a stated plan and the budget drops to about $400.
-3. A run budget for the demo. About $450 covers the runs above, including the second surface, the what-if arms and two weeks of the panel, with room for re-runs.
+2. Whether the demo needs a second surface at all. Your lane order covers lane classes (coding agents next) but not surfaces within the chat class. If yes: ChatGPT/OpenAI or Gemini, with its API key put in Railway Variables (never in chat). With the pilot, the recommendation is no: item 8 becomes a stated plan, and the budget below assumes that. Keeping it adds about $100 and 1.5 days.
+3. A run budget for the demo. About $400 covers the runs above with Claude only, including the frozen baseline, the what-if arms and two weeks of the panel, with room for re-runs. The pilot re-run after Algolia publishes is about $120 more, spent in late January or February at our risk.
 4. Which Algolia page the what-if test replaces. Pricing is the suggestion, because cost at load was the prototype's main drop reason.
 5. A real RFP or requirements list for e-commerce search, if you can share one (anonymized is fine). Without one, the briefs stay as they are.
-6. About 3 hours on 5 to 7 January, plus a short review of the draft artifacts before the what-if runs.
+6. About 3 hours on 5 to 7 January, plus a review of the artifacts before the what-if runs and again before they are marked ready to publish.
+7. The pilot bar: 15 points on Algolia's chosen rate is the recommendation for about 135 runs a side. The business-model thread drafts the one-pager with the price and terms.
