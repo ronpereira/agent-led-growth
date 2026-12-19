@@ -97,7 +97,7 @@ A pass turns straight into recurring revenue, because the vendor signs a conditi
 - **Cash arrives late and isn't certain.** Ron's time on a failed pilot is unpaid. Keep it to the first 3 to 5 vendors and to optimizations that already showed a simulated lift.
 - **Only live-search surfaces can move in 4 weeks.** Model memory and coding-agent package choices change on model releases, not weeks. The pilot result covers only part of the surface map, and the program covers the rest.
 - **It depends on the vendor's publishing speed.** The clock starts on the day they publish, and the pilot lapses if nothing ships in 2 weeks.
-- **Measurement has to be fixed in advance:** at least 135 blind runs before and after (enough to detect a rise from about 20% to 35% chosen), pinned models, a stated pass bar, a partial outcome, and run logs open to the vendor. Without these, there will be disputes.
+- **Measurement has to be fixed in advance:** the same number of blind runs before and after, matched to the pass bar (about 250 runs on each side for a 10-point bar, about 135 for a 15-point bar; at 135, a real 10-point rise passes only about half the time), pinned models, a stated pass bar, a partial outcome, and run logs open to the vendor. Without these, there will be disputes.
 - **Who signs.** Success fees can be hard for procurement to process. A conditional order for the program is easier to sign than an open-ended fee.
 - **It does not scale as the default.** After the first pilots, use their results to price the program and the sprint. Keep a results-based component (a bonus per proven lift) instead of free work.
 
@@ -198,7 +198,7 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 ## What this changes for the 8 January demo (PR 11)
 
 - End with the pilot offer: baseline, optimizations ready to publish, the measurement plan and the pass bar on one page ([pilot-offer.md](pilot-offer.md)).
-- Size the stage 1 baseline as the pilot's "before" (at least 135 blind runs on a fixed set of briefs, pinned model, live-search lane) and freeze it.
+- Size the stage 1 baseline as the pilot's "before" (about 250 or 135 blind runs, depending on the pass bar, on a fixed set of briefs, with a pinned model and a live-search lane) and freeze it.
 - Draft 3 to 5 optimizations in publishable form, not just described.
 - Lead with the optimization: the simulated what-if test (demo item 18) is the headline, not an extra at the end. "Here is what we built, and here is what it did in blind runs."
 - Present the recommendations as optimizations, each with an owner, the surface it targets, the expected lift and a rerun date, so proven lifts can be counted later.
@@ -211,5 +211,5 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 2. **Discovery pass mark:** most of 10 to 15 vendor leaders can name a deal, buyer behavior or board question shaped by AI tools, and several ask about price. Accept this, or set another?
 3. **Prices to test:** snapshot free; readout free for the first 5, then $7,500 credited; sprint $30,000; program $6,000 a month; a results-based fee considered once lifts can be measured?
 4. **Access:** optional add-on with three levels (none, logs read only, work in place through pull requests), as recommended?
-5. **Pilot terms:** offer the pay-on-results pilot to the first 3 to 5 vendors, with a conditional program order on a pass (recommended), a one-time fee, or a small fee up front plus a success fee? And are the pass bar (a 10-point rise with a 90% interval that excludes zero) and the partial outcome right?
+5. **Pilot terms:** offer the pay-on-results pilot to the first 3 to 5 vendors, with a conditional program order on a pass (recommended), a one-time fee, or a small fee up front plus a success fee? The pass bar is decided in PR 11 (10 points with about 250 runs on each side, or 15 points with about 135). Is the partial outcome right?
 6. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?
