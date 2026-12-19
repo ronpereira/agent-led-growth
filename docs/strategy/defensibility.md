@@ -1,11 +1,11 @@
 # Defensibility, compounding advantage and the north star
 
-Status: draft for Ron, revised 2026-12-19 after his review of PRs 11, 12 and 13. Jira: ALG-40. Nothing here is decided. Builds on the [thesis](thesis.md), the [MVP plan](mvp-plan.md), the check against this week's calls ([buyer-flywheel validation](../research/buyer-flywheel-validation.md)), and drafts in open pull requests: full-cycle ideas and the competitor read (PR 10), the 8 January demo scope (PR 11) and the business model (PR 12).
+Status: draft for Ron, revised 2026-12-19 after his review of PRs 11, 12 and 13. Jira: ALG-40. Nothing here is decided. Builds on the [thesis](thesis.md), Ron's prototype documents on the agenting shift and map (section 3), the [MVP plan](mvp-plan.md), the check against this week's calls ([buyer-flywheel validation](../research/buyer-flywheel-validation.md)), and drafts in open pull requests: full-cycle ideas and the competitor read (PR 10), the 8 January demo scope (PR 11) and the business model (PR 12).
 
 ## The short version
 
 - **The product is the optimizations, not the assessment.** What a vendor pays for is what changes how agents treat it: recommendations its teams carry out, and artifacts our system builds for it to publish (agent-facing pages, pricing at stated loads, trust packs, reference code repositories, skills and connectors, each shaped for the surfaces that read it). Value arrives when the vendor publishes them and agents choose, plan and build differently as a result. The assessment is the way in and the yardstick, not the thing sold.
-- **Agents are not one tool.** Buyers and builders plan across ChatGPT, Codex, Claude, Claude Code, Gemini, Copilot, Cursor, agent builders and marketplaces, and each reads vendors differently. Covering all of them, repeatedly, blind, is something no single vendor team will do, and no model provider will do for its rivals' surfaces.
+- **Agents are not one tool.** Agenting happens across ten classes of surface (Ron's prototype map): code frameworks, coding agents, assistants and work AI, automation platforms, SaaS studios, suite studios, hyperscalers, data platforms, control planes, and the services channel, plus intermediaries. Each lets a vendor in a different way. Covering them, repeatedly and blind, is something no single vendor team will do, and no surface owner will do for its rivals.
 - **"I can do this myself, just fire up Claude"** gives one answer, from one surface, to a question that names the vendor. It cannot show the spread across surfaces, the competitors, the buyers' real briefs, or which fixes worked elsewhere.
 - **The moat is what compounds across vendors, buyers and surfaces.** Five assets get better with each customer, and none can be built by one vendor: (1) a **library of proven optimizations**, (2) a **catalog of real buyer briefs**, (3) **surface profiles** (how each surface finds, reads and judges vendors), (4) a **category benchmark**, and (5) a **history across model releases**. The first two together are the two-sided flywheel: real briefs make the measurements credible; proven optimizations make agents give buyers better answers; better answers bring more buyers and more briefs.
 - **North star measure: proven lifts.** Optimizations a vendor published that blind reruns, on real buyer briefs and across surfaces, showed moved its standing. It counts the product being used and working, not assessments sold.
@@ -32,7 +32,7 @@ A product manager can ask any assistant "would you recommend us for e-commerce s
 
 | Doing it yourself | What actually decides standing | Evidence |
 |---|---|---|
-| One surface, usually the one the team uses | Buyers plan on many surfaces, and those surfaces disagree. On Discovered Labs' own test sites (start a trial, book a call, buy shoes), coding agents passed 86 to 100% of runs while ChatGPT, Gemini and Google AI Mode passed none (small samples). | Section 3. |
+| One surface, usually the one the team uses | Agenting happens in ten classes of surface, and they disagree. On Discovered Labs' own test sites (start a trial, book a call, buy shoes), coding agents passed 86 to 100% of runs while ChatGPT, Gemini and Google AI Mode passed none (small samples). | Section 3. |
 | The question names the vendor | Agents choose before they know who you are. | The thesis guardrail; Ron's prototype never chose Algolia blind. |
 | A made-up prompt | What real buyers put in their briefs decides build or buy: cost of ownership, team, compliance, speed. Leave them out and agents default to building. | Sajid's call; Amplifying found custom or DIY the most common answer in 12 of 20 categories. |
 | One answer | Agents disagree with themselves; you need a distribution. | Armature: the same agent on the same repository disagrees with itself more than a quarter of the time. Our first live run chose Algolia; the prototype never did. |
@@ -47,25 +47,46 @@ A product manager can ask any assistant "would you recommend us for e-commerce s
 
 ## 3. Surfaces: the thesis is not about Claude
 
-Buyers, builders and their agents work in many places. Each one finds, reads and judges vendors differently, and changes on its own schedule.
+This section draws on Ron's prototype work: "Agenting: The Shift in Thinking, Direction and Findings" and "Agenting Map: How the Thinking Fits Together" (both in his Drive, snapshots of 4 December 2026), and his "Agenting Shift" notes. Their core point: agenting is not confined to one prompt box or one coding tool. It is a distributed building layer across tools enterprises already use, and how a vendor gets into a solution differs on each.
 
-| Kind of surface | Examples | Who uses it in the cycle |
-|---|---|---|
-| Chat assistants | ChatGPT, Claude, Gemini, Copilot (Microsoft 365), Perplexity | Business leads and architects framing the problem and building a shortlist |
-| Coding agents | Codex, Claude Code, Copilot coding agent, Cursor, Gemini CLI | Builders evaluating, trialling and integrating |
-| Agent builders and platforms | Copilot Studio, Agentforce, Gemini Enterprise, OpenAI's agent tools, platform-native agents (such as a commerce platform's own AI) | Enterprises assembling agents on a platform they already run |
-| Marketplaces and registries | Cloud marketplaces, MCP registries, plugin and skill directories, app stores of the platforms above | Agents and people looking for an approved way in |
-| The agency's or enterprise's own instance | An agency's internal Claude seeded with its practice (John Duncan's point), a company's internal GPT that screens tool requests | Where the brief is actually written |
+### Ten surface classes
 
-What differs by surface, and so what a vendor needs to know: whether it reads HTML, Markdown or only summaries; how far it follows documentation; whether it can sign up, get keys or use a sandbox; whether it prefers vendors with a plugin, connector or listing in its own ecosystem (Ron's point: platforms will favor what they monetize, the way a cloud recommends what runs on it); and how its choices move when its model updates.
+From the shift document. The examples and the "how an ingredient gets in" column are from Ron's earlier research and were not re-checked for this draft.
 
-**Why breadth is a moat:**
+| Surface class | Examples | Who does the agenting | How an ingredient (the vendor) gets in |
+|---|---|---|---|
+| Code frameworks | CrewAI, LangChain and LangGraph, Microsoft Agent Framework | Developers | MCP URL or adapter, OpenAPI |
+| Coding agents | Claude Code, Codex, Cursor | Developers, increasingly makers | MCP, skills, documentation lookups |
+| Assistants and work AI | Claude, ChatGPT, Gemini, Copilot, Glean | Business users | Custom connectors, directories |
+| Automation platforms | Zapier, Workato, n8n, Tray | Operations and IT | Connector catalogs, MCP |
+| SaaS studios | HubSpot, Atlassian Rovo, Zendesk, Notion, Algolia | App administrators | Host-curated galleries |
+| Suite studios | Salesforce, Oracle, SAP, ServiceNow, Workday | Suite administrators, systems integrators | Partner programs |
+| Hyperscalers | AWS, Google, Microsoft | Enterprise development teams | Gateway, registry, marketplace |
+| Data platforms | Snowflake, Databricks | Data and AI teams | MCP catalogs, native apps |
+| Control planes | Agent registries and gateways at the hyperscalers | IT and security | Allow, block, approve |
+| Services channel | Systems integrators, agencies, forward-deployed engineers | Consultants | Architect preference |
 
-- **No vendor team will cover it.** Accounts, configurations and repeated blind runs on eight to ten surfaces, per category, per release, is a standing operation, not a side project.
-- **No model provider will cover its rivals.** OpenAI will not tell a vendor how Gemini treats it. Independence across surfaces is the hedge against the provider risk Sajid raised.
-- **Surface profiles compound.** Every run teaches us how a surface behaves; every proven optimization teaches us what shape it responds to. That knowledge lets us build artifacts tuned per surface, which a vendor starting alone cannot.
+Two more points from the same work:
 
-**Where we are today:** the engine has one lane (Claude, through the API). The chat-lane runs stand in for "a chat assistant"; every other surface is still to come. Adding lanes is the main build work after the 8 January demo, starting with the surfaces the first customers' buyers use most (to be found out in discovery calls).
+- **Intermediaries** are a surface of their own: third parties already wrap SaaS vendors as hosted MCP servers, so a vendor can show up in agents without being involved.
+- **The vendor plays three parts.** Mainly an **ingredient** (one of the connected systems a solution is assembled from), often also a **surface** (many vendors now run their own agent studio, Algolia included), and sometimes an **actor** beyond that. So each studio is at once a distribution channel, a trust gatekeeper and a possible competitor for the vendors that plug into it.
+
+This also connects the buyer side (section 5) to the surfaces: the services channel is where John Duncan's agency writes clients' briefs in its own Claude, and the assistants and coding agents are where Sajid's internal IT teams start.
+
+### What differs by surface
+
+The planned **surface profile** (from the Map) uses one template per major surface: what agents do there, how an ingredient gets in, monetization, trust governance and how often it changes, each dated, sourced and marked verified or vendor-claimed. Two of Ron's measures depend on it directly: ecosystem and partner participation per surface (4b), and whether the vendor prices and sells the way the recommending surface does (5). From this week's runs and calls, more belongs in the profile: whether the surface reads HTML, Markdown or only summaries, how far it follows documentation, whether an agent there can sign up or reach a sandbox alone, and whether it favors vendors that pay it or sit in its ecosystem (Ron's point to Sajid: a cloud recommends what runs on it).
+
+### Why breadth is a moat
+
+- **No vendor team will cover it.** Ten classes, each with its own route in, gatekeepers, pricing logic and release pace, rerun per category and per release, is a standing operation, not a side project. That is the plain answer to "I can do this myself with Claude": Claude is one example in one of ten classes.
+- **No surface owner will cover its rivals.** OpenAI will not show a vendor how Gemini, Copilot Studio or Agentforce treat it, and a suite studio's own partner team is not neutral about competing studios. Independence across classes is the hedge against the provider risk Sajid raised.
+- **Surface profiles compound.** Every run teaches how a surface behaves; every proven optimization teaches what shape it responds to. That is what lets the system build artifacts tuned to each surface (a connector catalog entry for an automation platform, a gallery listing for a SaaS studio, a partner-program package for a suite, a registry entry a control plane will approve, a skill for a coding agent), which a vendor starting alone cannot.
+- **The gap is still open.** The Map's search of public demos (29 November 2026) found partial demos for nine of the ten classes, and none showing a SaaS vendor chosen by the agent's own plan.
+
+### Where we are today
+
+The current engine has one lane: Claude through the API, standing in for the assistants class. The prototype also designed a Claude Code lane (coding agents) and a CrewAI lane (code frameworks), and an assess-only lane for Algolia's own Agent Studio (a SaaS studio). No surface profiles have been written yet. The order to add classes should follow where the first customers' buyers actually plan, to be learned in the January discovery calls; the assistants and coding-agent classes, plus the services channel through agencies, are the likely first three.
 
 ## 4. Compounding: what gets better with every vendor, buyer and surface
 
@@ -75,7 +96,7 @@ Not a classic network effect at first, but five assets that compound, and one re
 |---|---|---|---|
 | **Proven optimizations** | Vendors shipping our artifacts and recommendations, then reruns | Which kind of change, on which surface, at which step, moved standing by how much | A vendor gets a handful of results a year and cannot tell luck from effect |
 | **Real buyer briefs** | Buyers, agencies and IT teams who write their planning prompts or RFPs with us (section 5) | A catalog of what buyers actually ask agents to plan, with their real constraints and how often each comes up | Briefs live with buyers and agencies, not vendors |
-| **Surface profiles** | Every run on every surface | How each surface finds, reads and judges vendors, and how that shifts | Needs standing runs across all surfaces |
+| **Surface profiles** | Every run on every surface class | How each surface finds, reads, admits and judges vendors (route in, gatekeepers, monetization, trust governance, pace of change), and what artifact shape it responds to | Needs standing runs across ten classes; surface owners won't profile rivals |
 | **Category benchmark** | Every blind run, which measures every vendor in the category at once | Share of choice, where each vendor drops out, what wins instead | A vendor sees only itself |
 | **Release history** | A fixed panel rerun on a schedule and on each model release | How choices move over time, per surface | Cannot be backfilled; whoever starts first has it |
 
@@ -146,7 +167,7 @@ The demo should show the product (optimizations) and the moat (surfaces, real br
 |---|---|---|
 | 1 | **Lead with optimizations.** Show two or three artifacts drafted for the vendor (for example an agent-facing page that leads with cost of ownership versus building, and pricing at three loads), each tied to the drop reason it targets and the rerun date that will test it. | The product is what they would buy. |
 | 2 | **A what-if on one artifact.** Rerun the same briefs with one drafted page available to the agent, labeled as simulated. | Early answer to risks 2 and 4. |
-| 3 | **Show more than one surface.** At minimum a small blind sample on a second surface next to the Claude results, or, if that cannot be ready, state the surface plan plainly. | The thesis is not about Claude. |
+| 3 | **Show the surface map.** Show the ten surface classes and where this vendor stands on each from public evidence (listings, partner tiers, routes in); add a small blind sample on a second class (a coding agent) if it can be ready. | The thesis is not about Claude, and the map is the breadth no vendor has. |
 | 4 | **"Ask it yourself" versus blind.** A few named one-off questions next to the blind spread. | Answers the do-it-yourself objection. |
 | 5 | **Category view.** Share of choice across the category, not only the vendor's rate. | Shows we already measure competitors. |
 | 6 | **Ground one brief in real buyer words.** If the vendor or an agency will share an anonymized RFP or brief, run it and say so. | Starts the buyer side. |
@@ -158,7 +179,7 @@ And for the business plan (PR 12): discovery calls with vendor leaders, buyers a
 
 1. **North star measure:** adopt "proven lifts" as defined in section 7?
 2. **Product framing:** optimizations as the product, assessment as the way in, with pricing to match (for PR 12)?
-3. **Surfaces:** which surfaces after Claude, and is a second surface needed by 8 January?
+3. **Surfaces:** which classes after the assistants lane (likely coding agents, then the services channel), and is a second class needed by 8 January?
 4. **Category depth:** go deep in one or two categories and serve competitors under the rules in section 4?
 5. **Buyer side:** test the brief builder and second opinion by hand with a few agencies and IT teams in January?
 6. **"Replace the RFP":** keep it as a later bet outside the non-goal, or reopen the non-goal?
