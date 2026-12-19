@@ -76,12 +76,14 @@ The AI agent is now part of the buying team, on whichever surface the buyer uses
 Ron's pay-on-results idea fits the plan well: the evidence, artifacts, what-if test and weekly panel were already there. What changes is that the baseline becomes a measurement Algolia will pay against, so it has to be fair and fixed.
 
 - **The baseline is frozen and pre-registered.** The variant screen is for exploring. The pilot baseline is separate: a fixed set of briefs and cells, a pinned model, a fixed run count, saved before the call. After Algolia publishes, exactly the same set is re-run. Nothing is tuned in between.
-- **Size.** About 135 runs on each side detects a 15-point gain in Algolia's chosen rate about 8 times in 10, but a 10-point gain only about half the time. So the bar should be 15 points on the primary measure, or the backup measures should count too. A 10-point bar needs about 250 runs a side.
+- **Size and bar.** The draft pilot offer (docs/strategy/pilot-offer.md, PR 12) sets the pass bar at a 10-point rise in chosen share with a 90% interval that excludes zero. At about 135 runs a side, a real 10-point gain clears that only about half the time, so Algolia could ship good fixes and still fail. Either the baseline grows to about 250 runs a side (about $110 more on each side), or the bar becomes 15 points, which 135 runs catch about 8 times in 10. The partial outcome in the offer uses the supporting measures below.
 - **Only surfaces that search the web count.** What a model learned in training won't change in a month, so the measurement uses search-enabled lanes only. If a second surface is in the demo, it needs its own pinned baseline, which roughly doubles the measurement cost. Recommendation: Claude only for the pilot measure, and the second surface as a stated plan.
 - **Drift control.** Models and search results change over 3 to 4 weeks without Algolia doing anything. The weekly panel and the competitors' share show that drift, and the pilot report says how much of the change it could explain.
-- **Artifacts must be ready to publish,** not drafts: final copy, where each one goes on Algolia's site, and every fact traced to their public pages. Three to five of them, so one weak one doesn't sink the pilot.
+- **Supporting measures are frozen.** Cost at load, human gates, belief audit and docs depth (item 9 and 10) get fixed definitions before the baseline and are scored the same way in every run, before and after.
+- **Artifacts must be ready to publish,** not drafts: final copy, where each one goes on Algolia's site, and every fact traced to their public pages. Three to five of them, so one weak one doesn't sink the pilot. For example: the cost-of-ownership pricing page, a page on when to choose Algolia and when to build, and corrections for claims the belief audit marks wrong. Each names the supporting measure it should move.
 - **The what-if test is the preview.** It shows the likely size of the lift before Algolia commits, and helps set a bar that is fair to both sides.
-- **The clock starts when they publish.** The re-run is 3 to 4 weeks after the last artifact goes live, not after the call.
+- **The clock starts when they publish.** We rerun weekly for 4 weeks after the last artifact goes live, not after the call.
+- **Pilot reruns are built only if Algolia signs.** The weekly rerun of the frozen panel, compared before and after with intervals and split by whether the run read the changed page, is about 2 days of build after the demo. That keeps Ron's rule of no build after the demo unless a vendor pays. The small drift panel before the demo (item 15) is part of the demo build.
 
 ## Risks the demo starts to test
 
@@ -132,4 +134,4 @@ The pilot adds about 1.5 days (more and publish-ready artifacts, the measurement
 4. Which Algolia page the what-if test replaces. Pricing is the suggestion, because cost at load was the prototype's main drop reason.
 5. A real RFP or requirements list for e-commerce search, if you can share one (anonymized is fine). Without one, the briefs stay as they are.
 6. About 3 hours on 5 to 7 January, plus a review of the artifacts before the what-if runs and again before they are marked ready to publish.
-7. The pilot bar: 15 points on Algolia's chosen rate is the recommendation for about 135 runs a side. The business-model thread drafts the one-pager with the price and terms.
+7. The pilot bar: keep 10 points and grow the baseline to about 250 runs a side (about $220 more across before and after), or keep about 135 runs and set the bar at 15 points. The pilot offer in PR 12 has the price and terms.
