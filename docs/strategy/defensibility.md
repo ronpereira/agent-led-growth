@@ -1,6 +1,6 @@
 # Defensibility, compounding advantage and the north star
 
-Status: draft for Ron, revised 2026-12-19 after his review of PRs 11, 12 and 13. Jira: ALG-40. Nothing here is decided. Builds on the [thesis](thesis.md), Ron's prototype documents on the agenting shift and map (section 3), the [MVP plan](mvp-plan.md), the check against this week's calls ([buyer-flywheel validation](../research/buyer-flywheel-validation.md)), and drafts in open pull requests: full-cycle ideas and the competitor read (PR 10), the 8 January demo scope (PR 11) and the business model (PR 12).
+Status: revised 2026-12-19 after Ron's review of PRs 11, 12 and 13; his decisions are at the end. Jira: ALG-40. Builds on the [thesis](thesis.md), Ron's prototype documents on the agenting shift and map (section 3), the [MVP plan](mvp-plan.md), the check against this week's calls ([buyer-flywheel validation](../research/buyer-flywheel-validation.md)), and drafts in open pull requests: full-cycle ideas and the competitor read (PR 10), the 8 January demo scope (PR 11) and the business model (PR 12).
 
 ## The short version
 
@@ -86,7 +86,7 @@ The planned **surface profile** (from the Map) uses one template per major surfa
 
 ### Where we are today
 
-The current engine has one lane: Claude through the API, standing in for the assistants class. The prototype also designed a Claude Code lane (coding agents) and a CrewAI lane (code frameworks), and an assess-only lane for Algolia's own Agent Studio (a SaaS studio). No surface profiles have been written yet. The order to add classes should follow where the first customers' buyers actually plan, to be learned in the January discovery calls; the assistants and coding-agent classes, plus the services channel through agencies, are the likely first three.
+The current engine has one lane: Claude through the API, standing in for the assistants class. The prototype also designed a Claude Code lane (coding agents) and a CrewAI lane (code frameworks), and an assess-only lane for Algolia's own Agent Studio (a SaaS studio). No surface profiles have been written yet. The order to add classes should follow where the first customers' buyers actually plan, to be learned in the January discovery calls; Ron's order (2026-12-19): assistants, then coding agents, then either the services channel or suite studios.
 
 ## 4. Compounding: what gets better with every vendor, buyer and surface
 
@@ -175,12 +175,14 @@ The demo should show the product (optimizations) and the moat (surfaces, real br
 
 And for the business plan (PR 12): discovery calls with vendor leaders, buyers and agencies in January, ahead of more building (risk 1).
 
-## Decisions for Ron
+## Decisions
 
-1. **North star measure:** adopt "proven lifts" as defined in section 7?
-2. **Product framing:** optimizations as the product, assessment as the way in, with pricing to match (for PR 12)?
-3. **Surfaces:** which classes after the assistants lane (likely coding agents, then the services channel), and is a second class needed by 8 January?
-4. **Category depth:** go deep in one or two categories and serve competitors under the rules in section 4?
-5. **Buyer side:** test the brief builder and second opinion by hand with a few agencies and IT teams in January?
-6. **"Replace the RFP":** keep it as a later bet outside the non-goal, or reopen the non-goal?
-7. **Discovery first:** hold further build work after the demo until 10 to 15 vendor conversations are done?
+Ron's answers on PR 13, 2026-12-19:
+
+1. **North star measure:** adopted. Proven lifts, as defined in section 7.
+2. **Product framing:** adopted. Optimizations are the product; the assessment is the way in. Pricing to follow in the business model (PR 12).
+3. **Surfaces:** order after the assistants lane is coding agents, then either the services channel or suite studios (enterprise application suites), not yet chosen. Whether a second class is needed by 8 January was not answered.
+4. **Category depth:** deferred to the review of the business model and go-to-market.
+5. **Buyer side:** yes, test the brief builder and second opinion by hand with agencies and IT teams in January.
+6. **"Replace the RFP":** open.
+7. **Discovery first:** yes, hold further build work after the demo until the vendor conversations are done, unless Algolia gives more direct feedback and is willing to pay for something.
