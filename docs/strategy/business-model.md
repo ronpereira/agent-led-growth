@@ -85,7 +85,7 @@ What used to be the "detailed assessment" is now the optimization sprint. The as
 
 snapshot (free) → baseline readout (free) → **pilot (pay on results)** → optimization program
 
-A pass turns straight into recurring revenue, because the vendor signs a conditional order up front and it takes effect on a pass. The fixed-price sprint stays available for vendors who would rather pay a known amount, or who want more than 3 to 5 optimizations.
+A pass turns straight into recurring revenue: the vendor agrees on a handshake, up front, to sign up for the program at $6,000 a month if the pilot passes (Ron, 2026-12-19). What counts as a pass is written down and confirmed by email before they publish. The fixed-price sprint stays available for vendors who would rather pay a known amount, or who want more than 3 to 5 optimizations.
 
 **Why it fits.**
 - It sells the outcome, which is what Ron said the product is, and each pass is a proven lift, which is the north star.
@@ -98,7 +98,7 @@ A pass turns straight into recurring revenue, because the vendor signs a conditi
 - **Only live-search surfaces can move in 4 weeks.** Model memory and coding-agent package choices change on model releases, not weeks. The pilot result covers only part of the surface map, and the program covers the rest.
 - **It depends on the vendor's publishing speed.** The clock starts on the day they publish, and the pilot lapses if nothing ships in 2 weeks.
 - **Measurement has to be fixed in advance:** about 135 blind runs before and after, with a pass bar of a 15-point rise (Ron, 2026-12-19; 135 runs catch a real 15-point rise about 8 times in 10), pinned models, a stated pass bar, a partial outcome, and run logs open to the vendor. Without these, there will be disputes.
-- **Who signs.** Success fees can be hard for procurement to process. A conditional order for the program is easier to sign than an open-ended fee.
+- **A handshake can be walked back.** Ron accepts that risk (2026-12-19). The written, confirmed definition of a pass is what makes the handshake hard to dispute, and it avoids a procurement process before any value is shown.
 - **It does not scale as the default.** After the first pilots, use their results to price the program and the sprint. Keep a results-based component (a bonus per proven lift) instead of free work.
 
 ## Pricing hypotheses
@@ -112,7 +112,7 @@ Prices for comparable products, for context only (none sells the same thing):
 |---|---|---|
 | Snapshot | Free | It costs a few dollars in runs. |
 | Baseline readout | Free during discovery and for the first 5 friendly customers. After that, $7,500, credited against a sprint signed within 90 days. | Its job is to convert, not to earn. |
-| Pay-on-results pilot | Free unless the pass bar is met. On a pass, either a conditional order for the program (12 months at the program price) or a one-time $25,000. On a partial result, $7,500 or a 4-week extension. | Prices the outcome. It costs about $250 to $500 in runs per pilot, plus Ron's time. |
+| Pay-on-results pilot | Free. On a pass (a 15-point rise), the vendor signs up for the program at $6,000 a month, agreed on a handshake up front. On a partial result, an optional free 4-week extension. | Prices the outcome. It costs about $250 to $500 in runs per pilot, plus Ron's time. |
 | Optimization sprint | $30,000 (test $25,000 to $40,000), with work in place as an add-on | It is priced on what gets built: about $6,000 per tested optimization. |
 | Optimization program | $6,000 a month on an annual contract (test $4,000 to $10,000) | In line with an enterprise visibility tool, but it ships artifacts and proves lift, which a tool doesn't. |
 | Later: a fee tied to results | For example, a bonus per proven lift. | It fits "the product is the outcome". Test it once reruns show we can measure lift reliably. |
@@ -211,5 +211,5 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 2. **Discovery pass mark:** most of 10 to 15 vendor leaders can name a deal, buyer behavior or board question shaped by AI tools, and several ask about price. Accept this, or set another?
 3. **Prices to test:** snapshot free; readout free for the first 5, then $7,500 credited; sprint $30,000; program $6,000 a month; a results-based fee considered once lifts can be measured?
 4. **Access:** optional add-on with three levels (none, logs read only, work in place through pull requests), as recommended?
-5. **Pilot terms:** offer the pay-on-results pilot to the first 3 to 5 vendors, with a conditional program order on a pass (recommended), a one-time fee, or a small fee up front plus a success fee? The pass bar is set: a 15-point rise with about 135 runs on each side (Ron, 2026-12-19). Is the partial outcome right?
+5. **Pilot terms (mostly set, 2026-12-19):** free pilot; handshake on the program at $6,000 a month on a pass; pass bar a 15-point rise with about 135 runs on each side; the definition confirmed in writing up front. Still open: is a free 4-week extension the right answer to a partial result, and do the same terms go to vendors 2 to 5?
 6. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?

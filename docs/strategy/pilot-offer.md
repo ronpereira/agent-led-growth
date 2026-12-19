@@ -1,12 +1,12 @@
 # Pay-on-results pilot: one-page offer (draft)
 
-Status: draft for Ron, 2026-12-19. Jira: ALG-27. Template, shown with Algolia as the example. Prices are placeholders until Ron sets them ([business model](business-model.md), decision 3). Written to hand to a vendor at the end of a baseline readout.
+Status: draft for Ron, 2026-12-19. Terms set by Ron the same day: free pilot, handshake on the program at $6,000 a month if it passes, a 15-point pass bar. Jira: ALG-27. Template, shown with Algolia as the example. Prices are placeholders until Ron sets them ([business model](business-model.md), decision 3). Written to hand to a vendor at the end of a baseline readout.
 
 ---
 
 ## Agent standing pilot for Algolia
 
-**The offer in one line:** we give you a blind baseline and ready-to-publish optimizations at no cost. You publish them. We rerun the same blind tests for four weeks. If the agreed result shows up, the agreed order takes effect. If it doesn't, you owe nothing.
+**The offer in one line:** we give you a blind baseline and ready-to-publish optimizations at no cost. You publish them. We rerun the same blind tests for four weeks. If the agreed result shows up, you sign up for the optimization program at $6,000 a month. If it doesn't, you owe nothing.
 
 ### What you get, free
 
@@ -18,7 +18,7 @@ Status: draft for Ron, 2026-12-19. Jira: ALG-27. Template, shown with Algolia as
 ### What you do
 
 - Publish the optimizations you accept within **2 weeks** of the readout. The four weeks start on the day you publish.
-- Name one person who can sign this page and one person who owns publishing.
+- Name one person who can agree to these terms and one person who owns publishing.
 
 ### How we measure (fixed before you publish)
 
@@ -35,8 +35,8 @@ Status: draft for Ron, 2026-12-19. Jira: ALG-27. Template, shown with Algolia as
 
 | Outcome | Definition (example values) | What happens |
 |---|---|---|
-| **Pass** | Algolia's chosen share rises by at least **15 points**, with a 90% interval that excludes zero (about 135 runs on each side catch a real 15-point rise about 8 times in 10). | The agreed order takes effect: **[the optimization program at $6,000 a month for 12 months]** or **[a one-time fee of $25,000]**. |
-| **Partial** | The primary measure is not met, but at least 2 supporting measures improve by the agreed amount. | You choose: pay **[$7,500]**, or extend the pilot by 4 weeks on the same terms. |
+| **Pass** | Algolia's chosen share rises by at least **15 points**, with a 90% interval that excludes zero (about 135 runs on each side catch a real 15-point rise about 8 times in 10). | You sign up for the optimization program at **$6,000 a month**, as agreed on the handshake. |
+| **Partial** | The primary measure is not met, but at least 2 supporting measures improve by the agreed amount. | We extend the pilot by 4 weeks on the same terms, at no cost, if you want to. |
 | **No result** | Neither of the above. | You owe nothing. You keep everything you published. |
 | **Lapsed** | Nothing published within 2 weeks. | The pilot ends. You owe nothing. |
 
@@ -45,4 +45,5 @@ Status: draft for Ron, 2026-12-19. Jira: ALG-27. Template, shown with Algolia as
 - Your name never appears in the blind briefs, and your results stay confidential.
 - With your permission, anonymized results may be used in category benchmarks. They are never shared in a form that names you.
 - We never need access to your systems. Optional access, such as making pull requests to your docs, is agreed separately.
-- Signed by: ______ (Algolia) · ______ (Ron) · Date ______
+- **Agreed by handshake.** No contract is signed for the pilot. The measures, the pass bar and the $6,000 a month are written down and confirmed by email before you publish, so that both sides agree on what "it worked" means.
+- Confirmed by: ______ (Algolia) · ______ (Ron) · Date ______
