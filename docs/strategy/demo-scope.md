@@ -1,6 +1,6 @@
 # 8 January demo: scope
 
-Status: proposal for Ron. First drafted 2026-12-18 with Ron's four changes; revised 2026-12-19 to carry his feedback on the defensibility, business-model and demo docs (PRs 11 to 13). Focus: Algolia's core e-commerce business only. Jira epic ALG-12. The items Ron agrees to get the "Jan 8 demo" release.
+Status: proposal for Ron. First drafted 2026-12-18 with Ron's four changes; revised 2026-12-19 to carry his feedback on the defensibility, business-model and demo docs (PRs 11 to 13) and his PR 13 decisions (docs/decisions/2026-12-19-north-star-and-product.md). Focus: Algolia's core e-commerce business only. Jira epic ALG-12. The items Ron agrees to get the "Jan 8 demo" release.
 
 ## The story in one line
 
@@ -12,6 +12,8 @@ Agents are now part of the buying team on every surface. Here is how they see Al
 - **Several surfaces.** Buyers and their agents use ChatGPT, Codex, Gemini, Copilot and Claude. The demo adds a second surface, or at least states the plan for covering them.
 - **The buyer lens.** Briefs read like the way an enterprise really buys (an RFP or a requirements list), and category share is shown across the whole candidate set, not only Algolia.
 - **Risks.** A section says what the demo starts to test about the two biggest risks: that there is no problem leaders will pay to fix, and that fixes are hard to find, build or measure.
+- **Proven lifts is the north star.** Every artifact and recommendation names the buying step and the measure it targets, and the date of the re-run that will show whether it worked.
+- **Lane order after the demo:** coding agents next, then the services channel or suite studios. Build work after the demo waits for the discovery calls, unless Algolia asks for and will pay for something sooner.
 - **Keep-or-replace moves to just after the demo** to make room.
 
 ## What the demo shows
@@ -24,7 +26,7 @@ The AI agent is now part of the buying team, on whichever surface the buyer uses
 
 ### 2. The product: optimizations
 
-- **Two or three artifacts, built.** For example: an agent-facing pricing page with cost of ownership worked out at three loads; a short integration quick-start the agent can follow to a proof-of-concept plan; a page that answers the claims agents get wrong. Each is tied to a drop reason in the evidence and has a date for a re-run.
+- **Two or three artifacts, built.** For example: an agent-facing pricing page with cost of ownership worked out at three loads; a short integration quick-start the agent can follow to a proof-of-concept plan; a page that answers the claims agents get wrong. Each one carries the drop reason it answers, the buying step it targets (for example shortlist or final plan), the measure it should move (for example chosen rate in the blind runs) and the date of the re-run that checks it.
 - **One artifact tested (simulated).** The same blind cells are run with and without the draft page, and the result shows whether selection moves. It is labelled simulated. Algolia doesn't have to change anything before the call. How it works is below.
 - **What Algolia would do next:** ship the tested page, and let us build and test the rest.
 
@@ -60,7 +62,7 @@ The AI agent is now part of the buying team, on whichever surface the buyer uses
 | 9 | Cost at load, human gates and docs depth, recorded per run | Ideas doc, prototype | new | Partly (PR 9) | About 1 day in total |
 | 10 | Belief audit, light: extract claims about Algolia, check the top ones against Algolia's public pages | Ideas doc | new | Partly (basis per claim) | About 1 day. Ron spot-checks |
 | 11 | Category share by tier, from the candidate set | Buyer lens | new | Partly (stage 1 summary has tiers) | About half a day, in the readout |
-| 12 | Optimization artifacts: two or three drafts, each tied to a drop reason, from Algolia's public facts only | Ron, product = optimizations | new | Not started | About 1 day, plus Ron's review |
+| 12 | Optimization artifacts: two or three drafts, each with its drop reason, target step, measure and re-run date, from Algolia's public facts only | Ron, product = optimizations | new | Not started | About 1 day, plus Ron's review |
 | 13 | What-if lane (simulated): our own fetch tool serves one draft artifact in place of one live Algolia page; same blind cells with and without | Ideas doc, Ron | new | Not started | About 2 days |
 | 14 | Ask it yourself vs blind: a few named questions per surface, shown next to blind results | Buyer lens | new | Not started | About half a day |
 | 15 | Standing weekly panel: a fixed small set of blind runs each week, trend stored | Ron, measuring impact | new | Not started | About 1 day; about $10 to $15 a week |
@@ -79,7 +81,7 @@ The demo is also customer discovery. It can't settle these risks, but it can giv
 ## Cut from the demo
 
 - **Keep-or-replace** (given a solution on Algolia, does an agent keep it?). Moves to just after the demo, with the coding-agent lane.
-- **The coding-agent lane.** The chat lane is enough for the demo; coding agents come next.
+- **The coding-agent lane.** The chat lane is enough for the demo. Coding agents are the next lane class, then the services channel or suite studios. That build waits for the discovery calls, unless Algolia asks for and will pay for something sooner.
 - **More than two surfaces.** The demo shows two, or one plus the stated plan; full coverage is the moat and comes after.
 - A site-search case for healthcare or finance. The demo stays on Algolia's core e-commerce business.
 - The vendor-facing view, the trust pack, model-release watch, vendor logs.
@@ -111,7 +113,7 @@ That leaves about half a day of slack. If something slips, cut in this order: th
 ## Needs from Ron
 
 1. Agree to or change this scope.
-2. The second surface: ChatGPT/OpenAI or Gemini, and its API key put in Railway Variables (never in chat).
+2. Whether the demo needs a second surface at all. Your lane order covers lane classes (coding agents next) but not surfaces within the chat class. If yes: ChatGPT/OpenAI or Gemini, with its API key put in Railway Variables (never in chat). If no, item 8 becomes a stated plan and the budget drops to about $400.
 3. A run budget for the demo. About $450 covers the runs above, including the second surface, the what-if arms and two weeks of the panel, with room for re-runs.
 4. Which Algolia page the what-if test replaces. Pricing is the suggestion, because cost at load was the prototype's main drop reason.
 5. A real RFP or requirements list for e-commerce search, if you can share one (anonymized is fine). Without one, the briefs stay as they are.
