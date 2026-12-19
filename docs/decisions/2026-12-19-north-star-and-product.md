@@ -11,6 +11,7 @@ The thesis states a mission (every SaaS vendor can see, and steer, how agents fi
 1. **Product:** the optimizations are the product: recommendations the vendor carries out, and artifacts the system builds for the vendor to publish, shaped per surface. The assessment is the way in and the yardstick.
 2. **North star measure:** proven lifts. Optimizations a vendor published that blind reruns, on real buyer briefs and across surfaces, showed moved its standing at a step of the cycle. The readout-to-assessment metric stays as the early commercial gate.
 3. **Sequencing:** customer discovery in January comes before further build work after the 8 January demo, unless Algolia gives more direct feedback and is willing to pay for something. Surface lanes after the assistants lane: coding agents, then the services channel or suite studios.
+4. **"Replace the RFP"** (prototyping candidate vendors against a buyer's brief) stays outside scope under the non-goal "not building solutions for customers"; a later bet.
 
 ## Consequences
 

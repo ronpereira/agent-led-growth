@@ -184,5 +184,5 @@ Ron's answers on PR 13, 2026-12-19:
 3. **Surfaces:** order after the assistants lane is coding agents, then either the services channel or suite studios (enterprise application suites), not yet chosen. Whether a second class is needed by 8 January was not answered.
 4. **Category depth:** deferred to the review of the business model and go-to-market.
 5. **Buyer side:** yes, test the brief builder and second opinion by hand with agencies and IT teams in January.
-6. **"Replace the RFP":** open.
+6. **"Replace the RFP":** keep the non-goal; a later bet, not now.
 7. **Discovery first:** yes, hold further build work after the demo until the vendor conversations are done, unless Algolia gives more direct feedback and is willing to pay for something.
