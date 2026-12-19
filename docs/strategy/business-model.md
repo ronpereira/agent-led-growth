@@ -77,6 +77,30 @@ Hypothesis for ALG-5, to be tested in discovery.
 
 What used to be the "detailed assessment" is now the optimization sprint. The assessment work is still in it, but the vendor pays for what gets built and shipped.
 
+## Pay-on-results pilot (Ron's idea, 2026-12-19)
+
+**The offer:** the system drafts recommendations and optimizations, Ron reviews them and presents them with the baseline, the vendor publishes them, we rerun the same blind tests over 3 to 4 weeks, and the vendor pays only if the agreed result shows up. The one-page version to hand a vendor, with Algolia as the example, is in [pilot-offer.md](pilot-offer.md).
+
+**How it fits the ladder.** It sits between the readout and the program, and for the first customers it replaces the paid sprint:
+
+snapshot (free) → baseline readout (free) → **pilot (pay on results)** → optimization program
+
+A pass turns straight into recurring revenue, because the vendor signs a conditional order up front and it takes effect on a pass. The fixed-price sprint stays available for vendors who would rather pay a known amount, or who want more than 3 to 5 optimizations.
+
+**Why it fits.**
+- It sells the outcome, which is what Ron said the product is, and each pass is a proven lift, which is the north star.
+- It tests the second-biggest risk (fixes don't move the needle) with real vendors in weeks, at a cost of a few hundred dollars in runs per pilot.
+- It is the easiest "yes" for a leadership team that is not yet sure the problem is real, so it helps with the first risk too.
+- It meets the condition Ron set for building after the demo: build only if Algolia will pay for something.
+
+**Where it strains.**
+- **Cash arrives late and isn't certain.** Ron's time on a failed pilot is unpaid. Keep it to the first 3 to 5 vendors and to optimizations that already showed a simulated lift.
+- **Only live-search surfaces can move in 4 weeks.** Model memory and coding-agent package choices change on model releases, not weeks. The pilot result covers only part of the surface map, and the program covers the rest.
+- **It depends on the vendor's publishing speed.** The clock starts on the day they publish, and the pilot lapses if nothing ships in 2 weeks.
+- **Measurement has to be fixed in advance:** at least 135 blind runs before and after (enough to detect a rise from about 20% to 35% chosen), pinned models, a stated pass bar, a partial outcome, and run logs open to the vendor. Without these, there will be disputes.
+- **Who signs.** Success fees can be hard for procurement to process. A conditional order for the program is easier to sign than an open-ended fee.
+- **It does not scale as the default.** After the first pilots, use their results to price the program and the sprint. Keep a results-based component (a bonus per proven lift) instead of free work.
+
 ## Pricing hypotheses
 
 Prices for comparable products, for context only (none sells the same thing):
@@ -88,6 +112,7 @@ Prices for comparable products, for context only (none sells the same thing):
 |---|---|---|
 | Snapshot | Free | It costs a few dollars in runs. |
 | Baseline readout | Free during discovery and for the first 5 friendly customers. After that, $7,500, credited against a sprint signed within 90 days. | Its job is to convert, not to earn. |
+| Pay-on-results pilot | Free unless the pass bar is met. On a pass, either a conditional order for the program (12 months at the program price) or a one-time $25,000. On a partial result, $7,500 or a 4-week extension. | Prices the outcome. It costs about $250 to $500 in runs per pilot, plus Ron's time. |
 | Optimization sprint | $30,000 (test $25,000 to $40,000), with work in place as an add-on | It is priced on what gets built: about $6,000 per tested optimization. |
 | Optimization program | $6,000 a month on an annual contract (test $4,000 to $10,000) | In line with an enterprise visibility tool, but it ships artifacts and proves lift, which a tool doesn't. |
 | Later: a fee tied to results | For example, a bonus per proven lift. | It fits "the product is the outcome". Test it once reruns show we can measure lift reliably. |
@@ -101,7 +126,7 @@ Prices for comparable products, for context only (none sells the same thing):
 | Phase | When | How | What it proves |
 |---|---|---|---|
 | **0. Customer discovery** | Now through February 2027, alongside the 8 January demo | 10 to 15 SaaS leaders (CEO, CPO, CMO) and 5 to 10 people on the buying side (enterprise architects, IT teams, procurement, agencies and integrators), before more building. Show a free snapshot where possible. Two conversations so far, recorded in PR 13's research note. | Whether the problem is real and urgent (see the first risk below). |
-| **1. Friendly customers** | January to March 2027 | Free readouts in Ron's network, each with one optimization built and tested, and a debrief. | Leadership acts and pays for a sprint. Thesis target: 3 of the first 10 readouts. |
+| **1. Friendly customers** | January to March 2027 | Free readouts in Ron's network, each with optimizations ready to publish and a pay-on-results pilot offer. Algolia first. | Vendors publish, reruns show lifts, and passes convert to the program. Thesis target: 3 of the first 10 readouts lead to a paid next step. |
 | **2. Recruited vendors** | From readout 6 | Snapshot outreach to CEOs; investor portfolio teams (one relationship reaches several CEOs); agencies and integrators who hold buying tasks; anonymized category research as content (never a public leaderboard). | Someone outside Ron's network pays. |
 | **3. Scale** | Late 2027 | Partners who resell or deliver optimizations; marketplaces; self-serve snapshots that feed the program. | The engine does most of the work. |
 
@@ -160,6 +185,7 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 | 6 | They will pay about $30,000 for a sprint. | Debriefs; different quotes to recruited vendors | At least 2 accept $25,000 or more. |
 | 7 | Covering every surface is valued over a single surface. | Discovery; readout reactions | Leaders ask about surfaces other than the one shown. |
 | 8 | The engine, not Ron, does the work. | Hours per readout | Halved by readout 5. |
+| 9 | Vendors accept pay-on-results terms and publish fast. | Pilot offers after friendly readouts | At least 2 sign; most publish within 2 weeks. |
 
 ## Already decided (Ron, 2026-12-19, on PR 13)
 
@@ -171,6 +197,9 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 
 ## What this changes for the 8 January demo (PR 11)
 
+- End with the pilot offer: baseline, optimizations ready to publish, the measurement plan and the pass bar on one page ([pilot-offer.md](pilot-offer.md)).
+- Size the stage 1 baseline as the pilot's "before" (at least 135 blind runs on a fixed set of briefs, pinned model, live-search lane) and freeze it.
+- Draft 3 to 5 optimizations in publishable form, not just described.
 - Lead with the optimization: the simulated what-if test (demo item 18) is the headline, not an extra at the end. "Here is what we built, and here is what it did in blind runs."
 - Present the recommendations as optimizations, each with an owner, the surface it targets, the expected lift and a rerun date, so proven lifts can be counted later.
 - Say which surfaces come next, even though the demo shows one.
@@ -182,4 +211,5 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 2. **Discovery pass mark:** most of 10 to 15 vendor leaders can name a deal, buyer behavior or board question shaped by AI tools, and several ask about price. Accept this, or set another?
 3. **Prices to test:** snapshot free; readout free for the first 5, then $7,500 credited; sprint $30,000; program $6,000 a month; a results-based fee considered once lifts can be measured?
 4. **Access:** optional add-on with three levels (none, logs read only, work in place through pull requests), as recommended?
-5. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?
+5. **Pilot terms:** offer the pay-on-results pilot to the first 3 to 5 vendors, with a conditional program order on a pass (recommended), a one-time fee, or a small fee up front plus a success fee? And are the pass bar (a 10-point rise with a 90% interval that excludes zero) and the partial outcome right?
+6. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?

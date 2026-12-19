@@ -1,0 +1,48 @@
+# Pay-on-results pilot: one-page offer (draft)
+
+Status: draft for Ron, 2026-12-19. Jira: ALG-27. Template, shown with Algolia as the example. Prices are placeholders until Ron sets them ([business model](business-model.md), decision 3). Written to hand to a vendor at the end of a baseline readout.
+
+---
+
+## Agent standing pilot for Algolia
+
+**The offer in one line:** we give you a blind baseline and ready-to-publish optimizations at no cost. You publish them. We rerun the same blind tests for four weeks. If the agreed result shows up, the agreed order takes effect. If it doesn't, you owe nothing.
+
+### What you get, free
+
+1. **Baseline:** how AI assistants choose when an enterprise plans e-commerce search with them, without your name in the question. The baseline covers at least 135 blind runs on a fixed set of briefs and pinned models, and it shows what won instead and why.
+2. **3 to 5 optimizations, ready to publish:** for example, an agent-facing pricing page that works out cost of ownership at three loads, a page on when to choose Algolia and when to build, and corrections for wrong claims agents make about you. Each one names the measure it should move.
+3. **A simulated test** of at least one of them, done before you publish anything, so you can see the expected effect.
+4. **Four weekly reruns** after you publish, with a short written result each week.
+
+### What you do
+
+- Publish the optimizations you accept within **2 weeks** of the readout. The four weeks start on the day you publish.
+- Name one person who can sign this page and one person who owns publishing.
+
+### How we measure (fixed before you publish)
+
+| | |
+|---|---|
+| **Briefs and models** | The baseline briefs and pinned model versions, unchanged. If a new model ships during the pilot, the result is judged on the pinned versions, and the new one is reported separately. |
+| **Surfaces** | Only lanes where the agent searches the web live, because only they can pick up a new page within weeks. |
+| **Primary measure** | Share of blind runs that choose Algolia: baseline compared with weeks 3 and 4 combined. |
+| **Supporting measures** | One for each optimization, for example: the agent works out cost at a stated load correctly; a named wrong claim disappears; runs reach the API reference; fewer steps need a person. |
+| **Controls** | Runs that read the changed page are compared with runs that did not, and competitors' share is tracked. |
+| **Evidence** | You can see every run log behind the result. |
+
+### The result and what follows
+
+| Outcome | Definition (example values) | What happens |
+|---|---|---|
+| **Pass** | Algolia's chosen share rises by at least **10 points**, with a 90% interval that excludes zero. | The agreed order takes effect: **[the optimization program at $6,000 a month for 12 months]** or **[a one-time fee of $25,000]**. |
+| **Partial** | The primary measure is not met, but at least 2 supporting measures improve by the agreed amount. | You choose: pay **[$7,500]**, or extend the pilot by 4 weeks on the same terms. |
+| **No result** | Neither of the above. | You owe nothing. You keep everything you published. |
+| **Lapsed** | Nothing published within 2 weeks. | The pilot ends. You owe nothing. |
+
+### Terms in brief
+
+- Your name never appears in the blind briefs, and your results stay confidential.
+- With your permission, anonymized results may be used in category benchmarks. They are never shared in a form that names you.
+- We never need access to your systems. Optional access, such as making pull requests to your docs, is agreed separately.
+- Signed by: ______ (Algolia) · ______ (Ron) · Date ______
