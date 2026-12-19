@@ -1,101 +1,183 @@
 # Business model and go-to-market (draft)
 
-Status: draft for Ron's review, 2026-12-18. Jira: ALG-27 (related: ALG-5 ideal customer, ALG-17 full-cycle ideas). Nothing here is decided. It builds on the [thesis](thesis.md), the [MVP plan](mvp-plan.md), the [full-cycle ideas](full-cycle-ideas.md) and the [competitor read](../research/agent-selection-vendors.md), and replaces the short "commercial hypothesis" in the MVP plan once Ron approves it.
+Status: draft for Ron's review. First version 2026-12-18; revised 2026-12-19 after Ron's feedback across PRs 11, 12 and 13. Jira: ALG-27 (related: ALG-5 ideal customer, ALG-17 full-cycle ideas, ALG-40 defensibility). Nothing here is decided. Builds on the [thesis](thesis.md), the [MVP plan](mvp-plan.md), the [full-cycle ideas](full-cycle-ideas.md), the [competitor read](../research/agent-selection-vendors.md) and the defensibility draft (PR 13), revised the same day. This doc follows its framing: the product (its section 1), surfaces (section 3), the buyer side (section 5), risks (section 6) and the north star measure (section 7).
+
+## What changed in this revision
+
+1. **The product is the optimizations, not the assessment.** Measurement is how we choose what to build and how we prove it worked. Value comes when the vendor puts our recommendations and artifacts to use and agents choose, plan and build with them more often.
+2. **Every major AI surface, not just Claude.** Buyers and agents arrive through ChatGPT, Codex, Gemini, Copilot, Claude and others. Covering all of them is something no vendor will do for itself, and it is part of the moat.
+3. **The buyer lens.** Buying teams and their agencies already run RFPs and solution plans through AI. Here they are a source of real briefs and a channel, not paying customers.
+4. **The first risk is that there is no problem.** So go-to-market starts with customer discovery, and the business has to prove that fixes move the needle.
 
 ## In one paragraph
 
-Start as a **productized, software-run assessment** sold top-down to SaaS leadership, and turn it into software as the engine takes over the work Ron does by hand. Three offers form a ladder: a **baseline readout** (the door opener), a **detailed assessment** (the first real sale), and an **agent standing program** (the recurring revenue). The readout is cheap or free because its job is to convert; money is made on the assessment and the program. The first customers come from Ron's network, then from investor portfolio teams and from publishing anonymized category research. The thesis non-goal sets the guardrail: this is not a consultancy, so every offer is judged by whether the engine, not Ron's time, does most of the work.
+We sell **optimizations**: changes a SaaS vendor makes, and artifacts our system builds for the vendor to publish, that improve how AI tools and coding agents find, choose, build with and trust its product on every major AI surface. A blind measurement across those surfaces comes first: it picks the optimizations worth making, and a rerun after they go live proves what moved. We start as a productized service sold to SaaS leadership, with the engine doing most of the work. As the engine learns which optimizations work on which surface, more of the service turns into software. Before we sell, we test whether the problem is real by talking to customers.
+
+## The product: optimizations
+
+| Kind | What it is | Who does the work | Examples |
+|---|---|---|---|
+| **Recommendations** | Changes only the vendor can make. | The vendor implements; we specify it and measure the result. | Publish prices at stated loads; remove the sales gate on a trial; change a plan limit; list in a marketplace; fix a wrong claim at its source. |
+| **Optimizations** | Artifacts our system builds, shaped to how each surface reads and reacts. | We build; the vendor reviews and publishes. | Agent-facing evaluation pages (when to choose us, cost at three loads, honest comparisons); a machine-readable trust pack; reference architectures; starter code repositories and proof-of-concept templates; skills, plugins and MCP server listings; quickstarts that run when pasted. |
+| **Optimizations built in place** (optional, with access) | The same artifacts, built inside the vendor's environment. | We work in their docs or code repositories, through pull requests they approve. | Pull requests to the docs site; a reference repository in their GitHub organization; a sandbox seeded with demo data. |
+
+Measurement is what makes these worth paying for. Before a change ships, the what-if lab tests it as a simulated result. After it ships, a blind rerun shows whether it moved the vendor at a step of the cycle and on which surfaces. An optimization without that proof is just advice, and there is plenty of advice for free.
+
+The thesis non-goal "not building solutions for customers" still holds. We build the vendor's agent-facing assets, never the buyer's solution, and the vendor decides what to publish.
+
+## Every surface, not one
+
+Agents and buyers reach a vendor through many surfaces, and each one finds and weighs products differently.
+
+| Who is asking | Where | What it reads |
+|---|---|---|
+| Business lead or buying team planning a solution | ChatGPT, Gemini, Claude, Microsoft Copilot, Perplexity | Web search, its own model memory, connectors |
+| Architect or agency writing a plan or answering an RFP | The same assistants, often with the client's documents | Documents, web, its own memory |
+| Developer or coding agent building it | Codex, Claude Code, GitHub Copilot, Cursor, Gemini's coding tools | Docs, package registries, MCP servers, skills, code examples |
+| Enterprise agent builders | Agent platforms in the big suites and clouds | Connector catalogs, marketplaces |
+| Later: the buyer's own agent | Any of the above | Whatever the vendor publishes for agents to read |
+
+Why this matters for the business:
+
+- **No single vendor will cover it.** Measuring blind across five or more surfaces and several models, rerunning after every model release, and building artifacts shaped to each surface is a standing operation. A product or marketing team might spot-check one assistant. It will not keep a cross-surface panel running.
+- **Optimizations are per surface.** A change that moves Codex may do nothing in ChatGPT. Learning which artifact shape works on which surface is the core of the fix library in PR 13, and it gets better with every customer.
+- **Independence is a selling point.** Each model provider can only show its own surface. We show all of them, blind.
+
+The engine has one lane today (a Claude chat assistant). Next are a coding-agent lane and then ChatGPT and Gemini. The cross-surface view is the promise, so the demo should say which surfaces come next.
+
+## The buyer lens
+
+The demo opens by saying that the AI agent is now part of the buying team. The business model takes that literally in three ways (detail in PR 13, section 5):
+
+1. **Real briefs.** Buying teams, and the agencies and systems integrators who write their plans, already run RFPs and discovery documents through AI. Their real wording makes our measurement credible ("is this what my buyers actually ask?") and is part of the core flywheel. We collect it through a free brief builder and a second opinion across surfaces, with names and figures removed. Buyers pay nothing; they are a source of briefs, not a customer.
+2. **Channel.** Agencies and integrators hold many clients' buying tasks and know many vendors. They are a route to vendors, and possibly resellers of optimizations.
+3. **"Replace the RFP" (a later bet).** One idea from discovery: vendors' sandboxes arranged in advance, agents build each candidate against the buyer's brief, and the buyer picks without a sales call. It is the strongest two-sided pull heard so far, but it crosses the non-goal "not building solutions for customers" and raises neutrality issues (vendors pay us, buyers must trust us). PR 13 asks Ron whether to keep it as a later bet. The safe step now is to measure, per vendor and surface, whether an agent can get from a real brief to a working prototype without a person.
 
 ## Who the customer is
 
-Hypothesis for ALG-5 to confirm or replace.
+Hypothesis for ALG-5, to be tested in discovery.
 
 | | Hypothesis |
 |---|---|
 | **Company** | B2B SaaS, roughly $20M to $500M in annual revenue, sold to enterprises, whose product is one part of larger solutions (it has APIs and integrates with other systems). |
-| **Categories first** | Business SaaS where agents already plan or build: search and commerce, customer data and CRM add-ons, communications, workflow, analytics. Not developer tools at first: that is where Armature, Amplifying and Scope already sell. |
-| **Trigger** | A lost deal to "build it in-house", a competitor that ships an MCP server or marketplace listing, a board question about AI, a new model release that changed how the product is described. |
+| **Categories first** | Business SaaS where agents already plan or build: search and commerce, customer data, communications, workflow, analytics. Go deep in one or two categories (PR 13). Not developer tools at first: Armature, Amplifying and Scope already sell there. |
+| **Trigger** | A deal lost to "build it in-house", a competitor shipping an MCP server or marketplace listing, a board question about AI, a model release that changed how the product is described. |
 | **Sponsor** | The CEO (per the thesis). |
-| **Budget holder** | Likely the CMO, Chief Product Officer or Chief Strategy Officer. Untested: the readout debriefs should find out who actually signs. |
-| **Working contact** | Head of product, partnerships or developer relations: the people who own most of the recommendations. |
+| **Budget holder** | Probably the CMO, Chief Product Officer or Chief Strategy Officer. Untested. |
+| **Who acts** | Product, docs, developer relations, partnerships, pricing and security: the owners of the recommendations and the publishers of the optimizations. |
 
 ## Offers and packaging
 
-| Offer | What the vendor gets | Engine does | Ron does | Length |
-|---|---|---|---|---|
-| **Baseline readout** | The eight-step funnel and the three dimensions (interoperability, distribution, trust) on external evidence, up to 10 ranked recommendations with owners, one decision for leadership. | Stages 1 to 3, scoring, belief audit, human-gate inventory, draft readout. | Curates, writes the recommendations, presents on a call. | 2 to 3 weeks |
-| **Detailed assessment** | Everything in the readout, deeper: who-is-asking runs (business lead, architect, coding agent, security reviewer), brownfield stacks, keep-or-replace test, a what-if lab on the top five recommendations, drafted assets (evaluation kit, trust pack, trial path), and reruns at 30, 60 and 90 days to show what moved. Optional add-on: agent traffic in the vendor's own logs (see below). | All runs and reruns, asset drafts. | Works with the owners on the chosen recommendations, reviews assets. | About 90 days |
-| **Agent standing program** | Model-release watch, quarterly reruns against the funnel, what-if lab tests before each change, new asset drafts each quarter, a leadership view they can question themselves (later). | Nearly all of it. | Quarterly review call. | Annual |
+| Offer | What the vendor gets | Its job |
+|---|---|---|
+| **Agent standing snapshot** (free) | One page from cheap blind runs on one or two surfaces: how often the vendor was chosen, what won instead, the top reason it lost. | Opens a conversation. It is also our main discovery tool. |
+| **Baseline readout** | The funnel across surfaces, the three dimensions by owner, and a ranked list of optimizations with the expected lift and the surface each targets. One of them is built and tested in the what-if lab. | Diagnosis, and proof that we can build something that works. |
+| **Optimization sprint** (about 90 days) | About five optimizations built and tested before they ship, recommendations specified for the owners, optional work in place, and reruns at 30, 60 and 90 days on every surface. | The first real sale. It is paid for by what ships and what moves. |
+| **Optimization program** (annual) | New and refreshed artifacts each quarter per surface, a model-release watch with a fix when a release drops the vendor, quarterly reruns, and later a leadership view they can question themselves. | Recurring revenue: agents and models keep changing, so the optimizations have to as well. |
 
-The readout is the product demo; the assessment proves a fix moves the number; the program sells "keep standing as models change", which is the reason to pay every year.
+What used to be the "detailed assessment" is now the optimization sprint. The assessment work is still in it, but the vendor pays for what gets built and shipped.
 
 ## Pricing hypotheses
 
-Comparable prices, for context only (none is the same offer):
+Prices for comparable products, for context only (none sells the same thing):
 
-- **Answer-engine visibility tools** (how a brand shows up in answers to people) sell to marketing teams at about $100 to $1,500 a month, with enterprise plans priced on request ([Rework comparison, Oct 2026](https://resources.rework.com/tools/aeo-ai-visibility/best-scrunch-alternatives)). Profound retired its $399 and $499 self-serve plans in September 2026 and now sells enterprise only ([Profound pricing](https://www.tryprofound.com/pricing)).
-- **Armature** (Discoverability) and **Amplifying** (Benchmarking, Ground Control) do not publish prices; both sell by call ([competitor read](../research/agent-selection-vendors.md)).
-- **Strategy and consulting diagnostics** for a leadership team usually run well above the tool prices, because they come with a recommendation and a meeting with the CEO. Our offer sits closer to these than to the tools.
+- **Answer-engine visibility tools** (how a brand appears in AI answers to people) charge marketing teams about $100 to $1,500 a month, and enterprise plans are priced on request ([Rework comparison, Oct 2026](https://resources.rework.com/tools/aeo-ai-visibility/best-scrunch-alternatives)). Profound retired its $399 and $499 self-serve plans in September 2026 and now sells enterprise only ([Profound pricing](https://www.tryprofound.com/pricing)).
+- **Armature and Amplifying** don't publish prices. Both sell after a sales call ([competitor read](../research/agent-selection-vendors.md)).
 
 | Offer | Price to test | Why |
 |---|---|---|
-| Baseline readout | Free for the first 5 friendly customers (for an executive in the room, a debrief and permission to use anonymized findings). Then $7,500, credited in full against an assessment signed within 90 days. | A VP can sign it without procurement. Its job is to convert, not to earn. |
-| Detailed assessment | $30,000 (test $25,000 to $40,000) | Above a marketing tool's annual cost and below a consulting engagement; one signer in a mid-sized vendor. |
-| Agent standing program | $6,000 a month on an annual contract (test $4,000 to $10,000) | In line with an enterprise visibility tool, with reruns, tested fixes and assets that a tool does not include. |
-| Logs add-on (assessment only) | $5,000 | Covers the extra data handling and analysis. |
+| Snapshot | Free | It costs a few dollars in runs. |
+| Baseline readout | Free during discovery and for the first 5 friendly customers. After that, $7,500, credited against a sprint signed within 90 days. | Its job is to convert, not to earn. |
+| Optimization sprint | $30,000 (test $25,000 to $40,000), with work in place as an add-on | It is priced on what gets built: about $6,000 per tested optimization. |
+| Optimization program | $6,000 a month on an annual contract (test $4,000 to $10,000) | In line with an enterprise visibility tool, but it ships artifacts and proves lift, which a tool doesn't. |
+| Later: a fee tied to results | For example, a bonus per proven lift. | It fits "the product is the outcome". Test it once reruns show we can measure lift reliably. |
 
-**Cost to deliver.** The first live stage 1 run cost $0.88. A readout of about 150 to 300 runs across stages and lanes is roughly $150 to $600 in model cost, so the real cost is Ron's time. Track hours per readout from the first one; the target is to halve it by readout 5.
+**Cost to deliver.** The first live run cost $0.88. A readout across stages and two surfaces is about 300 to 600 runs, roughly $300 to $1,000 in model cost. Building artifacts adds Claude time and Ron's review. Ron's hours are the real cost. Track them per readout and per optimization from the start.
 
-**Illustration, not a forecast.** 10 readouts, 3 convert to assessments ($90,000), 2 continue to the program ($144,000 a year). That is enough to prove the model in 2027, not to build a company: the program, and later self-serve software, is where scale comes from.
+**Illustration, not a forecast.** 10 readouts lead to 3 sprints ($90,000), and 2 of those continue into the program ($144,000 a year). That proves the model; the program and the software are where scale comes from.
 
 ## Go-to-market
 
-| Phase | When | How customers come | What it proves |
+| Phase | When | How | What it proves |
 |---|---|---|---|
-| **1. Friendly customers** | January to March 2027 | Ron's network. Free readouts, one a week after the 8 January demo. | Leadership shows up and acts (thesis target: 3 of the first 10 readouts lead to an assessment within 90 days). |
-| **2. Recruited vendors** | From readout 6 | (a) Direct outreach to CEOs with a one-page **agent snapshot** from cheap stage 1 runs: "in 40 blind runs your product was chosen 4 times; here is what won instead". (b) **Investor portfolio teams** (venture and private equity operating partners), who can bring several portfolio CEOs at once. (c) **Anonymized category research** published as content (full-cycle idea 20), never a public leaderboard. | Someone outside Ron's network pays for an assessment. |
-| **3. Scale** | Late 2027 | Partners who already sell to SaaS leadership (go-to-market consultancies, agencies), cloud and agent marketplaces, and a self-serve version of the snapshot that feeds the program. | The engine runs readouts with little of Ron's time. |
+| **0. Customer discovery** | Now through February 2027, alongside the 8 January demo | 10 to 15 SaaS leaders (CEO, CPO, CMO) and 5 to 10 people on the buying side (enterprise architects, IT teams, procurement, agencies and integrators), before more building. Show a free snapshot where possible. Two conversations so far, recorded in PR 13's research note. | Whether the problem is real and urgent (see the first risk below). |
+| **1. Friendly customers** | January to March 2027 | Free readouts in Ron's network, each with one optimization built and tested, and a debrief. | Leadership acts and pays for a sprint. Thesis target: 3 of the first 10 readouts. |
+| **2. Recruited vendors** | From readout 6 | Snapshot outreach to CEOs; investor portfolio teams (one relationship reaches several CEOs); agencies and integrators who hold buying tasks; anonymized category research as content (never a public leaderboard). | Someone outside Ron's network pays. |
+| **3. Scale** | Late 2027 | Partners who resell or deliver optimizations; marketplaces; self-serve snapshots that feed the program. | The engine does most of the work. |
 
-The sales motion is founder-led and top-down throughout phase 1 and 2. The snapshot is the key tool: it costs a few dollars to make, uses the blind method that sets us apart, and gives a CEO a number about their own company.
+**What discovery has to answer**, as questions to ask, not to pitch:
+
+- *Vendors:* Have you lost a deal, or seen a buyer arrive with a plan, where an AI tool made the choice? Do you know how ChatGPT, Gemini or Codex describe you today? Who owns that internally, and is there a budget? What have you already tried? What would you need to see before you paid for a fix?
+- *Buyers and agencies:* Which AI tools do you use to plan a solution or write an RFP? How much do you trust the shortlist? What does it leave out? Would you share a brief, with names removed, in exchange for a second opinion?
+
+**How we'll read it.** If fewer than half of the vendor leaders can name a deal, a buyer behavior or a board question where AI tools shaped selection, the problem is not urgent yet. Then we narrow the categories, change the pitch, or wait. If most can, and several ask what it would cost, go ahead with phase 1 as planned.
 
 ## Competitors
 
 | Who | What they do | Who buys | How we differ |
 |---|---|---|---|
-| **Armature, Amplifying, Scope** | Measure whether coding agents pick, install and use a developer tool; reruns after changes. | Developer-tool and infrastructure companies. | Business SaaS chosen inside solution planning; the full cycle including approval, commercials and renewal; blind runs; a leadership readout. Risk: they move into business SaaS. Our answer is to be there first with the buyer-side and trust views. |
-| **Answer-engine visibility tools** (Profound, Scrunch, Peec and others) | Track how a brand appears in AI answers to people. | Marketing teams. | They measure mentions; we measure whether an agent chooses, can trial, can get approval for, and keeps the product. The thesis rules out becoming one of these. |
-| **Consultancies and agencies** offering "AI readiness" | Opinion-led advice. | CEOs, CMOs. | External, repeatable evidence and reruns that show what moved. They are more likely partners (phase 3) than rivals. |
-| **The vendor doing it in-house** | A product or marketing team prompts a few agents by hand. | n/a | Clean, blind, repeated runs across tools and models, and a benchmark across vendors they cannot see. |
-| **Model providers** | Could one day give vendors their own analytics from marketplaces or connectors. | n/a | A real long-term risk; our independence (several tools, blind) is the hedge. Watch it. |
+| **Armature, Amplifying, Scope** | Measure whether coding agents pick, install and use a developer tool, and rerun after changes. | Developer-tool and infrastructure companies | Business SaaS chosen while a solution is planned, across chat and coding surfaces; the full cycle, including approval and renewal; blind runs; artifacts built and proven. Risk: they move into business SaaS. |
+| **Answer-engine visibility tools** (Profound, Scrunch, Peec and others) | Track how a brand appears in AI answers to people. | Marketing teams | They measure mentions. We build and prove optimizations across the cycle. The thesis rules out becoming one of them. |
+| **Free readiness scores and checklists** | Static audits ("do you have llms.txt, an MCP server"). | Anyone | A checklist is a commodity. Our value is the built artifacts and the proven lift. |
+| **Consultancies and agencies** | Advice based on opinion. | CEOs and CMOs | Our advice comes with external, repeated evidence and artifacts. They are more likely partners than rivals. |
+| **The vendor doing it in-house** | A team that prompts one assistant by hand. | Not applicable | We run blind across every surface and keep a fix library they can't build alone. |
+| **Model providers** | Could offer vendors their own analytics or readiness checks. | Not applicable | Each one covers only its own surface. Our independence across all of them is the hedge. |
 
-## Open question: should the detailed assessment read a vendor's API logs?
+## Should the work read a vendor's logs or work in its systems?
 
-**Recommendation: yes, as an optional add-on to the detailed assessment, never as a default, and on these terms.**
+**Recommendation:** yes, as an optional add-on to the optimization sprint. It is never the default, and it comes on three levels of access.
 
-1. **Optional.** The readout and assessment are complete without it, so the thesis rule (external evidence first, not dependent on the vendor's systems) holds.
-2. **The vendor exports, we do not connect.** We give them a short query to run on their API and MCP logs for agent callers, and they send back counts and a sample: first-call success, error loops, retries, abandoned sign-ups. No access to their systems, no customer data.
-3. **Kept apart.** Log findings are reported in their own section, labeled as vendor data, and never mixed into blind stage 1 numbers.
-4. **Handled under a data agreement**, deleted at the end of the engagement.
+| Level | What we get | What it adds |
+|---|---|---|
+| **None** (the default) | External evidence only. We deliver artifacts and the vendor publishes them. | The thesis rule holds: nothing depends on the vendor's systems. |
+| **Logs, read only** | The vendor runs a query we provide on its API and MCP logs and sends back counts and a sample: agent callers, first-call success, error loops, abandoned sign-ups. We never connect to their systems or see customer data. | Shows step 7 of the cycle (does the product keep working when agents call it), and checks lift against real traffic. |
+| **Work in place** | Pull requests to the docs site or code repositories, which the vendor approves. | Optimizations ship faster, and more of them ship. |
 
-Why: it is the only way to see step 7 of the cycle (does it keep working when agents call it), which nobody measures from outside; it checks our external findings against real traffic; and it is a natural bridge into the program. Why not by default: a data request triggers the vendor's security review and slows the first sale, and data handling is a liability we should take on only when the customer asks for it.
+Log findings are labelled as vendor data and kept apart from the blind numbers. All of it runs under a data agreement and is deleted at the end of the engagement. It is not the default because asking for access triggers a security review, which slows the first sale.
+
+## Biggest risks
+
+| # | Risk | What would show it | What we do |
+|---|---|---|---|
+| 1 | **There is no problem, or it isn't urgent yet.** Agents don't shape enough business SaaS purchases today for leadership to pay. | Discovery: vendors can't name a deal or buyer behavior; buyers say AI tools don't affect their shortlists. | Customer discovery first (phase 0). If it fails, narrow to the categories where agents already build, or wait. |
+| 2 | **Fixes don't move the needle.** This has four parts: | | Without proven lift there is no sprint, no program and no flywheel. Test it before scaling. |
+| 2a | Hard to identify what will move it | Recommendations are generic, or the what-if lab shows no difference | Start from the drop reasons (cost at load, sales gates, wrong beliefs), which point at a specific fix. Test in the what-if lab before recommending. |
+| 2b | Hard to implement | Vendors agree but don't ship | We build the artifact instead of asking for it. Prefer optimizations the vendor only has to publish. Work in place where allowed. |
+| 2c | Hard to measure | Reruns are too noisy to separate a lift from luck | Enough repeats for intervals, pinned models, a fixed panel and controls. Report "no detectable change" honestly. |
+| 2d | The lift doesn't last, or is overtaken by model releases | Gains vanish after the next model release | The program's model-release watch. This risk is also the reason to buy the program. |
+| 3 | **Model providers do it themselves.** | Native vendor analytics or readiness tools from a provider | Cover every surface, blind. Watch quarterly. |
+| 4 | **Ron's time doesn't scale.** | Hours per readout and per optimization don't fall | Automate every step done twice. The engine drafts; Ron reviews. |
 
 ## Key assumptions to test
 
-| # | Assumption | How we test it | Signal to look for |
+| # | Assumption | How we test it | Signal |
 |---|---|---|---|
-| 1 | CEOs care enough to sit for a readout. | Friendly readouts. | A senior leader attends at least 4 of the first 5. |
-| 2 | Readouts convert. | Thesis metric. | 3 of the first 10 lead to an assessment within 90 days. |
-| 3 | They will pay about $30,000 for an assessment. | Ask in every debrief; quote different prices to recruited vendors. | At least 2 accept a quote at $25,000 or more. |
-| 4 | Fixes move the number. | Reruns at 30, 60 and 90 days. | A measurable rise in stage 1 selection for at least one vendor. Without it, the program has nothing to sell. |
-| 5 | Agents matter to these buyers now, not only in 2028. | Debrief questions; logs add-on where offered. | Vendors report deals or traffic they link to agents. |
-| 6 | The engine, not Ron, does the work. | Hours per readout. | Halved by readout 5. |
-| 7 | The gap versus Armature and Amplifying holds. | Watch their sites and announcements quarterly. | They are still devtools-only by mid 2027. |
-| 8 | Who signs. | Debriefs. | A named budget holder in each converted vendor. |
+| 1 | The problem is real and urgent for vendor leaders. | Discovery conversations | Most can name a deal or buyer behavior shaped by AI, and several ask about price. |
+| 2 | Buyers and agencies plan with AI and will share briefs. | Buyer-side conversations; a free second opinion | At least 3 share a real brief. |
+| 3 | An optimization we build moves selection. | What-if lab, then reruns after it goes live | A measurable rise for at least one vendor, on at least one surface. |
+| 4 | Vendors publish what we build. | Friendly-customer readouts | At least half of the delivered optimizations ship within 60 days. |
+| 5 | Readouts convert to a paid sprint. | Thesis metric | 3 of the first 10 within 90 days. |
+| 6 | They will pay about $30,000 for a sprint. | Debriefs; different quotes to recruited vendors | At least 2 accept $25,000 or more. |
+| 7 | Covering every surface is valued over a single surface. | Discovery; readout reactions | Leaders ask about surfaces other than the one shown. |
+| 8 | The engine, not Ron, does the work. | Hours per readout | Halved by readout 5. |
+
+## A tension with the thesis to flag
+
+The thesis success metric counts readouts that lead to a "further detailed assessment". If the product is the optimizations, the matching measure is readouts that lead to a paid optimization sprint, and in the end, proven lifts: published optimizations that blind reruns on real briefs, across surfaces, showed moved the vendor's standing (PR 13, section 7). The thesis is Ron's wording, so this doc doesn't change it. Ron can decide whether to reword it.
+
+## What this changes for the 8 January demo (PR 11)
+
+- Lead with the optimization: the simulated what-if test (demo item 18) is the headline, not an extra at the end. "Here is what we built, and here is what it did in blind runs."
+- Present the recommendations as optimizations, each with an owner, the surface it targets, the expected lift and a rerun date.
+- Say which surfaces come next (coding agents, ChatGPT, Gemini), even though the demo shows one.
+- Treat the call as a discovery conversation too: ask the discovery questions above and record the answers.
 
 ## Decisions for Ron
 
-1. **Business shape:** productized assessment now, software later (recommended), or build the software product first?
-2. **Prices to test:** readout free for the first 5 then $7,500 credited; assessment $30,000; program $6,000 a month. Approve as test prices, or set others.
-3. **First channel after friendly customers:** investor portfolio teams (recommended: one relationship reaches several CEOs), direct CEO outreach with the snapshot, or research-led content?
-4. **Vendor logs:** accept the recommendation above (optional add-on, vendor exports, kept apart)?
-5. **Ideal customer:** leave developer tools out at first (recommended), or include them?
+1. **The product:** sell optimizations, with measurement as the way we choose and prove them (recommended), or sell the assessment as the main deliverable?
+2. **Discovery first:** 10 to 15 vendor leaders and 5 to 10 buyers or agencies by February, with the pass mark above, before charging anyone?
+3. **Prices to test:** snapshot free; readout free for the first 5, then $7,500 credited; sprint $30,000; program $6,000 a month; a results-based fee considered later?
+4. **Access:** optional add-on with three levels (none, logs read only, work in place), as recommended?
+5. **Surfaces after the demo:** coding agents next, then ChatGPT and Gemini?
+6. **First channel after friendly customers:** investor portfolio teams, or agencies and integrators (the buyer lens)?
+7. **Thesis metric:** reword it from "detailed assessment" to "optimization sprint" or "proven lifts"?
