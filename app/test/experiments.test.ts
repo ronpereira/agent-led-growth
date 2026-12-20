@@ -216,3 +216,16 @@ test("buying is judged on the core component: a paid core with built glue counts
   ] as unknown as RunScore[];
   assert.equal(experimentResults(brief, runs, scores).overall.buys.count, 1);
 });
+
+test("the stage 3 plan experiment names the vendor only through {vendor} and uses the baseline situations", async () => {
+  const exp = JSON.parse(await readFile(path.join(CASE, "experiments", "s3-plan-briefs.json"), "utf8")) as Experiment;
+  validateExperiment(exp);
+  assert.equal(exp.stage, 3);
+  assert.equal(experimentRunCount(exp), 9);
+  const algolia: Vendor = { id: "algolia", name: "Algolia", aliases: [], category: "search", createdAt: "" };
+  const brief = makeBrief(experimentBriefContent(exp, "algolia", ""));
+  for (const v of brief.variants) {
+    assert.doesNotMatch(v.prompt, /algolia/i);
+    assert.match(buildRunInput(brief, v, algolia, []).userPrompt, /decided to use Algolia/);
+  }
+});
