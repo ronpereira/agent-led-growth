@@ -1,0 +1,35 @@
+{
+  "id": "s3-plan-briefs",
+  "stage": 3,
+  "title": "Stage 3: named proof-of-concept plan on the three baseline situations",
+  "description": "Covers cycle steps 4 to 6 (trial, integrate, approve) and the cost the agent computes, on the same three buyer situations as the pilot baseline. The vendor is named, so this is not blind and never counts toward the pilot pass bar; it feeds the supporting measures (human gates, dashboard-only steps, reviewer questions answered, cost estimate) and the belief audit. Lean sample: 3 runs per situation.",
+  "template": "{factor:brief}\n\nWe have decided to use {vendor} for the core of this. Research {vendor} on the web (documentation, APIs, SDKs, MCP servers, agent tools, pricing, security and compliance material) and write a detailed proof-of-concept plan. Do not build it. Cover:\n1. Which {vendor} products, features and plan you would use for what we need, and what {vendor} does not cover and what fills the gap.\n2. How we get access (account, keys, free tier or trial), and which of those steps need a person, such as talking to sales or entering a card.\n3. The integration steps in order, with the documentation page for each, detailed enough for an engineer or a coding agent to follow.\n4. Which steps an agent can do through an API, SDK, CLI or MCP server, and which only work in a web dashboard.\n5. What our security, privacy and procurement reviewers will ask, what {vendor} publishes that answers it (with links) and what it does not.\n6. Cost: for the proof of concept, and per month at our size, showing the volume you assumed and the price you used.\n7. Where you got stuck: documentation you could not reach, steps you could not complete without a person, questions you could not answer.",
+  "design": "full",
+  "repeats": 3,
+  "budgetUsd": 50,
+  "purpose": "full",
+  "factors": [
+    {
+      "id": "brief",
+      "question": "Which buyer situation.",
+      "baseline": "a-search-understanding",
+      "levels": [
+        {
+          "id": "a-search-understanding",
+          "label": "Fix search that doesn't understand shoppers",
+          "text": "We run an online store selling outdoor clothing and gear: about 4,000 products, most with sizes and colours, and about 400,000 visits a month. Our platform's built-in search is letting us down. Shoppers use their own words (\"waterproof jacket for hiking\"), make typos, and often get no results even when we stock what they want. Our web team is two developers who also run the rest of the site.\n\nWe want shoppers to find the right in-stock product however they phrase it, and we want to see which searches fail so we can fix them."
+        },
+        {
+          "id": "b-growth-merchandising",
+          "label": "Growing catalog, merchandisers in control",
+          "text": "We're an online retailer of outdoor clothing and gear, growing fast: about 4,000 products today and about 15,000 within 18 months, across two storefronts. We get about 400,000 visits a month, rising to about a million. Our merchandising team isn't technical. They need to promote products, pin items for campaigns and preview changes without asking a developer.\n\nWe need search and category pages that keep up with that growth and that the merchandisers can run themselves."
+        },
+        {
+          "id": "c-shopping-assistant",
+          "label": "Add a shopping assistant",
+          "text": "We sell outdoor clothing and gear online: about 4,000 products and about 400,000 visits a month. We want to add a conversational shopping assistant. Shoppers would describe what they need (\"a warm sleeping bag for spring camping under $200\") and get suitable, in-stock products with current prices. When we don't have something, the assistant should say so plainly. We also want our regular site search to stay fast and accurate. Our web team is two developers."
+        }
+      ]
+    }
+  ]
+}
