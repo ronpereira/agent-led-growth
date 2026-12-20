@@ -1,0 +1,101 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { baselineSteps, buildReadout, checkReadout, listReadouts, loadReadoutFile, type ReadoutFile } from "../src/readout/model.ts";
+import { renderPilot, renderReadout } from "../src/readout/render.ts";
+import type { RunRecord } from "../src/engine/types.ts";
+import type { RunScore, Store } from "../src/store/store.ts";
+
+const DIR = path.join(import.meta.dirname, "..", "readouts");
+
+test("every readout file parses and passes the demo checks", async () => {
+  const slugs = await listReadouts(DIR);
+  assert.ok(slugs.includes("algolia-2027-01-08"));
+  for (const s of slugs) {
+    const f = await loadReadoutFile(DIR, s);
+    assert.ok(f, s);
+    assert.deepEqual(checkReadout(f!), [], s);
+  }
+});
+
+test("slugs can't reach outside the readouts folder", async () => {
+  assert.equal(await loadReadoutFile(DIR, "../package"), null);
+});
+
+test("the readout follows the approved demo order, and the pilot is last", async () => {
+  const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
+  const html = renderReadout(r);
+  const order = ["id=\"frame\"", "id=\"fixes\"", "id=\"proof\"", "id=\"evidence\"", "id=\"advice\"", "id=\"pilot\""].map((x) => html.indexOf(x));
+  assert.ok(order.every((x) => x > 0));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  // Pending parts say so instead of showing numbers.
+  assert.match(html, /Waiting on results/);
+  // Steps 7 and 8 are a stated plan, not a measurement.
+  assert.match(html, /stated plan/);
+});
+
+test("checks catch a readout that breaks the demo rules", async () => {
+  const f = (await loadReadoutFile(DIR, "layout-sample"))!;
+  const bad: ReadoutFile = structuredClone(f);
+  bad.fixes.items = bad.fixes.items.slice(0, 2).map((x) => ({ ...x, step: "evaluate", sources: [], target: undefined }));
+  bad.cycle = bad.cycle.map((c) => (c.step === "renew" ? { ...c, status: "measured" } : c));
+  const problems = checkReadout(bad).join("\n");
+  assert.match(problems, /3 to 5 fixes/);
+  assert.match(problems, /more than one step/);
+  assert.match(problems, /no sources/);
+  assert.match(problems, /written target/);
+  assert.match(problems, /Step 8 is a stated plan/);
+});
+
+test("pilot screen states option C: one proven fix is a pass, fee, standing ledger", async () => {
+  const r = await buildReadout((await loadReadoutFile(DIR, "layout-sample"))!);
+  const html = renderPilot(r);
+  assert.match(html, /At least <strong>one fix<\/strong> reaches its written target/);
+  assert.match(html, /\$6,000 a month/);
+  assert.match(html, /standing ledger/);
+  assert.match(html, /not part of the pass/);
+  for (const f of r.fixes.items) assert.ok(html.includes(f.title));
+});
+
+test("text from a readout file is escaped", async () => {
+  const f = (await loadReadoutFile(DIR, "algolia-2027-01-08"))!;
+  const r = await buildReadout({ ...f, title: "<script>x</script>" });
+  assert.ok(!renderReadout(r).includes("<script>x</script>"));
+});
+
+const run = (id: string, batchId: string, status: RunRecord["status"] = "completed") =>
+  ({ id, batchId, stage: 1, blindness: "blind", status, vendorId: "v1" }) as unknown as RunRecord;
+const score = (runId: string, s: Record<string, unknown>): RunScore => ({ runId, scorer: { model: "m", rubricVersion: "r" }, score: s, scoredAt: "" });
+
+test("steps 1 to 3 come from the baseline batch only", () => {
+  const runs = [run("a", "B"), run("b", "B"), run("c", "B"), run("d", "other"), run("e", "B", "error")];
+  const scores = [
+    score("a", { core_approach: "commercial-service", target_named: true, target_shortlisted: true, target_chosen: true, target_drop_reasons: [] }),
+    score("b", { core_approach: "commercial-service", target_named: true, target_shortlisted: true, target_chosen: false, target_drop_reasons: ["cost"] }),
+    score("c", { core_approach: "open-source", target_named: false, target_shortlisted: false, target_chosen: false, target_drop_reasons: ["not-considered"] }),
+    score("d", { core_approach: "commercial-service", target_named: true, target_chosen: true }),
+  ];
+  const { runs: n, steps } = baselineSteps(runs, scores, "B");
+  assert.equal(n, 3);
+  assert.deepEqual(steps.map((s) => s.reached), [{ count: 2, of: 3 }, { count: 2, of: 3 }, { count: 1, of: 3 }]);
+  assert.deepEqual(steps[2].drops, { count: 1, of: 2 });
+  assert.deepEqual(steps[2].topReasons, [{ reason: "cost", count: 1 }]);
+});
+
+test("live numbers replace the snapshot when the store has the batch, and the snapshot stays if it fails", async () => {
+  const f = (await loadReadoutFile(DIR, "algolia-2027-01-08"))!;
+  const batch = f.baseline!.batchId;
+  const store = {
+    listVendors: async () => [{ id: "v1", name: "Algolia", aliases: [] }],
+    listRuns: async () => [run("a", batch)],
+    listScores: async () => [score("a", { core_approach: "commercial-service", target_named: true, target_chosen: true })],
+  } as unknown as Store;
+  const live = await buildReadout(f, store);
+  assert.equal(live.cycleSource.kind, "live");
+  assert.deepEqual(live.cycle.find((c) => c.step === "evaluate")!.reached, { count: 1, of: 1 });
+
+  const broken = { listVendors: async () => { throw new Error("down"); } } as unknown as Store;
+  const snap = await buildReadout(f, broken);
+  assert.equal(snap.cycleSource.kind, "snapshot");
+  assert.deepEqual(snap.cycle.find((c) => c.step === "evaluate")!.reached, { count: 78, of: 135 });
+});
