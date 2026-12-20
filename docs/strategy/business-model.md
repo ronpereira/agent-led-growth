@@ -1,6 +1,6 @@
 # Business model and go-to-market (draft)
 
-Status: draft for Ron's review. First version 2026-12-18; revised 2026-12-19 after Ron's feedback across PRs 11, 12 and 13. Jira: ALG-27 (related: ALG-5 ideal customer, ALG-17 full-cycle ideas, ALG-40 defensibility). Ron's decisions on PR 13 (2026-12-19, recorded in [docs/decisions/2026-12-19-north-star-and-product.md](../decisions/2026-12-19-north-star-and-product.md)) are marked below; everything else is open. Builds on the [thesis](thesis.md), the [MVP plan](mvp-plan.md), the [full-cycle ideas](full-cycle-ideas.md), the [competitor read](../research/agent-selection-vendors.md) and the defensibility draft (PR 13), revised the same day. This doc follows its framing: the product (its section 1), surfaces (section 3), the buyer side (section 5), risks (section 6) and the north star measure (section 7).
+Status: draft for Ron's review. First version 2026-12-18; revised 2026-12-19 after Ron's feedback across PRs 11, 12 and 13, and 2026-12-20 for his pay-on-results decisions (PR 24). Jira: ALG-27 (related: ALG-5 ideal customer, ALG-17 full-cycle ideas, ALG-40 defensibility). Ron's decisions on PR 13 (2026-12-19, recorded in [docs/decisions/2026-12-19-north-star-and-product.md](../decisions/2026-12-19-north-star-and-product.md)) are marked below; everything else is open. Builds on the [thesis](thesis.md), the [MVP plan](mvp-plan.md), the [full-cycle ideas](full-cycle-ideas.md), the [competitor read](../research/agent-selection-vendors.md) and the defensibility draft (PR 13), revised the same day. This doc follows its framing: the product (its section 1), surfaces (section 3), the buyer side (section 5), risks (section 6) and the north star measure (section 7).
 
 ## What changed in this revision
 
@@ -80,7 +80,7 @@ What used to be the "detailed assessment" is now the optimization sprint. The as
 
 ## Pay-on-results pilot (Ron's idea, 2026-12-19)
 
-**The offer:** the system drafts recommendations and optimizations, Ron reviews them and presents them with the baseline, the vendor publishes them, we rerun the same blind tests over 3 to 4 weeks, and the vendor pays only if the agreed result shows up. The one-page version to hand a vendor, with Algolia as the example, is in [pilot-offer.md](pilot-offer.md).
+**The offer:** the system drafts fixes, Ron reviews them and presents them with the baseline, the vendor publishes them, we rerun the same tests over 4 weeks, and the vendor pays only if a fix proves itself. Since 2026-12-20 (Ron's option C in the [fresh look](pay-on-results-fresh-look.md)), each fix is judged at its own step of the cycle, against a measure, baseline and target written down before it goes live. One proven fix is a pass, for now; Ron will validate this with Algolia. How often the vendor is chosen is reported weekly but isn't part of the pass. The one-page version to hand a vendor, with Algolia as the example, is in [pilot-offer.md](pilot-offer.md).
 
 **How it fits the ladder.** It sits between the readout and the program, and for the first customers it replaces the paid sprint:
 
@@ -98,13 +98,36 @@ A pass turns straight into recurring revenue: the vendor agrees on a handshake, 
 - **Cash arrives late and isn't certain.** Ron's time on a failed pilot is unpaid. Keep it to the first 3 to 5 vendors and to optimizations that already showed a simulated lift.
 - **Only live-search surfaces can move in 4 weeks.** Model memory and coding-agent package choices change on model releases, not weeks. The pilot result covers only part of the surface map, and the program covers the rest.
 - **It depends on the vendor's publishing speed.** The clock starts on the day they publish, and the pilot lapses if nothing ships in 2 weeks.
-- **Measurement has to be fixed in advance:** about 135 blind runs before and after, with a pass bar of a 15-point rise (Ron, 2026-12-19; 135 runs catch a real 15-point rise about 8 times in 10), pinned models, a stated pass bar, a partial outcome, and run logs open to the vendor. Without these, there will be disputes.
+- **Measurement has to be fixed in advance:** for each fix, its step, measure, baseline, target and runs per side; pinned models; and run logs open to the vendor. Without these, there will be disputes. Steps 4 to 6 need their own baseline from named plans (the fresh look's free check on the 135 blind plans comes first).
+- **Easy targets.** Fix-by-fix passes could be gamed by picking trivial targets. Fixes come only from evidenced drop reasons, and the targets are written down before publishing. The fresh look also suggests keeping at least one fix at step 3.
 - **A handshake can be walked back.** Ron accepts that risk (2026-12-19). The written, confirmed definition of a pass is what makes the handshake hard to dispute, and it avoids a procurement process before any value is shown.
+- **Anchoring on the first effect** (Ron's concern, 2026-12-20). A pass judged on one or two fixes after 4 weeks undersells the value that builds up as fixes accumulate and are kept alive through model releases. See the next section.
 - **It does not scale as the default.** After the first pilots, use their results to price the program and the sprint. Keep a results-based component (a bonus per proven lift) instead of free work.
+
+## Showing and pricing the value that builds up over time
+
+The pilot proves the method on one fix; the program is where most of the value is. That accumulated value has to be visible, or renewals will be judged on the first effect alone.
+
+**How it's shown: the standing ledger.** Each vendor gets one running record:
+
+| What it shows | Why it matters |
+|---|---|
+| Every published fix, with its step, its target and its result every week since launch | Shows lifts that hold, and catches the ones that fade |
+| Lifts that held or faded after each model release, and what was refreshed | Shows the main reason to keep paying: models keep changing |
+| The whole cycle against the first baseline: steps improved, proven lifts to date | The cumulative picture leadership sees each quarter |
+| How often the vendor is chosen, as a trend against the first baseline, with competitors | Shows the effect on choice that individual fixes can't show alone |
+
+The ledger is the same data as the fix library and the proven-lifts north star (PR 13), seen from one vendor's side.
+
+**How it's priced.**
+
+- **The program price pays for keeping and adding to the ledger,** not for the pilot's one fix: new fixes each quarter, re-proving old ones after model releases, and refreshing the ones that fade. $6,000 a month after a pass is unchanged.
+- **Renewal is judged on the ledger,** not on the pilot: the annual review shows proven lifts held, added and lost over the year.
+- **Later, once lifts can be measured reliably:** add a results-based part, such as a fee per proven lift that still holds at renewal, or a price tier set by the number of steps the vendor covers. Test this with the first program customers; don't offer it on 8 January.
 
 ## Standard briefs and custom brief panels (Ron's idea, 2026-12-20)
 
-**Standard briefs are simple and best effort.** The baseline uses short, general briefs that we write, such as "an enterprise plans e-commerce search". We say plainly that we are not experts in the vendor's domain. Vendors don't approve these briefs; Algolia approves only if it can be done by Monday 21 December. They are the same for every vendor in a category, so results can be compared across vendors, and they are the only briefs the blind baseline, the pilot pass bar and proven lifts are measured on.
+**Standard briefs are simple and best effort.** The first runs use short, general briefs we write from public sources. We say plainly that we are not experts in the vendor's domain. Later runs use briefs the vendor has validated (Ron, 2026-12-20). Validation checks realism only: the vendor can't add requirements, and a changed brief starts a new baseline. Standard briefs are the same for every vendor in a category, so results can be compared across vendors, and they are the only briefs the blind baseline, the pilot targets and proven lifts are measured on.
 
 **Custom brief panels are a paid tier.** The vendor helps shape extra briefs and variants for the buyers it cares about: segments, loads, existing stacks, compliance needs, and wording from real RFPs or lost deals. This belongs in the program, as "Program Plus", not in the free pilot.
 
@@ -113,7 +136,7 @@ A pass turns straight into recurring revenue: the vendor agrees on a handshake, 
 1. **The vendor gives inputs; we write the briefs.** We turn its segments, constraints and RFP wording into briefs, the same way we write standard ones.
 2. **Briefs stay blind.** No vendor name, aliases or product-only terms. The existing leak check runs on every custom brief.
 3. **We check for leading wording.** We reject a brief that asks for a feature only the vendor has, or that rules out building in-house and open source by assumption. Our standard panel decides those questions, not the vendor.
-4. **Reported apart, labeled "vendor-shaped".** Custom panel results never feed the standard baseline, the pilot pass bar, category benchmarks or the proven-lift count.
+4. **Reported apart, labeled "vendor-shaped".** Custom panel results never feed the standard baseline, the pilot targets, category benchmarks or the proven-lift count.
 5. **Real buyer wording beats vendor wording.** Where an agency or IT team has given us a real brief in the same segment (the buyer side), it is used in place of the vendor's version.
 
 **Why it fits.** It answers the "your test prompts aren't what my buyers ask" objection without weakening the standard measure. It gives the program a second price point. And the RFP and lost-deal wording it brings in feeds the real-brief catalog.
@@ -129,7 +152,7 @@ Prices for comparable products, for context only (none sells the same thing):
 |---|---|---|
 | Snapshot | Free | It costs a few dollars in runs. |
 | Baseline readout | Free during discovery and for the first 5 friendly customers. After that, $7,500, credited against a sprint signed within 90 days. | Its job is to convert, not to earn. |
-| Pay-on-results pilot | Free. On a pass (a 15-point rise), the vendor signs up for the program at $6,000 a month, agreed on a handshake up front. On a partial result (a 5 to 15 point rise, or 2 supporting measures improved), one free second round: we revise, the vendor republishes, and we rerun for 4 weeks against the original baseline. | Prices the outcome. It costs about $250 to $500 in runs per pilot, plus Ron's time. |
+| Pay-on-results pilot | Free. On a pass (at least one fix reaches its written target), the vendor signs up for the program at $6,000 a month, agreed on a handshake up front. On a partial result (no fix reaches its target, but at least one moved the right way), one free second round: we revise, the vendor republishes, and we rerun for 4 weeks against the original baselines. | Prices the outcome. It costs about $180 per round in runs (demo scope estimate), plus Ron's time. |
 | Optimization sprint | $30,000 (test $25,000 to $40,000), with work in place as an add-on | It is priced on what gets built: about $6,000 per tested optimization. |
 | Optimization program | $6,000 a month on an annual contract (test $4,000 to $10,000) | In line with an enterprise visibility tool, but it ships artifacts and proves lift, which a tool doesn't. |
 | Optimization program Plus | About $8,500 a month (test $7,500 to $10,000), with up to 3 custom brief panels a quarter | Each custom panel costs about 100 to 150 runs (about $100) plus brief writing and review. Most of the price is for the extra measurement and judgment. |
@@ -215,8 +238,9 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 
 ## What this changes for the 8 January demo (PR 11)
 
-- End with the pilot offer: baseline, optimizations ready to publish, the measurement plan and the pass bar on one page ([pilot-offer.md](pilot-offer.md)).
-- Size the stage 1 baseline as the pilot's "before" (about 135 blind runs on a fixed set of briefs, with a pinned model and a live-search lane) and freeze it.
+- End with the pilot offer: fixes ready to publish, each with its step, measure, baseline and target, on one page ([pilot-offer.md](pilot-offer.md)). The demo page ([demo-must-prove.md](demo-must-prove.md)) is the reference for what the call must prove.
+- The 135-run blind baseline stays as the step 3 measure, reported but not gated. Steps 4 to 6 need their own baselines.
+- Show the standing ledger as the reason to continue after a pass.
 - Draft 3 to 5 optimizations in publishable form, not just described.
 - Lead with the optimization: the simulated what-if test (demo item 18) is the headline, not an extra at the end. "Here is what we built, and here is what it did in blind runs."
 - Present the recommendations as optimizations, each with an owner, the surface it targets, the expected lift and a rerun date, so proven lifts can be counted later.
@@ -229,6 +253,6 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 2. **Discovery pass mark:** most of 10 to 15 vendor leaders can name a deal, buyer behavior or board question shaped by AI tools, and several ask about price. Accept this, or set another?
 3. **Prices to test:** snapshot free; readout free for the first 5, then $7,500 credited; sprint $30,000; program $6,000 a month; a results-based fee considered once lifts can be measured?
 4. **Access:** optional add-on with three levels (none, logs read only, work in place through pull requests), as recommended?
-5. **Pilot terms (mostly set, 2026-12-19):** free pilot; handshake on the program at $6,000 a month on a pass; pass bar a 15-point rise with about 135 runs on each side; the definition confirmed in writing up front. A partial result gets one free second round of revisions and a 4-week rerun, and vendors 2 to 5 get the same terms (Ron, 2026-12-19).
+5. **Pilot terms (set):** free pilot; handshake on the program at $6,000 a month on a pass; a pass is one proven fix, judged fix by fix at its own step (Ron, 2026-12-20, option C, to validate with Algolia); targets confirmed in writing up front; a partial result gets one free second round; vendors 2 to 5 get the same terms. Still open: is the standing ledger, with a results-based part later, the right answer to your concern about anchoring on the first effect?
 6. **Custom brief panels:** sell them as Program Plus at about $8,500 a month, under the five neutrality rules above, and never in the pilot?
 7. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?
