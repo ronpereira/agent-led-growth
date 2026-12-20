@@ -1,6 +1,6 @@
 # Pay on results, a fresh look for the full cycle
 
-Status: proposal for Ron, 2026-12-20. Nothing here is decided. Jira: ALG-12. Ron asked for this on PR 24: "We've over indexed on choice... I'd like a fresh look at the pay for results thinking in light of being focused on the full cycle vs. just the choice... we should be willing to scrap and re-think." So this starts from the question, not from the current pilot terms.
+Status: Ron chose option C on 2026-12-20; his decisions are at the end. Jira: ALG-12. Ron asked for this on PR 24: "We've over indexed on choice... I'd like a fresh look at the pay for results thinking in light of being focused on the full cycle vs. just the choice... we should be willing to scrap and re-think." So this starts from the question, not from the current pilot terms.
 
 ## The question
 
@@ -75,8 +75,12 @@ What C doesn't settle is whether a CEO will pay for step-level lifts when choice
 - The what-if test measures one fix on its own step's measure, not on choice.
 - PR 12's pilot offer and business model would be rewritten to match. That waits for Ron's decision.
 
-## Decisions for Ron
+## Decisions (Ron, 2026-12-20)
 
-1. Which option: A, B, C or D?
-2. If C: how many proven fixes make a pass, and must one of them be at step 3?
-3. Do the free check on the 135 blind plans first? (Recommended: yes.)
+1. **Option C:** proven lifts, fix by fix. Choice is reported but not part of the pass.
+2. **One proven fix is a pass, for now.** Ron wants to explore this with Algolia and validate it on the call.
+3. **Yes, do the free check** on the 135 blind baseline plans first.
+
+## For the business model
+
+Ron's concern: a pass anchored on the immediate effect of a few fixes can lose the longer-term value that builds up as optimizations add up over time. The business model and pilot offer (PR 12) should address how that accumulated value is priced and shown, not only the first result.

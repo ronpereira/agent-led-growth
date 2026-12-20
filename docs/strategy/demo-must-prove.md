@@ -41,7 +41,7 @@ Fixes from groups 1 to 3 go into the pilot, because Algolia can ship them in day
 | 3 | **The proof** | One fix tested with and without (simulated), labelled as such, with how many runs actually read the page |
 | 4 | **The evidence behind them** | The whole cycle with a count per step, so leadership sees that the fixes target the steps where Algolia actually loses, and nothing large was left out |
 | 5 | **Advice for leadership** | The group 4 gaps, with evidence, owned by pricing or product |
-| 6 | **The pilot offer** | Last screen: what Algolia pays for and what counts as "it worked". Open until Ron decides on the [fresh look](pay-on-results-fresh-look.md) |
+| 6 | **The pilot offer** | Last screen: proven lifts, fix by fix ([fresh look](pay-on-results-fresh-look.md), option C). Each fix has its own written target, and one proven fix is a pass |
 
 Supporting views, if time allows: category share, the three dimensions by owner, "ask it yourself" against blind, a live question in the console.
 
@@ -58,18 +58,11 @@ Supporting views, if time allows: category share, the three dimensions by owner,
 | 6 Advice | The group 4 drop reasons, with the runs and claims behind them |
 | 7 Pilot | Depends on the [fresh look](pay-on-results-fresh-look.md): a baseline for each measure that counts, fixed in writing before Algolia publishes |
 
-## Out of scope for 8 January
-
-- Steps 7 (operate) and 8 (renew) as measurements. Both are shown as a stated plan.
-- Runs on more than two surfaces. The demo runs on one surface, maybe two (Ron, 20 December). The map of the ten surface classes from the defensibility doc is out too (Ron, 20 December).
-- Coding-agent lane, keep-or-replace, trust pack, model-release watch, vendor logs.
-- Custom briefs from Algolia's own buyers (a paid feature and a topic for the call).
-- Building solutions for customers, and product changes we would make for Algolia. Group 4 is advice only.
-- Choosing briefs or cells to reach a target Algolia share (Ron, 20 December: never select by outcome).
+What is cut from the demo is tracked in the [demo scope](demo-scope.md), under "Cut from the demo".
 
 ## Where the docs conflict (for Ron to decide)
 
-1. **The pilot measures choice only.** The pilot passes on a 15-point rise in Algolia's chosen share, which is one step. Ron asked for a fresh look rather than an adjustment: see [Pay on results, a fresh look](pay-on-results-fresh-look.md). Until he decides, the pilot offer below is open.
+1. **The pilot measures choice only (decided, Ron, 20 December).** The pilot now uses proven lifts, fix by fix: each fix names its step, measure and target in writing before Algolia publishes, and one proven fix is a pass, to be validated with Algolia. Choice is reported, not gated. See [Pay on results, a fresh look](pay-on-results-fresh-look.md).
 2. **The cycle may show losses only at step 3.** Steps 1 and 2 are near 100%. If the stage 3 plans also show few drops, every fix lands on step 3 (evaluate). That's a finding worth showing honestly, but then the fixes don't show that we reach beyond choice, for Algolia specifically.
 3. **"Real buyer briefs" (decided, Ron, 20 December).** We won't have real buyer briefs unless the two-sided part works from the start, which is nearly impossible. So the wording changes: the first runs use briefs Agent Catalyst writes from public sources, and later runs use briefs the vendor has validated. The demo scope and the defensibility north star ("proven lifts on real buyer briefs") still say "real buyer briefs" and get this wording once this page is approved.
 4. **The renew step (keep or replace).** Step 8 of the cycle asks: once a solution is built on Algolia, do agents keep it when the solution changes? The test for it (idea 16 in the full-cycle ideas) gives a coding agent a working store search already built on Algolia, and asks it to cut cost, add a feature or change the design. We count how often it keeps Algolia, upgrades it, or replaces it, and with what. On 18 December Ron said to build this test early. The demo scope, approved on 19 December, moved it to after the demo to make room. So the demo can only describe step 8, not measure it. Keep it after the demo, or bring it forward?

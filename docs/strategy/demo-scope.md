@@ -106,6 +106,11 @@ The demo is also customer discovery. It can't settle these risks, but it can giv
 - **More than two surfaces.** The demo shows two, or one plus the stated plan; full coverage is the moat and comes after.
 - A site-search case for healthcare or finance. The demo stays on Algolia's core e-commerce business.
 - The vendor-facing view, the trust pack, model-release watch, vendor logs.
+- **Steps 7 (operate) and 8 (renew) as measurements.** Both are shown as a stated plan.
+- **The map of the ten surface classes** from the defensibility doc. Runs stay on one surface, maybe two (Ron, 2026-12-20).
+- **Custom briefs from Algolia's own buyers.** A paid feature and a topic for the call.
+- **Building solutions or product changes for Algolia.** Real pricing or product gaps go into the readout as advice only.
+- **Choosing briefs or cells to reach a target Algolia share.** Never select by outcome (Ron, 2026-12-20).
 
 ## How the simulated what-if test works
 
