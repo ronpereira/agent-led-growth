@@ -11,6 +11,7 @@ import { runEvidence } from "../engine/evidence.js";
 import { experimentResults } from "../engine/analysis.js";
 import { costStats } from "../engine/cost.js";
 import { type Experiment, experimentBriefContent, experimentCells, experimentRepeats, experimentRunCount, validateExperiment } from "../engine/experiments.js";
+import { pageReadsByDomain } from "../engine/pageReads.js";
 import { runDetails, runDetailsText } from "../engine/runDetails.js";
 import { RUBRIC_VERSION, scoreRun } from "../engine/scorer.js";
 import { summarizeCosts, summarizeStage1 } from "../engine/summary.js";
@@ -47,6 +48,24 @@ export function selectRuns(all: RunRecord[], opts: { purpose?: "prospecting" | "
   else scope = "all runs on this brief";
   const excluded = all.length - runs.length;
   return { runs, scope, excluded };
+}
+
+/**
+ * Runs in one batch. Accepts the full batch id or a unique prefix of it (the first 8 characters
+ * are what people quote). Errors if the prefix matches more than one batch or none.
+ */
+export function runsInBatch(all: RunRecord[], batchId: string): { runs: RunRecord[]; batchId: string } | { error: string } {
+  const want = batchId.trim().toLowerCase();
+  const ids = [...new Set(all.map((r) => r.batchId).filter((b): b is string => !!b && b.toLowerCase().startsWith(want)))];
+  if (!ids.length) return { error: `No runs in a batch starting ${batchId}.` };
+  if (ids.length > 1) return { error: `${batchId} matches ${ids.length} batches: ${ids.join(", ")}. Give more of the id.` };
+  return { runs: all.filter((r) => r.batchId === ids[0]), batchId: ids[0] };
+}
+
+/** A vendor's runs, or every vendor's when no vendor is given. */
+async function runsFor(store: Store, vendorId?: string, stage?: number) {
+  const ids = vendorId ? [vendorId] : (await store.listVendors()).map((v) => v.id);
+  return (await Promise.all(ids.map((id) => store.listRuns({ vendorId: id, stage })))).flat();
 }
 
 export async function loadExperiment(casesDir: string, caseName: string, id: string): Promise<Experiment> {
@@ -460,11 +479,44 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "list_runs",
-      description: "List a vendor's runs, newest first: id, stage, variant, purpose, status, model, cost and when queued. Use it to find a run id.",
-      inputSchema: z.object({ vendor_id: z.string(), stage: z.number().int().optional(), limit: z.number().int().optional() }),
-      run: async ({ vendor_id, stage, limit }) => {
-        const runs = (await store.listRuns({ vendorId: vendor_id, stage })).sort((a, b) => b.queuedAt.localeCompare(a.queuedAt));
-        return json(runs.slice(0, limit ?? 20).map((r) => ({ id: r.id, stage: r.stage, variant: r.variantId, purpose: r.purpose ?? "unlabeled", status: r.status, model: r.servedModel ?? r.lane.model, costUsd: r.cost?.usd ?? null, queuedAt: r.queuedAt })));
+      description: "List a vendor's runs, newest first: id, batch id, stage, variant, purpose, status, model, cost and when queued. Use it to find a run id. With batch_id (the full id or its first characters, such as ffe31663), only that batch's runs; raise limit to see them all.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        stage: z.number().int().optional(),
+        batch_id: z.string().optional().describe("Full batch id or a unique prefix of it."),
+        limit: z.number().int().optional().describe("Default 20."),
+      }),
+      run: async ({ vendor_id, stage, batch_id, limit }) => {
+        let runs = await store.listRuns({ vendorId: vendor_id, stage });
+        let header: Record<string, unknown> = {};
+        if (batch_id) {
+          const b = runsInBatch(runs, batch_id);
+          if ("error" in b) return b.error;
+          runs = b.runs;
+          header = { batchId: b.batchId, runsInBatch: runs.length };
+        }
+        runs = runs.sort((a, b) => b.queuedAt.localeCompare(a.queuedAt));
+        const shown = runs.slice(0, limit ?? 20).map((r) => ({ id: r.id, batchId: r.batchId ?? null, stage: r.stage, variant: r.variantId, purpose: r.purpose ?? "unlabeled", status: r.status, model: r.servedModel ?? r.lane.model, costUsd: r.cost?.usd ?? null, queuedAt: r.queuedAt }));
+        return json(batch_id ? { ...header, shown: shown.length, runs: shown } : shown);
+      },
+    }),
+
+    betaZodTool({
+      name: "batch_page_reads",
+      description:
+        "Which pages the runs of one batch fetched, tallied by site, read from the transcripts (no model, no cost). For each site: how many runs read a page there, how many tried (read or failed), pages read and failed, and the URLs with read counts and how many runs read each. With domain (for example algolia.com, subdomains included), counts only that domain and lists each run that fetched there with its URLs. Use this for any question about what a batch read or which runs fetched a given site.",
+      inputSchema: z.object({
+        batch_id: z.string().describe("Full batch id or a unique prefix of it, such as ffe31663."),
+        domain: z.string().optional().describe("Only this domain and its subdomains, for example algolia.com."),
+        vendor_id: z.string().optional().describe("Default: look in every vendor's runs."),
+        top_urls: z.number().int().min(1).optional().describe("Without domain: most URLs to list per site. Default 10."),
+      }),
+      run: async ({ batch_id, domain, vendor_id, top_urls }) => {
+        const b = runsInBatch(await runsFor(store, vendor_id), batch_id);
+        if ("error" in b) return b.error;
+        const status: Record<string, number> = {};
+        for (const r of b.runs) status[r.status] = (status[r.status] ?? 0) + 1;
+        return json({ batchId: b.batchId, runStatus: status, ...pageReadsByDomain(b.runs, { domain, topUrls: top_urls ?? 10 }) });
       },
     }),
 
