@@ -61,7 +61,7 @@ Supporting views, if time allows: category share, the three dimensions by owner,
 ## Out of scope for 8 January
 
 - Steps 7 (operate) and 8 (renew) as measurements. Both are shown as a stated plan.
-- More than one surface with runs, maybe two (Ron, 20 December). The map of the ten surface classes from the defensibility doc is out too (Ron, 20 December).
+- Runs on more than two surfaces. The demo runs on one surface, maybe two (Ron, 20 December). The map of the ten surface classes from the defensibility doc is out too (Ron, 20 December).
 - Coding-agent lane, keep-or-replace, trust pack, model-release watch, vendor logs.
 - Custom briefs from Algolia's own buyers (a paid feature and a topic for the call).
 - Building solutions for customers, and product changes we would make for Algolia. Group 4 is advice only.
