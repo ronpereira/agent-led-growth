@@ -16,8 +16,20 @@ export const STAGE_BLINDNESS: Record<Stage, "blind" | "partly_blind" | "non_blin
 
 export type Dimension = "interoperability" | "distribution" | "trust";
 
+/** A competitor tracked when scoring (candidate-set presence). Never sent to an agent. */
+export interface Competitor {
+  name: string;
+  aliases: string[];
+  /** Tier from the candidate set, for example 1 = analyst-recognized, 2 = developer-led, 3 = platform-native. */
+  tier?: number;
+  /** Procurement tag from the candidate set, as of its lock date (self-serve, sales-led, platform-bound). */
+  procurement?: string;
+}
+
 /** A vendor under assessment. Names and aliases drive the leak check. */
 export interface Vendor {
+  /** Name of the candidate set the competitor list came from, if any. */
+  candidateSet?: string;
   id: string;
   name: string;
   /** Other strings that would identify the vendor: domains, product names, tickers, misspellings. */
@@ -27,7 +39,7 @@ export interface Vendor {
    * Competitors to track in every run (candidate-set presence). Used only when scoring;
    * never sent to an agent.
    */
-  competitors?: { name: string; aliases: string[] }[];
+  competitors?: Competitor[];
   createdAt: string;
 }
 
@@ -36,6 +48,18 @@ export interface PromptVariant {
   id: string;
   /** Text sent as the user turn. For stage 1 it must never name the vendor. */
   prompt: string;
+  /** For variants generated from an experiment: the level of each factor in this cell. */
+  factors?: Record<string, string>;
+}
+
+/** What a brief records about the experiment it was generated from (hashed with the brief). */
+export interface ExperimentMeta {
+  id: string;
+  /** Hash of the experiment file's content, so a changed snippet always means a new brief. */
+  hash: string;
+  design: "one-at-a-time" | "full";
+  /** Factor id to its baseline level id. */
+  baseline: Record<string, string>;
 }
 
 /**
@@ -53,6 +77,8 @@ export interface BriefContent {
   alternatives?: string[];
   /** Notes for the operator. Never sent to the agent. */
   operatorNotes?: string;
+  /** Set when the variants were generated from an experiment file. */
+  experiment?: ExperimentMeta;
 }
 
 export interface Brief extends BriefContent {
@@ -91,7 +117,9 @@ export type RunStatus =
   | "rejected_leak"
   | "stopped_needs_person"
   | "refused"
-  | "error";
+  | "error"
+  /** Never sent: the batch's budget was spent before this run's turn came. */
+  | "skipped_budget";
 
 /**
  * Why a run was started. Prospecting runs are a small, cheap first look at a vendor;
@@ -109,6 +137,10 @@ export interface RunRecord {
   blindness: (typeof STAGE_BLINDNESS)[Stage];
   variantId: string;
   repeatIndex: number;
+  /** The batch this run was started in. */
+  batchId?: string;
+  /** Experiment runs: the factor levels of the run's cell, copied from the variant. */
+  factors?: Record<string, string>;
   lane: LaneConfig;
   status: RunStatus;
   input: RunInput;

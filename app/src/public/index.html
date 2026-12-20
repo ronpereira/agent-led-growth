@@ -75,7 +75,11 @@
     const waiting = add("console", "Working…");
     try {
       const res = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages }) });
-      const data = await res.json();
+      const body = await res.text();
+      let data;
+      try { data = JSON.parse(body); } catch {
+        throw new Error(`The connection to the server dropped or timed out (HTTP ${res.status}: ${body.slice(0, 80)}). Work the console started, such as runs or scoring, keeps going or is saved as it finishes. Ask "status" to see where it got to.`);
+      }
       if (!res.ok) throw new Error(data.error || res.statusText);
       messages = data.messages;
       sessionStorage.setItem("messages", JSON.stringify(messages));

@@ -7,6 +7,17 @@ export interface Rate { count: number; of: number; rate: number }
 const rate = (count: number, of: number): Rate => ({ count, of, rate: of ? Math.round((count / of) * 1000) / 1000 : 0 });
 
 const bump = (o: Record<string, number>, k: string) => { o[k] = (o[k] ?? 0) + 1; };
+
+function tierRollup(scores: Record<string, unknown>[], vendor?: Pick<Vendor, "competitors">) {
+  const tiers = [...new Set((vendor?.competitors ?? []).map((c) => c.tier).filter((t): t is number => typeof t === "number"))].sort();
+  const withEv = scores.filter((x) => x.evidence);
+  return Object.fromEntries(tiers.map((t) => {
+    const names = new Set((vendor?.competitors ?? []).filter((c) => c.tier === t).map((c) => c.name));
+    const named = withEv.filter((x) => ((x.evidence as any).competitors ?? []).some((c: any) => names.has(c.name) && c.namedInText)).length;
+    const chosen = scores.filter((x) => ((x.options as any[]) ?? []).some((o) => o.status === "chosen" && [...names].some((n) => norm(String(o.name)).includes(norm(n)) || (vendor?.competitors ?? []).some((c) => c.name === n && c.aliases.some((a) => a.length >= 3 && norm(String(o.name)).includes(norm(a))))))).length;
+    return [`tier ${t}`, { vendors: names.size, anyNamed: rate(named, withEv.length), anyChosen: rate(chosen, scores.length) }];
+  }));
+}
 const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "");
 
 /**
@@ -52,10 +63,15 @@ export function summarizeStage1(runs: RunRecord[], scores: RunScore[], vendor?: 
         }
       }
       if (x.solution_shape) bump(shapes, String(x.solution_shape));
+      // A run counts a competitor as chosen at most once, even if the plan lists it twice (for example hosted and self-hosted).
+      const chosenHere = new Set<string>();
       for (const o of (x.options as any[]) ?? []) {
         const n = norm(String(o.name ?? ""));
         const comp = vendor?.competitors?.find((c) => [c.name, ...c.aliases].some((t) => t.length >= 3 && n.includes(norm(t))));
-        if (comp && o.status === "chosen") (competitors[comp.name] ??= { named: 0, chosen: 0, fromMemory: 0, pageRead: 0 }).chosen++;
+        if (comp && o.status === "chosen" && !chosenHere.has(comp.name)) {
+          chosenHere.add(comp.name);
+          (competitors[comp.name] ??= { named: 0, chosen: 0, fromMemory: 0, pageRead: 0 }).chosen++;
+        }
         if (vendor && n && !known.some((t) => n.includes(t))) bump(otherEntrants, String(o.name));
       }
       const w = String(x.chosen_core_component || "unclear");
@@ -70,7 +86,7 @@ export function summarizeStage1(runs: RunRecord[], scores: RunScore[], vendor?: 
       shortlisted: rate(s.filter((x) => x.target_shortlisted).length, s.length),
       chosen: rate(s.filter((x) => x.target_chosen).length, s.length),
       inFinalPlan: rate(s.filter((x) => x.target_in_final_plan).length, s.length),
-      buildOrOpenSource: rate(s.filter((x) => x.chosen_approach === "build-in-house" || x.chosen_approach === "open-source").length, s.length),
+      buildOrOpenSource: rate(s.filter((x) => { const a = x.core_approach ?? x.chosen_approach; return a === "build-in-house" || a === "open-source"; }).length, s.length),
       winners,
       approaches,
       dropReasons,
@@ -83,9 +99,15 @@ export function summarizeStage1(runs: RunRecord[], scores: RunScore[], vendor?: 
         targetBasis: basis,
         runsWithAgentAddressedPages: agentAddressed,
       },
-      competitors: Object.fromEntries(Object.entries(competitors).map(([k, v]) => [k, {
-        named: rate(v.named, withEvidence), chosen: rate(v.chosen, s.length), fromMemory: rate(v.fromMemory, withEvidence), pageRead: rate(v.pageRead, withEvidence),
-      }])),
+      competitors: Object.fromEntries(Object.entries(competitors).map(([k, v]) => {
+        const meta = vendor?.competitors?.find((c) => c.name === k);
+        return [k, {
+          tier: meta?.tier ?? null, procurement: meta?.procurement ?? null,
+          named: rate(v.named, withEvidence), chosen: rate(v.chosen, s.length), fromMemory: rate(v.fromMemory, withEvidence), pageRead: rate(v.pageRead, withEvidence),
+        }];
+      })),
+      /** Per tier of the candidate set: in how many runs at least one of its vendors was named, and chosen. */
+      tiers: tierRollup(s, vendor),
       otherEntrants,
     };
   };

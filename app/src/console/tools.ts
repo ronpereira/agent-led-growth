@@ -8,10 +8,13 @@ import { buildRunInput } from "../engine/inputs.js";
 import { checkForLeaks } from "../engine/leakCheck.js";
 import type { Runner } from "../engine/runner.js";
 import { runEvidence } from "../engine/evidence.js";
+import { experimentResults } from "../engine/analysis.js";
+import { costStats } from "../engine/cost.js";
+import { type Experiment, experimentBriefContent, experimentCells, experimentRepeats, experimentRunCount, validateExperiment } from "../engine/experiments.js";
 import { runDetails, runDetailsText } from "../engine/runDetails.js";
 import { RUBRIC_VERSION, scoreRun } from "../engine/scorer.js";
 import { summarizeCosts, summarizeStage1 } from "../engine/summary.js";
-import type { PromptVariant, Stage } from "../engine/types.js";
+import type { PromptVariant, RunRecord, Stage } from "../engine/types.js";
 import type { Store } from "../store/store.js";
 
 export interface ToolContext {
@@ -20,7 +23,47 @@ export interface ToolContext {
   casesDir: string;
 }
 
-const Competitor = z.object({ name: z.string(), aliases: z.array(z.string()).describe("Domains, product names, misspellings.") });
+const Competitor = z.object({
+  name: z.string(),
+  aliases: z.array(z.string()).describe("Domains, product names, misspellings."),
+  tier: z.number().int().optional(),
+  procurement: z.string().optional(),
+});
+
+/** Candidate sets live outside the case folders, so no lane that copies a case can ever see them. */
+const candidateSetsDir = (casesDir: string) => process.env.CANDIDATE_SETS_DIR ?? path.join(casesDir, "..", "candidate-sets");
+
+/** Reads and checks an experiment file from a case folder's experiments/ directory. */
+/**
+ * Which runs of a brief to count. A batch id or purpose narrows it; with neither, a brief that
+ * has full runs counts only those, so test runs never leak into a frozen measurement.
+ */
+export function selectRuns(all: RunRecord[], opts: { purpose?: "prospecting" | "full"; batchId?: string }) {
+  let runs = all;
+  let scope: string;
+  if (opts.batchId) { runs = runs.filter((r) => r.batchId === opts.batchId); scope = `batch ${opts.batchId}`; }
+  else if (opts.purpose) { runs = runs.filter((r) => (r.purpose ?? "prospecting") === opts.purpose); scope = `${opts.purpose} runs`; }
+  else if (all.some((r) => r.purpose === "full") && all.some((r) => (r.purpose ?? "prospecting") !== "full")) { runs = all.filter((r) => r.purpose === "full"); scope = "full runs only (default when a brief has both)"; }
+  else scope = "all runs on this brief";
+  const excluded = all.length - runs.length;
+  return { runs, scope, excluded };
+}
+
+export async function loadExperiment(casesDir: string, caseName: string, id: string): Promise<Experiment> {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error("Experiment id must be lowercase letters, digits and hyphens.");
+  const exp = JSON.parse(await readFile(path.join(casesDir, caseName, "experiments", `${id}.json`), "utf8")) as Experiment;
+  validateExperiment(exp);
+  return exp;
+}
+
+/** Mean cost per run for a stage and purpose, from this vendor's runs, else every vendor's. */
+async function meanRunCost(store: Store, vendorId: string, stage: number, purpose: string) {
+  const pick = (runs: import("../engine/types.js").RunRecord[]) =>
+    runs.filter((r) => r.stage === stage && (r.purpose ?? "prospecting") === purpose && r.cost && r.status !== "rejected_leak").map((r) => r.cost!.usd);
+  let values = pick(await store.listRuns({ vendorId, stage }));
+  if (!values.length) values = pick((await Promise.all((await store.listVendors()).map((v) => store.listRuns({ vendorId: v.id, stage })))).flat());
+  return values.length ? costStats(values) : null;
+}
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const json = (v: unknown) => JSON.stringify(v, null, 2);
@@ -56,13 +99,49 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "set_competitors",
-      description: "Set the competitors tracked for a vendor (candidate-set presence): name and aliases for each. Replaces the list. Used only when scoring; never sent to an agent. Re-score runs afterwards to apply it.",
-      inputSchema: z.object({ vendor_id: z.string(), competitors: z.array(Competitor) }),
-      run: async ({ vendor_id, competitors }) => {
+      description:
+        "Set the competitors tracked for a vendor (candidate-set presence). Either load a saved candidate set by name (see list_candidate_sets), or give the list. Replaces the list. Used only when scoring; never sent to an agent. To apply it to runs already scored, call score_runs with refresh_evidence (free).",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        candidate_set: z.string().optional().describe("Name of a saved candidate set, for example 'outdoor-gear-search'."),
+        competitors: z.array(Competitor).optional(),
+      }),
+      run: async ({ vendor_id, candidate_set, competitors }) => {
         const vendor = await store.getVendor(vendor_id);
         if (!vendor) return `No vendor ${vendor_id}.`;
-        await store.upsertVendor({ ...vendor, competitors });
-        return json({ vendor: vendor.id, competitors: competitors.map((c) => c.name) });
+        let list = competitors ?? [];
+        if (candidate_set) {
+          if (!/^[a-z0-9-]+$/.test(candidate_set)) return `No candidate set ${candidate_set}.`;
+          let set: { competitors: z.infer<typeof Competitor>[]; target?: string };
+          try {
+            set = JSON.parse(await readFile(path.join(candidateSetsDir(casesDir), `${candidate_set}.json`), "utf8"));
+          } catch {
+            return `No candidate set ${candidate_set}. Use list_candidate_sets.`;
+          }
+          // The vendor under assessment is never its own competitor.
+          const own = [vendor.name, ...vendor.aliases].map((t) => t.toLowerCase());
+          list = set.competitors.filter((c) => !own.includes(c.name.toLowerCase()));
+        }
+        if (!list.length) return "Give a candidate_set or a competitors list.";
+        await store.upsertVendor({ ...vendor, competitors: list, candidateSet: candidate_set ?? "custom" });
+        return json({ vendor: vendor.id, candidateSet: candidate_set ?? "custom", count: list.length, byTier: list.reduce<Record<string, string[]>>((a, c) => ((a[`tier ${c.tier ?? "?"}`] ??= []).push(c.name), a), {}) });
+      },
+    }),
+
+    betaZodTool({
+      name: "list_candidate_sets",
+      description: "List the saved candidate sets (scoring-only competitor lists, kept outside the case folders) with their tiers and lock dates.",
+      inputSchema: z.object({}),
+      run: async () => {
+        const dir = candidateSetsDir(casesDir);
+        let files: string[] = [];
+        try { files = (await readdir(dir)).filter((f) => f.endsWith(".json")); } catch { return "No candidate sets saved."; }
+        const out = [];
+        for (const f of files) {
+          const s = JSON.parse(await readFile(path.join(dir, f), "utf8"));
+          out.push({ name: f.replace(/\.json$/, ""), lockedOn: s.lockedOn, target: s.target, tiers: s.tiers, competitors: s.competitors?.length ?? 0 });
+        }
+        return json(out);
       },
     }),
 
@@ -191,7 +270,112 @@ export function consoleTools(ctx: ToolContext) {
           input.lane,
         );
         handle.done.catch(() => undefined);
-        return json({ started: handle.runIds.length, lane: runner.resolveLane(input.lane), runIds: handle.runIds });
+        return json({ started: handle.runIds.length, batchId: handle.batchId, lane: runner.resolveLane(input.lane), runIds: handle.runIds });
+      },
+    }),
+
+    betaZodTool({
+      name: "list_experiments",
+      description: "List the experiment files in a case folder: their factors, levels, design, default repeats and budget. An experiment generates many variants (cells) from a few factors, so a result can say which part of a buyer's ask moves selection.",
+      inputSchema: z.object({ case: z.string().describe("Case folder, for example 'outdoor-gear-search/v1'.") }),
+      run: async (input) => {
+        const dir = path.join(casesDir, input.case, "experiments");
+        const files = (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith(".json")).sort();
+        const out = [];
+        for (const f of files) {
+          const exp = await loadExperiment(casesDir, input.case, f.replace(/\.json$/, ""));
+          out.push({
+            id: exp.id, stage: exp.stage, title: exp.title, design: exp.design, repeats: exp.repeats, budgetUsd: exp.budgetUsd,
+            cells: experimentCells(exp).length,
+            factors: exp.factors.map((fc) => ({ id: fc.id, question: fc.question, baseline: fc.baseline, levels: fc.levels.map((l) => l.label ?? l.id) })),
+          });
+        }
+        return out.length ? json(out) : `No experiments in ${input.case}.`;
+      },
+    }),
+
+    betaZodTool({
+      name: "plan_experiment",
+      description: "Show what an experiment would run, without spending anything: every cell with its factor levels and full prompt, the leak check, the number of runs, and the expected cost from the mean cost of earlier runs of the same stage and purpose. Use this before start_experiment and tell the operator the run count and expected cost.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        case: z.string(),
+        experiment: z.string().describe("Experiment id, the file name without .json."),
+        repeats: z.number().int().min(1).max(50).optional().describe("Default: the experiment's own."),
+        purpose: z.enum(["prospecting", "full"]).optional(),
+      }),
+      run: async (input) => {
+        const vendor = await store.getVendor(input.vendor_id);
+        if (!vendor) return `No vendor ${input.vendor_id}.`;
+        const exp = await loadExperiment(casesDir, input.case, input.experiment);
+        const brief = makeBrief(experimentBriefContent(exp, vendor.id, await chatOutcome(path.join(casesDir, input.case))));
+        const { repeats, byVariant } = experimentRepeats(exp, input.repeats);
+        const purpose = input.purpose ?? exp.purpose ?? "prospecting";
+        const leaks = brief.stage === 1 ? brief.variants.map((v) => ({ cell: v.id, check: checkForLeaks(buildRunInput(brief, v, vendor, []), vendor, { title: brief.title }) })).filter((x) => !x.check.passed) : [];
+        const mean = await meanRunCost(store, vendor.id, brief.stage, purpose);
+        const runs = experimentRunCount(exp, input.repeats);
+        return json({
+          experiment: exp.id, briefHash: brief.hash, design: exp.design, purpose,
+          cells: brief.variants.map((v) => ({ cell: v.id, levels: v.factors, prompt: v.prompt })),
+          repeats, ...(Object.keys(byVariant).length ? { repeatsByCell: byVariant } : {}), runs,
+          leakCheck: brief.stage !== 1 ? "not applicable (stage is not blind)" : leaks.length ? leaks : "passed",
+          expectedCost: mean ? { meanPerRunUsd: mean.meanUsd, fromRuns: mean.runs, totalUsd: Math.round(mean.meanUsd * runs * 100) / 100 } : "no cost history for this stage and purpose yet",
+          budgetUsd: exp.budgetUsd,
+          note: "Runs are interleaved in random order across cells, and sending stops once the budget is spent.",
+        });
+      },
+    }),
+
+    betaZodTool({
+      name: "start_experiment",
+      description: "Register an experiment's variants as one frozen brief (leak-checked for stage 1) and start its runs: every cell, repeated, interleaved in random order, stopping at the budget. This spends API money. First call plan_experiment, tell the operator the run count, purpose, expected cost and budget, and get a clear yes in their latest message. Returns immediately; runs continue in the background.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        case: z.string(),
+        experiment: z.string(),
+        lane: z.string().describe("A lane name from list_lanes, or one of its other names such as 'chat'."),
+        purpose: z.enum(["prospecting", "full"]).optional().describe("Default: the experiment's own, else prospecting."),
+        repeats: z.number().int().min(1).max(50).optional(),
+        budget_usd: z.number().positive().optional().describe("Default: the experiment's own budget."),
+      }),
+      run: async (input) => {
+        const vendor = await store.getVendor(input.vendor_id);
+        if (!vendor) return `No vendor ${input.vendor_id}.`;
+        const exp = await loadExperiment(casesDir, input.case, input.experiment);
+        const brief = makeBrief(experimentBriefContent(exp, vendor.id, await chatOutcome(path.join(casesDir, input.case))));
+        if (brief.stage === 1) {
+          const failures = brief.variants.map((v) => ({ cell: v.id, check: checkForLeaks(buildRunInput(brief, v, vendor, []), vendor, { title: brief.title }) })).filter((x) => !x.check.passed);
+          if (failures.length) return `Not started: the leak check found the vendor in the stage 1 input.\n${json(failures)}`;
+        }
+        await store.registerBrief(brief);
+        const budgetUsd = input.budget_usd ?? exp.budgetUsd;
+        const purpose = input.purpose ?? exp.purpose ?? "prospecting";
+        const { repeats, byVariant } = experimentRepeats(exp, input.repeats);
+        const handle = await runner.startBatch(
+          { vendorId: vendor.id, briefHash: brief.hash, purpose, repeats, repeatsByVariant: byVariant, interleave: true, budgetUsd },
+          input.lane,
+        );
+        handle.done.catch(() => undefined);
+        return json({ experiment: exp.id, briefHash: brief.hash, batchId: handle.batchId, started: handle.runIds.length, cells: brief.variants.length, purpose, budgetUsd, lane: runner.resolveLane(input.lane) });
+      },
+    }),
+
+    betaZodTool({
+      name: "experiment_results",
+      description: "Results of an experiment brief: named, shortlisted and chosen rates and the share of plans that buy a commercial service, per cell, with 95% intervals; and each factor level's effect against the baseline, read as a clear effect only if its interval excludes zero. Score the runs first with score_runs. Runs of different purposes or batches on the same brief are never mixed silently: pass batch_id or purpose to choose, and if the brief has runs of more than one purpose and neither is given, full runs are used and the rest are listed apart.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        brief_hash: z.string(),
+        purpose: z.enum(["prospecting", "full"]).optional().describe("Count only runs of this purpose."),
+        batch_id: z.string().optional().describe("Count only runs from this batch, such as the frozen pilot baseline batch."),
+      }),
+      run: async ({ vendor_id, brief_hash, purpose, batch_id }) => {
+        const brief = await store.getBrief(brief_hash);
+        if (!brief || brief.vendorId !== vendor_id) return `No brief ${brief_hash} for ${vendor_id}.`;
+        if (!brief.experiment) return "That brief was not generated from an experiment; use stage1_summary instead.";
+        const all = await store.listRuns({ vendorId: vendor_id, briefHash: brief_hash });
+        const { runs, scope, excluded } = selectRuns(all, { purpose, batchId: batch_id });
+        return json({ scope, excluded, ...experimentResults(brief, runs, await store.listScores(runs.map((r) => r.id))) });
       },
     }),
 
@@ -209,26 +393,46 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "score_runs",
-      description: "Score completed runs for a vendor and stage with the rubric, in a separate step from the runs. By default only unscored runs; with rescore, also runs scored with an older rubric version. Scoring calls the API and costs money (about $0.02 a run so far): say how many runs it will score first.",
-      inputSchema: z.object({ vendor_id: z.string(), stage: z.number().int(), rescore: z.boolean().optional().describe("Also re-score runs scored with an older rubric version.") }),
-      run: async ({ vendor_id, stage, rescore }) => {
+      description: "Score completed runs for a vendor and stage with the rubric, in a separate step from the runs. By default only unscored runs; with rescore, also runs scored with an older rubric version; with refresh_evidence, only recompute transcript evidence after a competitor list or alias change (free). Scoring calls the API and costs money (about $0.07 a run so far): say how many runs it will score first. It scores at most `limit` runs per call (default 30, several at once) so the request finishes before the web connection times out; each score is saved as it finishes. If `remaining` is above 0, call again to continue: runs already scored are skipped.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        stage: z.number().int(),
+        rescore: z.boolean().optional().describe("Also re-score runs scored with an older rubric version."),
+        refresh_evidence: z.boolean().optional().describe("Instead of scoring, recompute the transcript evidence (vendor and competitor presence) on every scored run with the vendor's current competitor list and aliases. Free: no API call, and the rubric judgments are kept."),
+        limit: z.number().int().min(1).max(60).optional().describe("Most runs to score in this call. Default 30."),
+      }),
+      run: async ({ vendor_id, stage, rescore, refresh_evidence, limit }) => {
         const vendor = await store.getVendor(vendor_id);
         if (!vendor) return `No vendor ${vendor_id}.`;
+        if (refresh_evidence) {
+          const runs = (await store.listRuns({ vendorId: vendor_id, stage })).filter((r) => r.status === "completed");
+          const scores = await store.listScores(runs.map((r) => r.id));
+          const byId = new Map(runs.map((r) => [r.id, r]));
+          for (const s of scores) await store.saveScore({ ...s, score: { ...s.score, evidence: runEvidence(byId.get(s.runId)!, vendor) } });
+          return json({ evidenceRefreshed: scores.length, competitorsTracked: (vendor.competitors ?? []).length, cost: "none" });
+        }
         const runs = (await store.listRuns({ vendorId: vendor_id, stage })).filter((r) => r.status === "completed");
         const scored = new Set(
           (await store.listScores(runs.map((r) => r.id))).filter((s) => !rescore || s.scorer.rubricVersion === RUBRIC_VERSION).map((s) => s.runId),
         );
+        const todo = runs.filter((r) => !scored.has(r.id));
+        const batch = todo.slice(0, limit ?? 30);
         let ok = 0;
         const errors: string[] = [];
-        for (const r of runs.filter((r) => !scored.has(r.id))) {
-          try {
-            await store.saveScore(await scoreRun(r, vendor));
-            ok++;
-          } catch (e) {
-            errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
+        let next = 0;
+        const worker = async () => {
+          while (next < batch.length) {
+            const r = batch[next++];
+            try {
+              await store.saveScore(await scoreRun(r, vendor));
+              ok++;
+            } catch (e) {
+              errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
+            }
           }
-        }
-        return json({ scored: ok, alreadyScored: scored.size, errors });
+        };
+        await Promise.all(Array.from({ length: Math.min(5, batch.length) }, worker));
+        return json({ scored: ok, alreadyScored: scored.size, errors, remaining: todo.length - ok, note: todo.length - ok > 0 ? "Call score_runs again to continue." : "All completed runs are scored." });
       },
     }),
 

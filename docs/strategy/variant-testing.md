@@ -1,6 +1,6 @@
 # Programmatic variant testing (design, not built yet)
 
-Status: proposal for Ron, 2026-12-18. Jira: ALG-15. Nothing here is built.
+Status: designed 2026-12-18; built 2026-12-19 in ALG-41 (generator, one-at-a-time and full designs, interleaving, budget stop, intervals, console tools). Not built: paraphrases and the logistic regression; the screen is one factor at a time, so each level is compared directly with the baseline cell. The first experiment's factors follow the demo scope (business factors, stated load, the ask); see `app/README.md`.
 
 ## Why
 

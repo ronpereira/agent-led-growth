@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { checkForLeaks } from "./leakCheck.js";
-import { buildRunInput } from "./inputs.js";
+import { buildRunInput, shuffled } from "./inputs.js";
 import { costFromUsage } from "./cost.js";
-import type { Brief, Lane, RunPurpose, RunRecord, Vendor } from "./types.js";
+import type { Lane, RunPurpose, RunRecord } from "./types.js";
 import { STAGE_BLINDNESS } from "./types.js";
 import type { Store } from "../store/store.js";
 
@@ -13,11 +13,25 @@ export interface BatchRequest {
   purpose: RunPurpose;
   /** Run every variant this many times. */
   repeats: number;
+  /** Per-variant repeats that override `repeats`, such as more runs for a shared baseline cell. */
+  repeatsByVariant?: Record<string, number>;
   /** Optional subset of variant ids. */
   variantIds?: string[];
+  /**
+   * Run in random order across variants and repeats, so changes on the web during the batch
+   * spread evenly over every cell. Default true.
+   */
+  interleave?: boolean;
+  /**
+   * Stop sending runs once this much (US dollars at list prices) has been spent in the batch.
+   * Runs not sent are recorded as skipped_budget. Runs already in flight finish, so the
+   * batch can go over by up to the cost of the runs running at that moment.
+   */
+  budgetUsd?: number;
 }
 
 export interface BatchHandle {
+  batchId: string;
   runIds: string[];
   done: Promise<RunRecord[]>;
 }
@@ -32,6 +46,7 @@ export class Runner {
     private store: Store,
     private lanes: Record<string, Lane>,
     private concurrency = 3,
+    private random: () => number = Math.random,
   ) {}
 
   laneNames() {
@@ -70,13 +85,18 @@ export class Runner {
     if (!vendor) throw new Error(`No vendor ${req.vendorId}.`);
     if (req.purpose !== "prospecting" && req.purpose !== "full") throw new Error("purpose must be prospecting or full.");
     if (!Number.isInteger(req.repeats) || req.repeats < 1 || req.repeats > 50) throw new Error("repeats must be 1 to 50.");
+    for (const [id, n] of Object.entries(req.repeatsByVariant ?? {}))
+      if (!Number.isInteger(n) || n < 1 || n > 50) throw new Error(`repeats for ${id} must be 1 to 50.`);
+    if (req.budgetUsd !== undefined && !(req.budgetUsd > 0)) throw new Error("budgetUsd must be more than 0.");
+    const batchId = randomUUID();
 
     const variants = brief.variants.filter((v) => !req.variantIds || req.variantIds.includes(v.id));
     if (variants.length === 0) throw new Error("No matching variants.");
 
     const records: RunRecord[] = [];
     for (const variant of variants) {
-      for (let i = 0; i < req.repeats; i++) {
+      const repeats = req.repeatsByVariant?.[variant.id] ?? req.repeats;
+      for (let i = 0; i < repeats; i++) {
         const input = buildRunInput(brief, variant, vendor, lane.toolsForLog());
         const record: RunRecord = {
           id: randomUUID(),
@@ -87,6 +107,8 @@ export class Runner {
           blindness: STAGE_BLINDNESS[brief.stage],
           variantId: variant.id,
           repeatIndex: i,
+          batchId,
+          ...(variant.factors ? { factors: variant.factors } : {}),
           lane: lane.config,
           status: "queued",
           input,
@@ -114,17 +136,34 @@ export class Runner {
       }
     }
 
-    const done = this.execute(records.filter((r) => r.status === "queued"), lane, brief, vendor).then(() =>
+    let queue = records.filter((r) => r.status === "queued");
+    if (req.interleave !== false) queue = shuffled(queue, this.random);
+    const done = this.execute(queue, lane, req.budgetUsd).then(() =>
       Promise.all(records.map(async (r) => (await this.store.getRun(r.id)) ?? r)),
     );
-    return { runIds: records.map((r) => r.id), done };
+    return { batchId, runIds: records.map((r) => r.id), done };
   }
 
-  private async execute(queue: RunRecord[], lane: Lane, _brief: Brief, _vendor: Vendor) {
+  private async execute(queue: RunRecord[], lane: Lane, budgetUsd?: number) {
     let next = 0;
+    let spent = 0;
+    let finished = 0;
+    let running = 0;
+    /** Spent so far plus what the runs in flight are expected to cost, at the mean so far. */
+    const committed = () => spent + (finished ? (spent / finished) * running : 0);
     const worker = async () => {
       while (next < queue.length) {
+        if (budgetUsd !== undefined && committed() >= budgetUsd) {
+          while (next < queue.length) {
+            const skipped = queue[next++];
+            skipped.status = "skipped_budget";
+            skipped.finishedAt = new Date().toISOString();
+            await this.store.saveRun(skipped);
+          }
+          return;
+        }
         const record = queue[next++];
+        running++;
         record.status = "running";
         record.startedAt = new Date().toISOString();
         await this.store.saveRun(record);
@@ -142,6 +181,9 @@ export class Runner {
           record.error = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
         }
         record.finishedAt = new Date().toISOString();
+        running--;
+        finished++;
+        spent += record.cost?.usd ?? 0;
         await this.store.saveRun(record);
       }
     };
