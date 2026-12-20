@@ -62,7 +62,7 @@ The AI agent is now part of the buying team, on whichever surface the buyer uses
 | 3 | Algolia briefs for stages 1 to 3, with the stated-load wording; grounded in a real RFP if Ron shares one | Original plan, buyer lens | ALG-15 | Done (v1 case) | Stated-load wording; an RFP-based brief only if one is shared |
 | 4 | Scorer with observer evidence and Ron's candidate set | Prototype review | ALG-16 | Done (PRs 9, 14) | Check against live runs |
 | 5 | Programmatic variant screen with business factors: generator, budget stop, interleaving, intervals | Variant-testing design, Ron | new | Not started | About 2 days |
-| 6 | Stage 1 runs on Claude in two parts: the variant screen (explore), then the frozen pilot baseline: fixed briefs and cells, pinned model, about 135 runs, saved as a named measurement that is re-run unchanged after Algolia publishes | Original plan, pilot | ALG-16 | 1 prospecting run | Screen about $60 to $80; baseline about $120. Baseline frozen by 30 December |
+| 6 | Stage 1 runs on Claude in two parts: the variant screen (explore), then the frozen pilot baseline: fixed briefs and cells, pinned model, about 135 runs, saved as a named measurement that is re-run unchanged after Algolia publishes | Original plan, pilot | ALG-16 | 1 prospecting run | Screen about $86 (88 runs) and baseline about $215 (135 runs), with scoring, from the 20 December cost check. Both start 20 December |
 | 7 | Stage 2 and stage 3 runs | Original plan | ALG-16 | Briefs ready, no runs | Register and run, 10 to 20 runs each |
 | 8 | Second surface: one lane on another agent surface (ChatGPT/OpenAI or Gemini), same briefs, same clean-run rules; a smaller set of runs | Ron, several surfaces | new | Not started | About 1.5 days. Needs Ron's choice and an API key in Railway Variables |
 | 9 | Cost at load, human gates and docs depth, recorded per run | Ideas doc, prototype | new | Partly (PR 9) | About 1 day in total |
@@ -122,12 +122,17 @@ The agent is never told about the substitution, and the draft never names a comp
 
 The engine and console are done, about a week and a half ahead of the original three weeks. The work left is about 12 working days, plus runs.
 
+Revised 2026-12-20 (Ron): recommendations come early, so Ron has time to understand them before the call. Runs take minutes, not days, so both batches start on 20 December.
+
 | Dates | Work |
 |---|---|
-| 19 to 23 December | Variant screen with business factors (5), cost at load, gates and docs depth (9), stage 2 and 3 runs (7), pilot measurement plan (18) |
-| 26 to 30 December | Variant screen runs; count drop reasons and pick the what-if page (about 27 December); then the frozen pilot baseline on Claude by 30 December (6), belief audit (10), artifacts drafted (12), what-if lane (13) |
-| 31 December to 4 January | What-if runs (13), artifacts made publish-ready (12), ask-it-yourself (14), weekly panel started (15), readout view with category share and the pilot offer (11, 16), first full readout |
-| 5 to 7 January | Ron's review and recommendations, dry run on 7 January (17) |
+| 20 December (Sun) | Ron starts the pilot baseline (`pilot-baseline`, 135 runs, purpose full, cap $300, about $215 with scoring) and the variant screen (`s1-screen`, 88 runs, purpose prospecting, cap $95, about $86 with scoring) (5, 6). Both scored the same day |
+| 21 December (Mon) | Read every drop reason and research-depth number; pilot measurement plan with baseline values (18); optional: Ron sends the three briefs to Algolia for a realism check |
+| **22 December (Tue)** | **First draft of recommendations for Ron:** 5 to 8 candidate optimizations, each with the drop reason it answers, the evidence (runs, quotes, how often), the step for Algolia, the measure it should move and a confidence level |
+| 23 to 26 December | Ron reads and asks questions; stage 2 and 3 runs to fill gaps (7); cost at load, gates and docs depth (9); belief audit (10) |
+| **27 December (Sun)** | **Final pick of 3 to 5 optimizations** with Ron; what-if page chosen from them (13) |
+| 28 December to 4 January | Artifacts drafted, then made publish-ready (12); what-if runs (13); ask-it-yourself (14); weekly panel started (15); readout view with category share and the pilot offer (11, 16) |
+| 5 to 7 January | Ron's review of the readout, dry run on 7 January (17) |
 
 The pilot adds about 1.5 days (more and publish-ready artifacts, the measurement plan). That fits only if the second surface becomes a stated plan with no runs (8), which is the recommendation anyway. If something else slips, cut ask-it-yourself (14) next, then show category share as a table only (11).
 
