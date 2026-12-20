@@ -10,7 +10,7 @@ Status: draft for Ron, 2026-12-19. Terms set by Ron the same day: free pilot, ha
 
 ### What you get, free
 
-1. **Baseline:** how AI assistants choose when an enterprise plans e-commerce search with them, without your name in the question. The baseline covers about 135 blind runs on a fixed set of briefs and pinned models, and the same number is run after you publish. It shows what won instead and why.
+1. **Baseline:** how AI assistants choose when an enterprise plans e-commerce search with them, without your name in the question. The baseline covers about 135 blind runs on a fixed set of briefs and pinned models, and the same number is run after you publish. It shows what won instead and why. The briefs are our own simple, general ones, written as a best effort by people who are not e-commerce experts, and they are the same for every vendor in the category. Briefs shaped to your own buyers are part of the paid program, and they are reported separately.
 2. **3 to 5 optimizations, ready to publish:** for example, an agent-facing pricing page that works out cost of ownership at three loads, a page on when to choose Algolia and when to build, and corrections for wrong claims agents make about you. Each one names the measure it should move.
 3. **A simulated test** of at least one of them, done before you publish anything, so you can see the expected effect.
 4. **Four weekly reruns** after you publish, with a short written result each week.

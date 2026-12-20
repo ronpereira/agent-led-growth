@@ -73,6 +73,7 @@ Hypothesis for ALG-5, to be tested in discovery.
 | **Agent standing snapshot** (free) | One page from cheap blind runs on one or two surfaces: how often the vendor was chosen, what won instead, the top reason it lost. | Opens a conversation. It is also our main discovery tool. |
 | **Baseline readout** | The funnel across surfaces, the three dimensions by owner, and a ranked list of optimizations with the expected lift and the surface each targets. One of them is built and tested in the what-if lab. | Diagnosis, and proof that we can build something that works. |
 | **Optimization sprint** (about 90 days) | About five optimizations built and tested before they ship, recommendations specified for the owners, optional work in place, and reruns at 30, 60 and 90 days on every surface. | The first real sale. It is paid for by what ships and what moves. |
+| **Optimization program Plus** (annual, Ron's idea 2026-12-20) | Everything in the program, plus custom brief panels: briefs and variants shaped with the vendor's input (its buyer segments, real loads and stacks, anonymized RFPs or lost-deal descriptions), reported apart from the standard baseline. | Lets the vendor measure the buyers it cares about most. It also brings in real buyer wording. |
 | **Optimization program** (annual) | New and refreshed artifacts each quarter per surface, a model-release watch with a fix when a release drops the vendor, quarterly reruns, and later a leadership view they can question themselves. | Recurring revenue: agents and models keep changing, so the optimizations have to as well. |
 
 What used to be the "detailed assessment" is now the optimization sprint. The assessment work is still in it, but the vendor pays for what gets built and shipped.
@@ -101,6 +102,22 @@ A pass turns straight into recurring revenue: the vendor agrees on a handshake, 
 - **A handshake can be walked back.** Ron accepts that risk (2026-12-19). The written, confirmed definition of a pass is what makes the handshake hard to dispute, and it avoids a procurement process before any value is shown.
 - **It does not scale as the default.** After the first pilots, use their results to price the program and the sprint. Keep a results-based component (a bonus per proven lift) instead of free work.
 
+## Standard briefs and custom brief panels (Ron's idea, 2026-12-20)
+
+**Standard briefs are simple and best effort.** The baseline uses short, general briefs that we write, such as "an enterprise plans e-commerce search". We say plainly that we are not experts in the vendor's domain. Vendors don't approve these briefs; Algolia approves only if it can be done by Monday 21 December. They are the same for every vendor in a category, so results can be compared across vendors, and they are the only briefs the blind baseline, the pilot pass bar and proven lifts are measured on.
+
+**Custom brief panels are a paid tier.** The vendor helps shape extra briefs and variants for the buyers it cares about: segments, loads, existing stacks, compliance needs, and wording from real RFPs or lost deals. This belongs in the program, as "Program Plus", not in the free pilot.
+
+**The neutrality risk, and the rules that handle it.** A vendor writing its own test can tilt it toward its strengths and inflate its numbers. So:
+
+1. **The vendor gives inputs; we write the briefs.** We turn its segments, constraints and RFP wording into briefs, the same way we write standard ones.
+2. **Briefs stay blind.** No vendor name, aliases or product-only terms. The existing leak check runs on every custom brief.
+3. **We check for leading wording.** We reject a brief that asks for a feature only the vendor has, or that rules out building in-house and open source by assumption. Our standard panel decides those questions, not the vendor.
+4. **Reported apart, labeled "vendor-shaped".** Custom panel results never feed the standard baseline, the pilot pass bar, category benchmarks or the proven-lift count.
+5. **Real buyer wording beats vendor wording.** Where an agency or IT team has given us a real brief in the same segment (the buyer side), it is used in place of the vendor's version.
+
+**Why it fits.** It answers the "your test prompts aren't what my buyers ask" objection without weakening the standard measure. It gives the program a second price point. And the RFP and lost-deal wording it brings in feeds the real-brief catalog.
+
 ## Pricing hypotheses
 
 Prices for comparable products, for context only (none sells the same thing):
@@ -115,6 +132,7 @@ Prices for comparable products, for context only (none sells the same thing):
 | Pay-on-results pilot | Free. On a pass (a 15-point rise), the vendor signs up for the program at $6,000 a month, agreed on a handshake up front. On a partial result (a 5 to 15 point rise, or 2 supporting measures improved), one free second round: we revise, the vendor republishes, and we rerun for 4 weeks against the original baseline. | Prices the outcome. It costs about $250 to $500 in runs per pilot, plus Ron's time. |
 | Optimization sprint | $30,000 (test $25,000 to $40,000), with work in place as an add-on | It is priced on what gets built: about $6,000 per tested optimization. |
 | Optimization program | $6,000 a month on an annual contract (test $4,000 to $10,000) | In line with an enterprise visibility tool, but it ships artifacts and proves lift, which a tool doesn't. |
+| Optimization program Plus | About $8,500 a month (test $7,500 to $10,000), with up to 3 custom brief panels a quarter | Each custom panel costs about 100 to 150 runs (about $100) plus brief writing and review. Most of the price is for the extra measurement and judgment. |
 | Later: a fee tied to results | For example, a bonus per proven lift. | It fits "the product is the outcome". Test it once reruns show we can measure lift reliably. |
 
 **Cost to deliver.** The first live run cost $0.88. A readout across stages and two surfaces is about 300 to 600 runs, roughly $300 to $1,000 in model cost. Building artifacts adds Claude time and Ron's review. Ron's hours are the real cost. Track them per readout and per optimization from the start.
@@ -212,4 +230,5 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 3. **Prices to test:** snapshot free; readout free for the first 5, then $7,500 credited; sprint $30,000; program $6,000 a month; a results-based fee considered once lifts can be measured?
 4. **Access:** optional add-on with three levels (none, logs read only, work in place through pull requests), as recommended?
 5. **Pilot terms (mostly set, 2026-12-19):** free pilot; handshake on the program at $6,000 a month on a pass; pass bar a 15-point rise with about 135 runs on each side; the definition confirmed in writing up front. A partial result gets one free second round of revisions and a 4-week rerun, and vendors 2 to 5 get the same terms (Ron, 2026-12-19).
-6. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?
+6. **Custom brief panels:** sell them as Program Plus at about $8,500 a month, under the five neutrality rules above, and never in the pilot?
+7. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?
