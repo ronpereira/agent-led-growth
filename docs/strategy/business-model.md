@@ -228,13 +228,14 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 | 8 | The engine, not Ron, does the work. | Hours per readout | Halved by readout 5. |
 | 9 | Vendors accept pay-on-results terms and publish fast. | Pilot offers after friendly readouts | At least 2 sign; most publish within 2 weeks. |
 
-## Already decided (Ron, 2026-12-19, on PR 13)
+## Already decided (Ron, 2026-12-19 and 2026-12-20)
 
 1. **The product is the optimizations.** The assessment is the way in and the yardstick. Offers and pricing above follow that.
 2. **North star measure: proven lifts.** Optimizations a vendor published that blind reruns, on real buyer briefs and across surfaces, showed moved its standing. The readout-to-assessment metric in the thesis stays as the early commercial gate; the thesis text is unchanged.
 3. **Discovery first.** January discovery calls come before further build work after the 8 January demo, unless Algolia gives more direct feedback and is willing to pay for something.
 4. **Buyer side: yes.** Test the brief builder and second opinion by hand with agencies and IT teams in January. Buyers are a source of briefs, not customers.
 5. **Surfaces:** coding agents are the next lane after the assistants lane.
+6. **Pilot terms** (2026-12-19 and 2026-12-20): free pilot; handshake on the program at $6,000 a month on a pass; a pass is one proven fix, judged fix by fix at its own step (option C, to validate with Algolia); targets confirmed in writing up front; a partial result gets one free second round; vendors 2 to 5 get the same terms. The standing ledger answers the concern about anchoring on the first effect (Ron, 2026-12-20).
 
 ## What this changes for the 8 January demo (PR 11)
 
@@ -253,6 +254,5 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 2. **Discovery pass mark:** most of 10 to 15 vendor leaders can name a deal, buyer behavior or board question shaped by AI tools, and several ask about price. Accept this, or set another?
 3. **Prices to test:** snapshot free; readout free for the first 5, then $7,500 credited; sprint $30,000; program $6,000 a month; a results-based fee considered once lifts can be measured?
 4. **Access:** optional add-on with three levels (none, logs read only, work in place through pull requests), as recommended?
-5. **Pilot terms (set):** free pilot; handshake on the program at $6,000 a month on a pass; a pass is one proven fix, judged fix by fix at its own step (Ron, 2026-12-20, option C, to validate with Algolia); targets confirmed in writing up front; a partial result gets one free second round; vendors 2 to 5 get the same terms. Still open: is the standing ledger, with a results-based part later, the right answer to your concern about anchoring on the first effect?
-6. **Custom brief panels:** sell them as Program Plus at about $8,500 a month, under the five neutrality rules above, and never in the pilot?
-7. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?
+5. **Custom brief panels:** sell them as Program Plus at about $8,500 a month, under the five neutrality rules above, and never in the pilot?
+6. **First channel after friendly customers:** agencies and integrators (they also bring briefs, recommended now that the buyer side is a yes), or investor portfolio teams?
