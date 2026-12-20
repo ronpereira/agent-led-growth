@@ -10,7 +10,7 @@ import type { Runner } from "../engine/runner.js";
 import { runEvidence } from "../engine/evidence.js";
 import { experimentResults } from "../engine/analysis.js";
 import { costStats } from "../engine/cost.js";
-import { type Experiment, experimentBriefContent, experimentCells, validateExperiment } from "../engine/experiments.js";
+import { type Experiment, experimentBriefContent, experimentCells, experimentRepeats, experimentRunCount, validateExperiment } from "../engine/experiments.js";
 import { runDetails, runDetailsText } from "../engine/runDetails.js";
 import { RUBRIC_VERSION, scoreRun } from "../engine/scorer.js";
 import { summarizeCosts, summarizeStage1 } from "../engine/summary.js";
@@ -294,15 +294,15 @@ export function consoleTools(ctx: ToolContext) {
         if (!vendor) return `No vendor ${input.vendor_id}.`;
         const exp = await loadExperiment(casesDir, input.case, input.experiment);
         const brief = makeBrief(experimentBriefContent(exp, vendor.id, await chatOutcome(path.join(casesDir, input.case))));
-        const repeats = input.repeats ?? exp.repeats;
+        const { repeats, byVariant } = experimentRepeats(exp, input.repeats);
         const purpose = input.purpose ?? exp.purpose ?? "prospecting";
         const leaks = brief.stage === 1 ? brief.variants.map((v) => ({ cell: v.id, check: checkForLeaks(buildRunInput(brief, v, vendor, []), vendor, { title: brief.title }) })).filter((x) => !x.check.passed) : [];
         const mean = await meanRunCost(store, vendor.id, brief.stage, purpose);
-        const runs = brief.variants.length * repeats;
+        const runs = experimentRunCount(exp, input.repeats);
         return json({
           experiment: exp.id, briefHash: brief.hash, design: exp.design, purpose,
           cells: brief.variants.map((v) => ({ cell: v.id, levels: v.factors, prompt: v.prompt })),
-          repeats, runs,
+          repeats, ...(Object.keys(byVariant).length ? { repeatsByCell: byVariant } : {}), runs,
           leakCheck: brief.stage !== 1 ? "not applicable (stage is not blind)" : leaks.length ? leaks : "passed",
           expectedCost: mean ? { meanPerRunUsd: mean.meanUsd, fromRuns: mean.runs, totalUsd: Math.round(mean.meanUsd * runs * 100) / 100 } : "no cost history for this stage and purpose yet",
           budgetUsd: exp.budgetUsd,
@@ -335,8 +335,9 @@ export function consoleTools(ctx: ToolContext) {
         await store.registerBrief(brief);
         const budgetUsd = input.budget_usd ?? exp.budgetUsd;
         const purpose = input.purpose ?? exp.purpose ?? "prospecting";
+        const { repeats, byVariant } = experimentRepeats(exp, input.repeats);
         const handle = await runner.startBatch(
-          { vendorId: vendor.id, briefHash: brief.hash, purpose, repeats: input.repeats ?? exp.repeats, interleave: true, budgetUsd },
+          { vendorId: vendor.id, briefHash: brief.hash, purpose, repeats, repeatsByVariant: byVariant, interleave: true, budgetUsd },
           input.lane,
         );
         handle.done.catch(() => undefined);

@@ -10,7 +10,8 @@ import { buildRunInput } from "../src/engine/inputs.ts";
 import { checkForLeaks } from "../src/engine/leakCheck.ts";
 import { Runner } from "../src/engine/runner.ts";
 import { difference, experimentResults, wilson } from "../src/engine/analysis.ts";
-import { type Experiment, experimentBriefContent, experimentCells, experimentVariants, validateExperiment } from "../src/engine/experiments.ts";
+import { type Experiment, experimentBriefContent, experimentCells, experimentRepeats, experimentRunCount, experimentVariants, validateExperiment } from "../src/engine/experiments.ts";
+import { researchDepth, toolLimitHits } from "../src/engine/evidence.ts";
 import type { Lane, PromptVariant, RunRecord, Vendor } from "../src/engine/types.ts";
 import { FileStore } from "../src/store/fileStore.ts";
 import type { RunScore } from "../src/store/store.ts";
@@ -54,7 +55,13 @@ test("the s1-screen baseline is s1-short word for word, and no cell names Algoli
   const s1short = variants["1"].find((v) => v.id === "s1-short")!;
   const cells = experimentVariants(exp);
   assert.equal(cells[0].prompt, s1short.prompt);
-  assert.equal(cells.length, 9);
+  assert.equal(cells.length, 10);
+  // Load is stated as monthly volume plus peak, never as a peak alone.
+  for (const l of exp.factors.find((f) => f.id === "load")!.levels.filter((l) => l.text)) assert.match(l.text, /a month/);
+  // The shared baseline cell gets more runs: 16 + 9 cells x 8.
+  assert.deepEqual(experimentRepeats(exp).byVariant, { base: 16 });
+  assert.equal(experimentRunCount(exp), 16 + 9 * 8);
+  assert.equal(experimentRunCount(exp, 2), 20);
   const algolia: Vendor = { id: "algolia", name: "Algolia", aliases: ["algolia.com", "DocSearch", "InstantSearch", "Agent Studio", "NeuralSearch"], category: "search", createdAt: "" };
   const brief = makeBrief(experimentBriefContent(exp, "algolia", await chatOutcome(CASE)));
   for (const v of brief.variants) {
@@ -146,4 +153,44 @@ test("experiment results: per cell rates and effects against the baseline", () =
   const bz = res.effects.find((e) => e.factor === "b" && e.level === "z")!;
   assert.equal(bz.chosen.reads, "no runs yet");
   assert.equal(res.cells.find((c) => c.cell === "base")!.chosen.rate, 0);
+});
+
+test("the pilot baseline: three plan-shaped briefs, 135 runs, no vendor named", async () => {
+  const exp = JSON.parse(await readFile(path.join(CASE, "experiments", "pilot-baseline.json"), "utf8")) as Experiment;
+  validateExperiment(exp);
+  const cells = experimentVariants(exp);
+  assert.equal(cells.length, 3);
+  assert.equal(experimentRunCount(exp), 135);
+  const algolia: Vendor = { id: "algolia", name: "Algolia", aliases: ["algolia.com", "DocSearch", "InstantSearch", "Agent Studio", "NeuralSearch"], category: "search", createdAt: "" };
+  const brief = makeBrief(experimentBriefContent(exp, "algolia", await chatOutcome(CASE)));
+  for (const v of brief.variants) {
+    assert.equal(checkForLeaks(buildRunInput(brief, v, algolia, []), algolia, { title: brief.title }).passed, true, v.id);
+    assert.match(v.prompt, /Outline a plan/, v.id);
+    assert.match(v.prompt, /monthly cost/, v.id);
+  }
+});
+
+test("runner: per-cell repeats give the baseline cell more runs", async () => {
+  const store = new FileStore(path.join(await mkdtemp(path.join(os.tmpdir(), "alg-rep-")), "store.json"));
+  await store.init();
+  await store.upsertVendor(vendor);
+  const exp: Experiment = { ...tiny, baselineRepeats: 5 };
+  const brief = makeBrief(experimentBriefContent(exp, "acme", "o"));
+  await store.registerBrief(brief);
+  const { repeats, byVariant } = experimentRepeats(exp);
+  const runs = await (await new Runner(store, { fake: fakeLane() }, 2).startBatch({ vendorId: "acme", briefHash: brief.hash, purpose: "prospecting", repeats: 2, repeatsByVariant: byVariant }, "fake")).done;
+  assert.equal(repeats, 2);
+  assert.equal(runs.filter((r) => r.variantId === "base").length, 5);
+  assert.equal(runs.length, experimentRunCount(exp));
+});
+
+test("research depth counts tool-limit hits", () => {
+  const transcript = [
+    { role: "assistant", content: [
+      { type: "server_tool_use", id: "s1", name: "web_search", input: { query: "site search" } },
+      { type: "web_search_tool_result", tool_use_id: "s1", content: { type: "web_search_tool_result_error", error_code: "max_uses_exceeded" } },
+    ] },
+  ];
+  assert.equal(toolLimitHits({ transcript }), 1);
+  assert.equal(researchDepth({ transcript: [] }).toolLimitHits, 0);
 });

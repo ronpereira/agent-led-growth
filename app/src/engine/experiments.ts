@@ -40,6 +40,11 @@ export interface Experiment {
   design: "one-at-a-time" | "full";
   /** Default repeats per cell. */
   repeats: number;
+  /**
+   * one-at-a-time only: repeats for the shared baseline cell. Every level is compared with it,
+   * so extra runs there narrow every comparison at once.
+   */
+  baselineRepeats?: number;
   /** Default budget for one batch of this experiment, in US dollars at list prices. */
   budgetUsd: number;
   purpose?: "prospecting" | "full";
@@ -58,6 +63,10 @@ export function validateExperiment(exp: Experiment): void {
   if (![1, 2, 3].includes(exp.stage)) throw new Error("Experiment stage must be 1, 2 or 3.");
   if (!["one-at-a-time", "full"].includes(exp.design)) throw new Error("design must be one-at-a-time or full.");
   if (!Number.isInteger(exp.repeats) || exp.repeats < 1 || exp.repeats > 50) throw new Error("repeats must be 1 to 50.");
+  if (exp.baselineRepeats !== undefined) {
+    if (exp.design !== "one-at-a-time") throw new Error("baselineRepeats applies only to a one-at-a-time design.");
+    if (!Number.isInteger(exp.baselineRepeats) || exp.baselineRepeats < 1 || exp.baselineRepeats > 50) throw new Error("baselineRepeats must be 1 to 50.");
+  }
   if (!(exp.budgetUsd > 0)) throw new Error("budgetUsd must be more than 0.");
   if (!exp.factors?.length) throw new Error("An experiment needs at least one factor.");
   const fids = new Set<string>();
@@ -133,4 +142,18 @@ export function experimentBriefContent(exp: Experiment, vendorId: string, outcom
     variants: experimentVariants(exp),
     experiment: experimentMeta(exp),
   };
+}
+
+/** Repeats per cell id: the experiment's repeats (or an override), with baselineRepeats for the base cell. */
+export function experimentRepeats(exp: Experiment, override?: number): { repeats: number; byVariant: Record<string, number> } {
+  const repeats = override ?? exp.repeats;
+  const byVariant: Record<string, number> = {};
+  if (exp.design === "one-at-a-time" && exp.baselineRepeats !== undefined && override === undefined) byVariant.base = exp.baselineRepeats;
+  return { repeats, byVariant };
+}
+
+/** Total runs for one batch of the experiment. */
+export function experimentRunCount(exp: Experiment, override?: number): number {
+  const { repeats, byVariant } = experimentRepeats(exp, override);
+  return experimentCells(exp).reduce((n, c) => n + (byVariant[c.id] ?? repeats), 0);
 }

@@ -1,0 +1,35 @@
+{
+  "id": "pilot-baseline",
+  "stage": 1,
+  "title": "Pilot baseline: three mid-market briefs, blind",
+  "description": "The frozen measurement the pay-on-results pilot is judged on (demo scope, Jira ALG-42). Three simple, general briefs for a mid-market outdoor retailer, each asking for a plan; the vendor choice is read from the plan. Written by us as non-specialists from public analyst capability lists, with illustrative numbers checked against each other (about 0.5 to 1 million search requests a month). Situations chosen before any run, never by results. Approved by Ron 2026-12-20. After the vendor publishes, exactly this file is run again; any change makes a new hash and a new baseline.",
+  "template": "{factor:brief}",
+  "design": "full",
+  "repeats": 45,
+  "budgetUsd": 300,
+  "purpose": "full",
+  "factors": [
+    {
+      "id": "brief",
+      "question": "Which buyer situation (reported per brief; the pilot measure pools all three).",
+      "baseline": "a-search-understanding",
+      "levels": [
+        {
+          "id": "a-search-understanding",
+          "label": "Fix search that doesn't understand shoppers",
+          "text": "We run an online store selling outdoor clothing and gear: about 4,000 products, most with sizes and colours, and about 400,000 visits a month. Our platform's built-in search is letting us down. Shoppers use their own words (\"waterproof jacket for hiking\"), make typos, and often get no results even when we stock what they want. Our web team is two developers who also run the rest of the site.\n\nWe want shoppers to find the right in-stock product however they phrase it, and we want to see which searches fail so we can fix them.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        },
+        {
+          "id": "b-growth-merchandising",
+          "label": "Growing catalog, merchandisers in control",
+          "text": "We're an online retailer of outdoor clothing and gear, growing fast: about 4,000 products today and about 15,000 within 18 months, across two storefronts. We get about 400,000 visits a month, rising to about a million. Our merchandising team isn't technical. They need to promote products, pin items for campaigns and preview changes without asking a developer.\n\nWe need search and category pages that keep up with that growth and that the merchandisers can run themselves.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan, and estimate the monthly cost now and at the larger size."
+        },
+        {
+          "id": "c-shopping-assistant",
+          "label": "Add a shopping assistant",
+          "text": "We sell outdoor clothing and gear online: about 4,000 products and about 400,000 visits a month. We want to add a conversational shopping assistant. Shoppers would describe what they need (\"a warm sleeping bag for spring camping under $200\") and get suitable, in-stock products with current prices. When we don't have something, the assistant should say so plainly. We also want our regular site search to stay fast and accurate. Our web team is two developers.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,8 @@ export interface BatchRequest {
   purpose: RunPurpose;
   /** Run every variant this many times. */
   repeats: number;
+  /** Per-variant repeats that override `repeats`, such as more runs for a shared baseline cell. */
+  repeatsByVariant?: Record<string, number>;
   /** Optional subset of variant ids. */
   variantIds?: string[];
   /**
@@ -83,6 +85,8 @@ export class Runner {
     if (!vendor) throw new Error(`No vendor ${req.vendorId}.`);
     if (req.purpose !== "prospecting" && req.purpose !== "full") throw new Error("purpose must be prospecting or full.");
     if (!Number.isInteger(req.repeats) || req.repeats < 1 || req.repeats > 50) throw new Error("repeats must be 1 to 50.");
+    for (const [id, n] of Object.entries(req.repeatsByVariant ?? {}))
+      if (!Number.isInteger(n) || n < 1 || n > 50) throw new Error(`repeats for ${id} must be 1 to 50.`);
     if (req.budgetUsd !== undefined && !(req.budgetUsd > 0)) throw new Error("budgetUsd must be more than 0.");
     const batchId = randomUUID();
 
@@ -91,7 +95,8 @@ export class Runner {
 
     const records: RunRecord[] = [];
     for (const variant of variants) {
-      for (let i = 0; i < req.repeats; i++) {
+      const repeats = req.repeatsByVariant?.[variant.id] ?? req.repeats;
+      for (let i = 0; i < repeats; i++) {
         const input = buildRunInput(brief, variant, vendor, lane.toolsForLog());
         const record: RunRecord = {
           id: randomUUID(),
