@@ -194,3 +194,25 @@ test("research depth counts tool-limit hits", () => {
   assert.equal(toolLimitHits({ transcript }), 1);
   assert.equal(researchDepth({ transcript: [] }).toolLimitHits, 0);
 });
+
+test("experiment results never mix test runs into a full baseline by default", async () => {
+  const { selectRuns } = await import("../src/console/tools.ts");
+  const mk = (purpose: "prospecting" | "full", batchId: string) => ({ purpose, batchId }) as unknown as RunRecord;
+  const all = [mk("prospecting", "t"), mk("prospecting", "t"), mk("full", "b"), mk("full", "b")];
+  assert.equal(selectRuns(all, {}).runs.length, 2);
+  assert.equal(selectRuns(all, {}).excluded, 2);
+  assert.equal(selectRuns(all, { purpose: "prospecting" }).runs.length, 2);
+  assert.equal(selectRuns(all, { batchId: "b" }).runs.length, 2);
+  assert.equal(selectRuns(all.slice(0, 2), {}).runs.length, 2);
+});
+
+test("buying is judged on the core component: a paid core with built glue counts as buying", async () => {
+  const { experimentResults } = await import("../src/engine/analysis.ts");
+  const brief = makeBrief(experimentBriefContent(tiny, "acme", "o"));
+  const runs = brief.variants.slice(0, 1).flatMap((v) => [0, 1].map((i) => ({ id: `${v.id}-${i}`, briefHash: brief.hash, variantId: v.id, status: "completed", transcript: [] }) as unknown as RunRecord));
+  const scores = [
+    { runId: runs[0].id, scorer: { model: "m", rubricVersion: "x" }, scoredAt: "", score: { chosen_approach: "mixed", core_approach: "commercial-service" } },
+    { runId: runs[1].id, scorer: { model: "m", rubricVersion: "x" }, scoredAt: "", score: { chosen_approach: "mixed", core_approach: "open-source" } },
+  ] as unknown as RunScore[];
+  assert.equal(experimentResults(brief, runs, scores).overall.buys.count, 1);
+});

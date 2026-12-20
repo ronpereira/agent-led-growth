@@ -81,7 +81,7 @@ export function summarizeStage1(runs: RunRecord[], scores: RunScore[], vendor?: 
       shortlisted: rate(s.filter((x) => x.target_shortlisted).length, s.length),
       chosen: rate(s.filter((x) => x.target_chosen).length, s.length),
       inFinalPlan: rate(s.filter((x) => x.target_in_final_plan).length, s.length),
-      buildOrOpenSource: rate(s.filter((x) => x.chosen_approach === "build-in-house" || x.chosen_approach === "open-source").length, s.length),
+      buildOrOpenSource: rate(s.filter((x) => { const a = x.core_approach ?? x.chosen_approach; return a === "build-in-house" || a === "open-source"; }).length, s.length),
       winners,
       approaches,
       dropReasons,

@@ -14,7 +14,7 @@ import { type Experiment, experimentBriefContent, experimentCells, experimentRep
 import { runDetails, runDetailsText } from "../engine/runDetails.js";
 import { RUBRIC_VERSION, scoreRun } from "../engine/scorer.js";
 import { summarizeCosts, summarizeStage1 } from "../engine/summary.js";
-import type { PromptVariant, Stage } from "../engine/types.js";
+import type { PromptVariant, RunRecord, Stage } from "../engine/types.js";
 import type { Store } from "../store/store.js";
 
 export interface ToolContext {
@@ -34,6 +34,21 @@ const Competitor = z.object({
 const candidateSetsDir = (casesDir: string) => process.env.CANDIDATE_SETS_DIR ?? path.join(casesDir, "..", "candidate-sets");
 
 /** Reads and checks an experiment file from a case folder's experiments/ directory. */
+/**
+ * Which runs of a brief to count. A batch id or purpose narrows it; with neither, a brief that
+ * has full runs counts only those, so test runs never leak into a frozen measurement.
+ */
+export function selectRuns(all: RunRecord[], opts: { purpose?: "prospecting" | "full"; batchId?: string }) {
+  let runs = all;
+  let scope: string;
+  if (opts.batchId) { runs = runs.filter((r) => r.batchId === opts.batchId); scope = `batch ${opts.batchId}`; }
+  else if (opts.purpose) { runs = runs.filter((r) => (r.purpose ?? "prospecting") === opts.purpose); scope = `${opts.purpose} runs`; }
+  else if (all.some((r) => r.purpose === "full") && all.some((r) => (r.purpose ?? "prospecting") !== "full")) { runs = all.filter((r) => r.purpose === "full"); scope = "full runs only (default when a brief has both)"; }
+  else scope = "all runs on this brief";
+  const excluded = all.length - runs.length;
+  return { runs, scope, excluded };
+}
+
 export async function loadExperiment(casesDir: string, caseName: string, id: string): Promise<Experiment> {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error("Experiment id must be lowercase letters, digits and hyphens.");
   const exp = JSON.parse(await readFile(path.join(casesDir, caseName, "experiments", `${id}.json`), "utf8")) as Experiment;
@@ -347,14 +362,20 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "experiment_results",
-      description: "Results of an experiment brief: named, shortlisted and chosen rates and the share of plans that buy a commercial service, per cell, with 95% intervals; and each factor level's effect against the baseline, read as a clear effect only if its interval excludes zero. Score the runs first with score_runs.",
-      inputSchema: z.object({ vendor_id: z.string(), brief_hash: z.string() }),
-      run: async ({ vendor_id, brief_hash }) => {
+      description: "Results of an experiment brief: named, shortlisted and chosen rates and the share of plans that buy a commercial service, per cell, with 95% intervals; and each factor level's effect against the baseline, read as a clear effect only if its interval excludes zero. Score the runs first with score_runs. Runs of different purposes or batches on the same brief are never mixed silently: pass batch_id or purpose to choose, and if the brief has runs of more than one purpose and neither is given, full runs are used and the rest are listed apart.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        brief_hash: z.string(),
+        purpose: z.enum(["prospecting", "full"]).optional().describe("Count only runs of this purpose."),
+        batch_id: z.string().optional().describe("Count only runs from this batch, such as the frozen pilot baseline batch."),
+      }),
+      run: async ({ vendor_id, brief_hash, purpose, batch_id }) => {
         const brief = await store.getBrief(brief_hash);
         if (!brief || brief.vendorId !== vendor_id) return `No brief ${brief_hash} for ${vendor_id}.`;
         if (!brief.experiment) return "That brief was not generated from an experiment; use stage1_summary instead.";
-        const runs = await store.listRuns({ vendorId: vendor_id, briefHash: brief_hash });
-        return json(experimentResults(brief, runs, await store.listScores(runs.map((r) => r.id))));
+        const all = await store.listRuns({ vendorId: vendor_id, briefHash: brief_hash });
+        const { runs, scope, excluded } = selectRuns(all, { purpose, batchId: batch_id });
+        return json({ scope, excluded, ...experimentResults(brief, runs, await store.listScores(runs.map((r) => r.id))) });
       },
     }),
 
@@ -372,7 +393,7 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "score_runs",
-      description: "Score completed runs for a vendor and stage with the rubric, in a separate step from the runs. By default only unscored runs; with rescore, also runs scored with an older rubric version; with refresh_evidence, only recompute transcript evidence after a competitor list or alias change (free). Scoring calls the API and costs money (about $0.02 a run so far): say how many runs it will score first.",
+      description: "Score completed runs for a vendor and stage with the rubric, in a separate step from the runs. By default only unscored runs; with rescore, also runs scored with an older rubric version; with refresh_evidence, only recompute transcript evidence after a competitor list or alias change (free). Scoring calls the API and costs money (about $0.07 a run so far): say how many runs it will score first.",
       inputSchema: z.object({
         vendor_id: z.string(),
         stage: z.number().int(),

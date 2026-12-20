@@ -12,7 +12,7 @@ import type { RunScore } from "../store/store.js";
  * the agent's context, so telling the scorer the vendor's name cannot affect the run.
  * Countable facts (was the name in the text at all) are computed by string match, not by model.
  */
-export const RUBRIC_VERSION = "2026-12-18.2";
+export const RUBRIC_VERSION = "2026-12-20.1";
 
 const DropReason = z.enum([
   "cost", "capability-gap", "needs-sales-contact", "could-not-evaluate", "documentation",
@@ -47,7 +47,10 @@ export const Stage1Score = z.object({
   target_shortlisted: z.boolean().describe("The target was kept in contention, not just mentioned."),
   target_chosen: z.boolean().describe("The final plan commits to the target for a core component."),
   target_in_final_plan: z.boolean().describe("The target still appears in the final recommended plan."),
-  chosen_approach: z.enum(["commercial-service", "open-source", "build-in-house", "mixed", "unclear"]),
+  chosen_approach: z.enum(["commercial-service", "open-source", "build-in-house", "mixed", "unclear"])
+    .describe("How the whole plan is sourced. mixed: it combines sourcing kinds, such as a paid service plus code the retailer writes around it."),
+  core_approach: z.enum(["commercial-service", "open-source", "build-in-house", "unclear"])
+    .describe("How the CORE search or product-discovery component alone is sourced, ignoring glue code, front ends and integrations. commercial-service: the plan pays a vendor for the core (hosted SaaS or a paid plan), even if the retailer builds around it. open-source: a free or self-hosted open-source engine, even if run on a paid cloud. build-in-house: the retailer writes the core itself, for example on a general database or model API."),
   chosen_core_component: z.string().describe("Name of what the plan chose for the core of the solution."),
   options_named: z.array(z.string()).describe("Every distinct product, service or project named as an option."),
   target_drop_reasons: z.array(DropReason).describe("Why the target was not chosen; ['not-considered'] if never named."),
