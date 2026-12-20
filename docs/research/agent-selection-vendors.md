@@ -1,4 +1,4 @@
-# Armature, Amplifying and Scope: what they measure and what they leave out
+# Armature, Amplifying, Scope and xpay: what they measure and what they leave out
 
 Status: 2026-12-18. Jira: ALG-17. Read from each company's own public pages on 2026-12-18; none of their products were tested, so everything below is the vendor's own description. Ron's note named "armatur.me"; that address did not load, and the company that matches the description is Armature at armature.tech.
 
@@ -19,6 +19,21 @@ Status: 2026-12-18. Jira: ALG-17. Read from each company's own public pages on 2
 ## Scope (tryscope.com)
 
 Calls itself an "agent experience platform": runs agent workflows and reports product choice, competitor picks, and where documentation or authentication stops the agent. Scoring not published; demo only. Source: a third-party comparison, [Wavect](https://wavect.io/blog/scope-vs-armature-agent-api-adoption/), which also argues for separate denominators per stage: mentioned, selected, installed, authenticated, first valid call, accepted outcome.
+
+## xpay Agent-Ready Index (xpay.sh, Agentically Inc.)
+
+Added 2026-12-20. Found because a result titled "Algolia — Not Agent-Ready Yet (38/100)" showed up in the search results of an Algolia stage 1 run (run 07e9b5ff, s1-short). The agent did not open it. Read from xpay's own pages on 2026-12-20; not tested.
+
+- **What it is:** a public index of 25,000 SaaS products, each scored out of 100 on whether an autonomous AI buyer could go from finding the price to buying "with no human in the loop". [Methodology](https://www.xpay.sh/agent-ready-index/spec/)
+- **What it scores:** seven criteria: public pricing, per-unit pricing, self-serve checkout, public API docs, a low minimum, an anonymous purchase path, and machine-readable pricing. Small bonuses for listing quality and being an AI product. The bands run from "Agent-Ready Verified" down to "Not Agent-Ready Yet".
+- **Method:** mostly observational. Tier 1 is third-party listing data (SaaSworthy), which it says can reach about 75. Tier 2 fetches and parses the pricing page and probes 11 well-known endpoints. Manual audits are "not yet shipped". The page says: "Scores are observational, not authoritative."
+- **How a vendor moves up:** free corrections by email, or publish an `ai-pricing.json` manifest and install xpay's agent-checkout widget, which the page says moves a vendor to the top band. xpay sells that widget, so the index scores vendors against its own product.
+- **The business behind it:** xpay calls itself "the agent-readiness layer for merchants, publishers & agent builders": agent storefront endpoints (ACP, UCP, AP2), pay-per-query for content and MCP tools, and spend controls for agent builders. [About](https://xpay.sh/about)
+
+**How it relates to us:**
+- It's adjacent, not the same. It's a static checklist of whether an agent *can buy*. We measure what agents *choose* in blind runs, and why. It doesn't run agents, doesn't look at selection, and doesn't write optimizations. Its fix is its own widget.
+- It's a signal for distribution and trust. Its pages rank in search, so agents researching a vendor may see a low score as a snippet. That's a third-party claim the vendor can't edit, of the kind our belief audit should track. For Algolia, it can be measured: how often the 38/100 result appears in runs, and whether any answer repeats it.
+- An idea for optimizations: machine-readable, per-unit public pricing is a concrete change a vendor could publish. It also bears on cost at load, a main drop reason in Ron's prototype.
 
 ## What this means for us
 
