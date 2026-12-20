@@ -6,9 +6,9 @@ Built only from: the [thesis](thesis.md) (Ron's wording, unchanged), [full-cycle
 
 ## The goal
 
-Show Algolia's leadership where AI agents drop Algolia across the **whole eight-step buying cycle**, and why. Then hand them **3 to 5 fixes they can publish in days**, show that at least one works, and offer the **pay-on-results pilot**.
+Hand Algolia's leadership **3 to 5 fixes they can publish in days**, show that at least one works, and offer the **pay-on-results pilot**.
 
-The differentiator is the full cycle (frame, discover, evaluate, trial, integrate, approve, operate, renew) and the agent's question at each step. Being chosen is one step of the eight, not the story. (Ron, 20 December; full-cycle ideas, "What sets us apart".)
+**The optimizations are the product** (decision record, 2026-12-19). The eight-step buying cycle (frame, discover, evaluate, trial, integrate, approve, operate, renew) is their context: it shows where agents drop Algolia and why, and so why each optimization exists and which step's result it should improve. What sets us apart is that our optimizations can reach every step of the cycle, not only whether the vendor gets chosen, which is one step of the eight. (Ron, 20 December; full-cycle ideas, "What sets us apart".)
 
 ## What success on the call looks like
 
@@ -37,12 +37,11 @@ Fixes from groups 1 to 3 go into the pilot, because Algolia can ship them in day
 | # | Part | What it must prove |
 |---|---|---|
 | 1 | **The frame** | The agent is now a member of the buying team, on every surface buyers use |
-| 2 | **The cycle** | Where Algolia drops out across the eight steps, with a count per step, and the agent's reasons |
-| 3 | **Why, sorted** | Each drop reason in one of the four groups, with evidence (runs, quotes, how often) |
-| 4 | **The fixes** | 3 to 5 publish-ready fixes from groups 1 to 3, each tied to its step, its drop reason, the measure it should move and its re-run date. They should cover more than one step |
-| 5 | **The proof** | One fix tested with and without (simulated), labelled as such, with how many runs actually read the page |
-| 6 | **Advice for leadership** | The group 4 gaps, with evidence, owned by pricing or product |
-| 7 | **The pilot offer** | Last screen: free, publish, 4 weekly re-runs, pass at a 15-point rise, $6,000 a month on a pass |
+| 2 | **The fixes, on the cycle** | 3 to 5 publish-ready fixes from groups 1 to 3. Each is shown on the cycle: the step where agents drop Algolia, how often, the agent's reason, its group, the measure it should move and its re-run date. Together they should cover more than one step |
+| 3 | **The proof** | One fix tested with and without (simulated), labelled as such, with how many runs actually read the page |
+| 4 | **The evidence behind them** | The whole cycle with a count per step, so leadership sees that the fixes target the steps where Algolia actually loses, and nothing large was left out |
+| 5 | **Advice for leadership** | The group 4 gaps, with evidence, owned by pricing or product |
+| 6 | **The pilot offer** | Last screen: free, publish, 4 weekly re-runs, pass at a 15-point rise, $6,000 a month on a pass |
 
 Supporting views, if time allows: category share, the three dimensions by owner, "ask it yourself" against blind, a live question in the console.
 
@@ -55,7 +54,7 @@ Supporting views, if time allows: category share, the three dimensions by owner,
 | 2 Cycle, steps 7 and 8 | Not measured for the demo (needs a live sandbox or vendor logs for 7, the keep-or-replace test for 8). Shown as a stated plan |
 | 3 Sorting | The belief audit on stage 1 drop explanations and the stage 3 plans |
 | 4 Fixes | Each fix traced to a drop reason in the runs, its group, its step and the measure it should move; every fact sourced to Algolia's public pages |
-| 5 Proof | The what-if lane: the same blind cells with and without the draft page, with the count of runs that read it (see conflict 6) |
+| 5 Proof | The what-if lane: the same blind cells with and without the draft page, with the count of runs that read it (see conflict 5) |
 | 6 Advice | The group 4 drop reasons, with the runs and claims behind them |
 | 7 Pilot | The frozen baseline, the pass bands, and the supporting measures with their baseline values |
 
@@ -70,10 +69,9 @@ Supporting views, if time allows: category share, the three dimensions by owner,
 
 ## Where the docs conflict (for Ron to decide)
 
-1. **Order of the demo.** The approved demo scope puts the optimizations first and the funnel after them (scope item 16; defensibility section 8, "Lead with optimizations"). Ron's correction today makes the cycle the differentiator, and this page shows the cycle first and the fixes after it. Which order?
-2. **The pilot measures choice only.** The pilot's pass bar is a 15-point rise in Algolia's chosen share, which is step 3. Fixes from groups 2 and 3 at steps 4 to 6 (trial, approve) may not move choice at all, and their supporting measures would rest on 9 stage 3 runs, too few to show an improvement beyond noise. Do we keep the bar as it is and choose fixes that also touch step 3, or add a cycle measure to the pilot?
-3. **The cycle may show losses only at step 3.** Steps 1 and 2 are near 100%. If the stage 3 plans also show few drops, the cycle chart becomes mostly a choice chart. That's a finding worth showing honestly, but it weakens "the full cycle" as the headline for Algolia specifically.
-4. **"Real buyer briefs."** The demo scope and the defensibility north star ("proven lifts on real buyer briefs") assume briefs grounded in real buyer asks. Ron decided on 20 December that the baseline uses our own simple, best-effort standard briefs. The demo scope's wording is out of date.
-5. **Keep-or-replace.** Ron said "build it early" on the full-cycle ideas (18 December), and the demo scope moved it to after the demo. Step 8 is therefore a stated plan only.
-6. **The proof depends on agents reading pages.** One stage 1 run read no pages at all, and the screen's ask cells read none. The what-if test only works if agents fetch the page we replace. The fetch rate in the baseline hasn't been counted yet.
-7. **Surface map.** Defensibility section 8 asks to show the ten surface classes and where Algolia stands on each. The demo scope doesn't include it. Is it in or out?
+1. **The pilot measures choice only.** The pilot's pass bar is a 15-point rise in Algolia's chosen share, which is step 3. Fixes from groups 2 and 3 at steps 4 to 6 (trial, approve) may not move choice at all, and their supporting measures would rest on 9 stage 3 runs, too few to show an improvement beyond noise. Do we keep the bar as it is and choose fixes that also touch step 3, or add a cycle measure to the pilot?
+2. **The cycle may show losses only at step 3.** Steps 1 and 2 are near 100%. If the stage 3 plans also show few drops, every fix lands on step 3 (evaluate). That's a finding worth showing honestly, but then the fixes don't show that we reach beyond choice, for Algolia specifically.
+3. **"Real buyer briefs."** The demo scope and the defensibility north star ("proven lifts on real buyer briefs") assume briefs grounded in real buyer asks. Ron decided on 20 December that the baseline uses our own simple, best-effort standard briefs. The demo scope's wording is out of date.
+4. **Keep-or-replace.** Ron said "build it early" on the full-cycle ideas (18 December), and the demo scope moved it to after the demo. Step 8 is therefore a stated plan only.
+5. **The proof depends on agents reading pages.** One stage 1 run read no pages at all, and the screen's ask cells read none. The what-if test only works if agents fetch the page we replace. The fetch rate in the baseline hasn't been counted yet.
+6. **Surface map.** Defensibility section 8 asks to show the ten surface classes and where Algolia stands on each. The demo scope doesn't include it. Is it in or out?
