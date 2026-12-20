@@ -1,0 +1,44 @@
+# First draft of recommendations for Algolia (2026-12-20)
+
+Status: draft for Ron, ahead of the 22 December target. These are candidates to discuss, not the final pick, which is due 27 December. The runs are from 20 December: the pilot baseline (batch ffe31663, 135 runs) and the variant screen (batch 904eb425, 88 runs). All runs were stage 1 and blind, on Claude Opus 5.5 with web search. Ron pulled the numbers from the console. Nothing here has been checked against the transcripts yet; see "What to check next".
+
+## In a few minutes
+
+- **The baseline is good news, with room to grow.** Algolia was chosen in 58% of the baseline runs (95% interval 49% to 66%). That means 78 of 135 runs.
+  - The 15-point pilot bar means reaching about 73%. That's reachable, but not easy.
+  - The room is in the "fix our search" brief (36% chosen) and the shopping-assistant brief (60%). In the growing-catalog brief Algolia already wins 78%.
+- **Cost is the main reason Algolia loses.** Cost was the top drop reason in every brief and in almost every screen cell.
+  - Once the brief states a realistic search volume (about 2 million requests a month), Algolia is chosen in 1 of 8 runs, against 9 of 16 when no volume is stated.
+  - With a $1,000 monthly budget it is chosen in 0 of 8 runs.
+  - The usual winner is then Typesense Cloud, or Doofinder for the simpler brief.
+- **A small team helps Algolia a lot.** "Two developers" moved Algolia to 8 of 8.
+  - Stating total cost of ownership (3 of 8), a launch date (7 of 8) or compliance (5 of 8) showed no clear effect at this number of runs.
+- **Two things that are not Algolia problems:** the "build or buy?" and open-question cells scored 0. That's because the agent answered with a category ("run a bake-off between commercial engines") instead of naming a vendor, and it did almost no research (0.6 to 4.9 searches, no pages read). These cells measure how the question is asked, not Algolia, so they should not drive optimizations.
+- **What this means:** the strongest optimization is to make Algolia's cost at real volumes easy for an agent to find and price correctly. That only helps where the agent is wrong about the cost or misses what's included. Where Algolia really is more expensive, content can only explain the value, and Ron should judge whether that's worth taking to Algolia.
+
+## Candidate optimizations
+
+Confidence describes the evidence that the problem is real. It doesn't say whether the fix will work, which only the re-run shows.
+
+| # | Problem it answers | Evidence | Step for Algolia | Measure it should move | Confidence |
+|---|---|---|---|---|---|
+| 1 | **Cost at volume.** Agents price Algolia high at realistic volumes and pick a flat-priced rival | <ul><li>Cost is the top drop reason: 29 of 45 runs in brief A, 18 of 45 in brief C, 39 of 88 in the screen</li><li>Load stated: chosen falls from 9 of 16 to 1 of 8 (realistic) and 0 of 8 (high), both clear effects</li><li>A $1,000 budget gives 0 of 8</li></ul> | A public, agent-readable pricing page with worked examples at mid-market volumes (for example 0.5, 1, 2, 5 and 10 million requests a month) on each plan, including annual or committed-use rates. It should state what counts as a request and how to cut request counts (debouncing search-as-you-type, caching), and show cost per 1,000 searches in plain text, not only in a calculator widget | Chosen share in briefs A and C and in the load cells; share of runs that price Algolia at the stated load; belief audit on prices | **High** that cost drives drops. **Unknown** whether the agent's figures are wrong or just high: check first (see below) |
+| 2 | **"Fix our platform search" buyers go to plug-in apps.** Doofinder wins brief A | Brief A: Algolia chosen 16 of 45; Doofinder won 22. "Capability gap" given 26 times. We don't yet know which capability | A "replace your platform's built-in search" page per major platform: setup steps and time, no-code options, typo tolerance, synonyms, no-results reports, and the price for a store of about 4,000 products and 400,000 visits | Chosen share in brief A | **Medium.** The size of the drop is solid, but the capability gap is not read yet |
+| 3 | **The shopping assistant is priced and built elsewhere.** Typesense Cloud plus a model wins brief C | Brief C: chosen 27 of 45; Typesense Cloud won 16; cost given 18 times | A worked example of a shopping assistant on Agent Studio for a mid-market store: monthly cost including model costs, setup steps, what's included (stock and price grounding, saying "we don't have that"), and which plan it needs | Chosen share in brief C; share of runs choosing Algolia with Agent Studio | **Medium** |
+| 4 | **"Needs a sales contact."** Some plans or features look sales-only | Given in 9 of 88 screen runs (3 in the base cell, 2 to 3 in each load cell) and once in brief A | Publish self-serve prices, or a clear "start without sales" path, for the plans agents reach for (Grow Plus features, merchandising, higher-volume tiers) | The "needs sales contact" drop reason; chosen share in the load cells | **Medium-low:** small counts |
+| 5 | **Lean into the small-team strength.** A team of two picks Algolia every time | Team stated: 8 of 8 chosen, against 9 of 16 at base (+44 points, clear). Stating TCO in general did not help (3 of 8) | Concrete pages on the engineering effort saved: what a two-person team doesn't have to build or run (relevance tuning, dashboards, merchandising tools, uptime), with hours or tasks, not a general TCO claim | Chosen share in brief A and the base cell | **Medium:** the effect is clear on 8 runs; the content route is untested |
+| 6 | **The EU data question goes to a rival with an EU region.** | Compliance stated: 5 of 8 chosen, and Meilisearch Cloud won 3 (one for its EU region). No clear effect at 8 runs | One agent-readable page on EU data residency, the GDPR data processing agreement and the SOC 2 report, with region choices | Chosen share in the compliance cell | **Low:** not a clear effect yet |
+| 7 | **Merchandising (keep winning).** | Brief B: 35 of 45 chosen; Searchspring (Athos Commerce) won 7 | Make it clear which plan includes Merchandising Studio and at what price, so agents don't drop it as plan-gated | Chosen share in brief B | **Low priority:** already strong |
+
+## Method notes
+
+- **The ask cells (0 of 8 each) aren't a finding about Algolia.** The agent named a category, not a vendor, and researched very little (4.9 searches on average for build-or-buy, 0.6 for open, no pages read). Keep them as a note on how question wording drives research depth, not as an optimization target. Our scorer counts "chosen" only for a named vendor, so a category answer counts as not chosen.
+- **Product names are split across spellings** ("Algolia (Grow plan)", "Algolia Grow plan" and so on), so the winner lists understate concentration. Tracked as [ALG-50](https://peartree.atlassian.net/browse/ALG-50).
+- **Screen cells rest on 8 runs each.** Effects marked clear are large; everything else needs more runs before we trust it.
+- **The pilot baseline is brief-weighted.** The pass bar applies to the pooled 135 runs, so a lift in brief A (the most room) counts as much as one anywhere else.
+
+## What to check next (before the 27 December pick)
+
+1. **Price accuracy.** For about 10 runs that dropped Algolia on cost (briefs A and C, and the load cells), compare the agent's Algolia monthly figure with Algolia's published price at the same volume. If agents overstate the cost, recommendation 1 is strong. If they're right, it becomes a positioning question for Ron. Console: "For pilot-baseline batch ffe31663, show run_details for 5 brief-A runs where Algolia was dropped for cost, with the drop explanation and any prices quoted."
+2. **Capability gap in brief A.** Read the drop explanations for the 26 "capability gap" mentions to see which capability the agent thinks is missing.
+3. **What the winners' pages say.** For Doofinder and Typesense Cloud, note which of their pages the agents read, since that is what our artifacts compete with.
