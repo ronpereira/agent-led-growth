@@ -19,3 +19,7 @@ The thesis states a mission (every SaaS vendor can see, and steer, how agents fi
 - Every recommendation and artifact is stored with the step and measure it should move and a rerun date, so lifts can be counted.
 - The demo (PR 11) should show optimizations and the surface map, not only findings.
 - The thesis text is unchanged; a line for it is suggested in defensibility.md section 7 if Ron wants it.
+
+## Update, 2026-12-20
+
+Ron, on PR 24: "real buyer briefs" in the north star is overstated. Proven lifts are measured on briefs written from public sources at first, and on vendor-validated briefs for later runs. See [demo-must-prove.md](../strategy/demo-must-prove.md).

@@ -8,7 +8,7 @@ Status: revised 2026-12-19 after Ron's review of PRs 11, 12 and 13; his decision
 - **Agents are not one tool.** Agenting happens across ten classes of surface (Ron's prototype map): code frameworks, coding agents, assistants and work AI, automation platforms, SaaS studios, suite studios, hyperscalers, data platforms, control planes, and the services channel, plus intermediaries. Each lets a vendor in a different way. Covering them, repeatedly and blind, is something no single vendor team will do, and no surface owner will do for its rivals.
 - **"I can do this myself, just fire up Claude"** gives one answer, from one surface, to a question that names the vendor. It cannot show the spread across surfaces, the competitors, the buyers' real briefs, or which fixes worked elsewhere.
 - **The moat is what compounds across vendors, buyers and surfaces.** Five assets get better with each customer, and none can be built by one vendor: (1) a **library of proven optimizations**, (2) a **catalog of real buyer briefs**, (3) **surface profiles** (how each surface finds, reads and judges vendors), (4) a **category benchmark**, and (5) a **history across model releases**. The first two together are the two-sided flywheel: real briefs make the measurements credible; proven optimizations make agents give buyers better answers; better answers bring more buyers and more briefs.
-- **North star measure: proven lifts.** Optimizations a vendor published that blind reruns, on real buyer briefs and across surfaces, showed moved its standing. It counts the product being used and working, not assessments sold.
+- **North star measure: proven lifts.** Optimizations a vendor published that blind reruns, on briefs written from public sources at first and validated by the vendor later, and across surfaces, showed moved its standing. It counts the product being used and working, not assessments sold.
 - **The biggest risks** are that there is no problem yet that vendors will pay to solve, and that fixes are hard to find, hard to ship or hard to measure. Talking to customers now is the first test, before more building.
 
 ## 1. What we sell: optimizations, with the assessment as the way in
@@ -140,9 +140,11 @@ Risks 2 to 5 are the same question asked four ways: can we show a proven lift? T
 
 ## 7. The north star
 
+Updated 2026-12-20 (Ron, PR 24): real buyer briefs are out of reach until the two-sided part works, so the measure uses briefs written from public sources at first and briefs the vendor has validated for later runs. Validation checks realism only, and a changed brief starts a new baseline.
+
 Ron's north star in the thesis is a mission: every SaaS vendor can see, and steer, how agents find, connect to and trust its product wherever enterprises plan and build. Keep it as written.
 
-**Proposed measure under it: proven lifts.** Optimizations (artifacts we built or recommendations the vendor carried out) that the vendor published, and that blind reruns on real buyer briefs, across surfaces, showed moved its standing at a step of the cycle.
+**Proposed measure under it: proven lifts.** Optimizations (artifacts we built or recommendations the vendor carried out) that the vendor published, and that blind reruns, on briefs written from public sources at first and validated by the vendor later, across surfaces, showed moved its standing at a step of the cycle.
 
 - It counts the product being used and working, which is "steer", not only "see".
 - Each one adds to the proven optimizations and surface profiles, so it tracks the moat.
@@ -157,7 +159,7 @@ Ron's north star in the thesis is a mission: every SaaS vendor can see, and stee
 | Release weeks covered | History |
 | Assessments that lead to an optimization engagement (thesis metric: 3 of 10 within 90 days) | The early commercial gate; stays as the MVP metric |
 
-A suggested line for the thesis, only if Ron wants it: *We know we are winning when vendors publish what our system builds or recommends, and blind reruns on real buyers' briefs, across the surfaces they use, show it moved how agents choose them.*
+A suggested line for the thesis, only if Ron wants it: *We know we are winning when vendors publish what our system builds or recommends, and blind reruns on briefs from public sources and then vendor-validated briefs, across the surfaces they use, show it moved how agents choose them.*
 
 ## 8. What this changes for the earliest demos
 
