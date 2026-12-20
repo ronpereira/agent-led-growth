@@ -59,7 +59,9 @@ test("the v1 case files and stage 1 variants never name Algolia", async () => {
   const algolia = { name: "Algolia", aliases: ["algolia.com", "DocSearch", "InstantSearch", "Agent Studio"] };
   for (const dir of ["v0-prototype", "v1"]) {
     const d = path.join(CASE, "..", dir);
-    for (const f of await readdir(d)) {
+    for (const e of await readdir(d, { recursive: true, withFileTypes: true })) {
+      if (!e.isFile()) continue;
+      const f = path.relative(d, path.join(e.parentPath, e.name));
       if (dir === "v1" && f.startsWith("START-stage")) continue; // later stages are not blind
       const text = await readFile(path.join(d, f), "utf8");
       const blindPart = f === "variants.json" ? JSON.stringify(JSON.parse(text)["1"]) : text;

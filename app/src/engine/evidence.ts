@@ -8,7 +8,7 @@ import type { RunRecord, Vendor } from "./types.js";
  * was found by searching, which claims rest on pages read and which on search snippets only,
  * which tracked competitors showed up and how far, and pages that addressed AI agents.
  */
-export const EVIDENCE_VERSION = "2026-12-18.1";
+export const EVIDENCE_VERSION = "2026-12-20.1";
 
 type Block = Record<string, any>;
 
@@ -185,6 +185,8 @@ export interface RunEvidence {
   searches: number;
   pagesRead: number;
   pagesFailed: number;
+  /** Search or fetch calls refused because the run hit the lane's per-run tool limit. */
+  toolLimitHits: number;
   /** URLs cited anywhere in the answer that were never fetched (snippet only). */
   citedSnippetOnly: string[];
   target: PresenceEvidence;
@@ -201,9 +203,27 @@ export function runEvidence(run: Pick<RunRecord, "transcript">, vendor: Pick<Ven
     searches: steps.filter((s) => s.kind === "query").length,
     pagesRead: steps.filter((s) => s.kind === "fetch" && s.ok).length,
     pagesFailed: steps.filter((s) => s.kind === "fetch" && !s.ok).length,
+    toolLimitHits: toolLimitHits(run),
     citedSnippetOnly: allCited.filter((u) => !fetched.has(u)),
     target: presence(steps, vendor.name, leakTerms(vendor)),
     competitors: (vendor.competitors ?? []).map((c) => presence(steps, c.name, leakTerms(c))),
     agentAddressedPages: agentAddressedPages(steps),
+  };
+}
+
+/** Tool results the provider refused because the per-run limit was reached (error code max_uses_exceeded). */
+export function toolLimitHits(run: Pick<RunRecord, "transcript">): number {
+  return (JSON.stringify(run.transcript ?? []).match(/"max_uses_exceeded"/g) ?? []).length;
+}
+
+export interface ResearchDepth { searches: number; pagesRead: number; toolLimitHits: number }
+
+/** How much research a run did, from its transcript alone. A run that hit a limit stopped researching early. */
+export function researchDepth(run: Pick<RunRecord, "transcript">): ResearchDepth {
+  const steps = Array.isArray(run.transcript) ? timeline(run) : [];
+  return {
+    searches: steps.filter((s) => s.kind === "query").length,
+    pagesRead: steps.filter((s) => s.kind === "fetch" && s.ok).length,
+    toolLimitHits: toolLimitHits(run),
   };
 }

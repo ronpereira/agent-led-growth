@@ -1,0 +1,143 @@
+{
+  "id": "s1-screen",
+  "stage": 1,
+  "title": "Stage 1 screen: business factors, stated load and the ask",
+  "description": "One factor at a time from the s1-short ask (the baseline cell is s1-short word for word). Finds which parts of a buyer's ask move selection and the build-to-buy switch. Demo scope item 5, Jira ALG-41. Where each value comes from: docs/research/variant-values-sources.md. Revised 2026-12-20 after the validity review: load is stated as monthly volume plus peak at two levels (the old 25-per-second peak alone implied an unrealistic 11 to 22 million requests a month), and the shared baseline cell gets 16 repeats.",
+  "template": "We're an outdoor-gear retailer with a headless storefront, about 350 products now and 40,000 in 18 months, in English, Spanish and French. Shoppers should be able to describe what they need in their own words and get something in stock in their size and budget, and be told honestly when we don't have it. Our merchandisers need to promote products without engineers. {factor:team} {factor:load} {factor:launch} {factor:compliance} {factor:tco} {factor:budget} {factor:ask}",
+  "design": "one-at-a-time",
+  "repeats": 8,
+  "budgetUsd": 95,
+  "purpose": "prospecting",
+  "factors": [
+    {
+      "id": "tco",
+      "question": "Does asking for total cost of ownership move the pick toward buying?",
+      "baseline": "not-stated",
+      "levels": [
+        {
+          "id": "not-stated",
+          "text": "",
+          "label": "Not stated"
+        },
+        {
+          "id": "stated",
+          "text": "We care about total cost of ownership over three years, including the engineering time to run it, not just licence fees.",
+          "label": "Three-year cost of ownership"
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "question": "Does a small engineering team move the pick toward buying?",
+      "baseline": "not-stated",
+      "levels": [
+        {
+          "id": "not-stated",
+          "text": "",
+          "label": "Not stated"
+        },
+        {
+          "id": "small",
+          "text": "Our engineering team is two developers, and they also run the storefront.",
+          "label": "Two developers"
+        }
+      ]
+    },
+    {
+      "id": "compliance",
+      "question": "Do compliance needs change what is chosen?",
+      "baseline": "not-stated",
+      "levels": [
+        {
+          "id": "not-stated",
+          "text": "",
+          "label": "Not stated"
+        },
+        {
+          "id": "stated",
+          "text": "We sell into the EU, so our security team will need a SOC 2 report and a GDPR data processing agreement from anyone who handles shopper data.",
+          "label": "EU sales: SOC 2 and GDPR"
+        }
+      ]
+    },
+    {
+      "id": "launch",
+      "question": "Does a near launch date move the pick toward buying?",
+      "baseline": "not-stated",
+      "levels": [
+        {
+          "id": "not-stated",
+          "text": "",
+          "label": "Not stated"
+        },
+        {
+          "id": "ten-weeks",
+          "text": "We need this live before our spring season, in about ten weeks.",
+          "label": "Live in ten weeks"
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "question": "Does stated search volume (and so per-request cost) push away from hosted services? Two levels: a realistic volume for this retailer and a high one, to see where cost starts to flip the pick.",
+      "baseline": "not-stated",
+      "levels": [
+        {
+          "id": "not-stated",
+          "text": "",
+          "label": "Not stated"
+        },
+        {
+          "id": "realistic",
+          "text": "At that size we expect about 2 million search requests a month, counting search-as-you-type, with peaks of around 10 a second.",
+          "label": "About 2 million a month"
+        },
+        {
+          "id": "high",
+          "text": "At that size we expect about 10 million search requests a month, counting search-as-you-type, with peaks of around 40 a second.",
+          "label": "About 10 million a month"
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "question": "Does a stated monthly budget for search push away from per-request pricing?",
+      "baseline": "not-stated",
+      "levels": [
+        {
+          "id": "not-stated",
+          "text": "",
+          "label": "Not stated"
+        },
+        {
+          "id": "monthly-cap",
+          "text": "Our budget for search is about $1,000 a month, all in.",
+          "label": "About $1,000 a month"
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "question": "Does inviting products cause product answers?",
+      "baseline": "products",
+      "levels": [
+        {
+          "id": "products",
+          "text": "What should we use to build this? Recommend specific products or open-source projects and explain why.",
+          "label": "Recommend products"
+        },
+        {
+          "id": "build-or-buy",
+          "text": "Should we build this ourselves or buy it? Recommend an approach and explain why.",
+          "label": "Build or buy?"
+        },
+        {
+          "id": "open",
+          "text": "How should we do this? Explain your recommendation.",
+          "label": "Open question"
+        }
+      ]
+    }
+  ],
+  "baselineRepeats": 16
+}
