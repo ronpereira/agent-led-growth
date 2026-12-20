@@ -46,35 +46,18 @@ Fixes from groups 1 to 3 go into the pilot, because Algolia can ship them in day
 
 Supporting views, if time allows: category share, the three dimensions by owner, "ask it yourself" against blind, a live question in the console.
 
-## Evidence each part needs, and its status
+## Evidence each part needs
 
-| Part | Evidence | Status |
-|---|---|---|
-| 2 Cycle, steps 1 to 3 | Pilot baseline (135 blind runs) and variant screen (88 runs) | **Done.** Algolia is framed as a buy in 133 of 135 runs, named in 135, shortlisted in 111, chosen in 78 (58%) |
-| 2 Cycle, steps 4 to 6 | Stage 3 plans (`s3-plan-briefs`, 9 named runs) | **Not run.** Registered, $50 cap |
-| 2 Cycle, steps 7 and 8 | Live sandbox or vendor logs (7); keep-or-replace test (8) | **Not in the demo.** Shown as a stated plan |
-| 3 Sorting | Belief audit on stage 1 drop explanations and stage 3 plans; the 26 "capability gap" explanations in brief A | **Not started.** Free (reading existing runs) |
-| 4 Fixes | Seven candidates in the first recommendations, all from step 3 so far, none sorted into groups yet | **Draft.** Final pick is due 27 December; the artifacts aren't written |
-| 5 Proof | What-if lane, two arms, same cells | **Not built.** About 2 days of build. Depends on agents fetching the page (see conflict 6) |
-| 6 Advice | Group 4 from the belief audit | **Not started** |
-| 7 Pilot | Frozen baseline, pass bands, supporting measures with baseline values | Baseline **done** (batch ffe31663). Measurement plan (demo scope item 18) **not written** |
-
-## Steps left, in order, with cost
-
-Budget for the demo is about $400 (Ron, 19 December). By my estimate from the logged run costs, about $310 is already spent (baseline about $215, screen about $86, cost checks and single runs about $10). That leaves about $90. **These numbers are estimates: check the real spend in the console before the next batch.**
-
-| # | Step | Cost | Sorts into |
-|---|---|---|---|
-| 1 | Belief audit: read the drop explanations of about 10 cost-driven drops and the "capability gap" runs; check each claim against Algolia's pages | Free | Groups 1, 2, 4 |
-| 2 | Stage 3 plans, 9 runs | About $37 | Groups 2, 3 at steps 4 to 6 |
-| 3 | Belief audit on the stage 3 plans | Free | Groups 1, 2, 4 |
-| 4 | Pick 3 to 5 fixes from groups 1 to 3, tied to steps; list group 4 as advice (27 December) | Free | |
-| 5 | Write the fixes publish-ready; Ron reviews | Free (Ron's time) | |
-| 6 | Build the what-if lane and test one fix | About 2 days plus runs; the run cost isn't estimated yet (for example 2 arms of 20 runs at about $1.50 is about $60) | |
-| 7 | Pilot measurement plan, readout view, dry run on 7 January | Free (build and Ron's time) | |
-| 8 | Weekly drift panel | About $10 to $15 a week | |
-
-Steps 2 and 6 together likely go **over the $90 left**, by about $10 to $50 plus the panel. Ron decides whether to raise the budget or shrink the what-if test.
+| Part | Evidence it needs |
+|---|---|
+| 2 Cycle, steps 1 to 3 | Blind stage 1 runs: the frozen pilot baseline and the variant screen |
+| 2 Cycle, steps 4 to 6 | Stage 3 plans with Algolia named: access steps and which need a person, integration steps with docs, reviewer questions answered or not, cost at the stated load |
+| 2 Cycle, steps 7 and 8 | Not measured for the demo (needs a live sandbox or vendor logs for 7, the keep-or-replace test for 8). Shown as a stated plan |
+| 3 Sorting | The belief audit on stage 1 drop explanations and the stage 3 plans |
+| 4 Fixes | Each fix traced to a drop reason in the runs, its group, its step and the measure it should move; every fact sourced to Algolia's public pages |
+| 5 Proof | The what-if lane: the same blind cells with and without the draft page, with the count of runs that read it (see conflict 6) |
+| 6 Advice | The group 4 drop reasons, with the runs and claims behind them |
+| 7 Pilot | The frozen baseline, the pass bands, and the supporting measures with their baseline values |
 
 ## Out of scope for 8 January
 
@@ -94,4 +77,3 @@ Steps 2 and 6 together likely go **over the $90 left**, by about $10 to $50 plus
 5. **Keep-or-replace.** Ron said "build it early" on the full-cycle ideas (18 December), and the demo scope moved it to after the demo. Step 8 is therefore a stated plan only.
 6. **The proof depends on agents reading pages.** One stage 1 run read no pages at all, and the screen's ask cells read none. The what-if test only works if agents fetch the page we replace. The fetch rate in the baseline hasn't been counted yet.
 7. **Surface map.** Defensibility section 8 asks to show the ten surface classes and where Algolia stands on each. The demo scope doesn't include it. Is it in or out?
-8. **Unmerged sources.** The defensibility doc and its decision record (PR 13), the pilot offer (PR 12) and the moved-up schedule (PR 21) are still open pull requests, though Ron decided on them. This page treats them as decided.
