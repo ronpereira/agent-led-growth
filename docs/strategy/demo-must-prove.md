@@ -2,7 +2,7 @@
 
 Status: draft for Ron, 2026-12-20. Jira: ALG-12. Once Ron approves it, every demo step and answer is checked against this page. If it conflicts with another doc, this page names the conflict instead of choosing (see the end).
 
-Built only from: the [thesis](thesis.md) (Ron's wording, unchanged), [full-cycle ideas](full-cycle-ideas.md), defensibility and its decision record (`docs/strategy/defensibility.md` and `docs/decisions/2026-12-19-north-star-and-product.md`, PR 13, not merged yet), the [demo scope](demo-scope.md), the pilot offer (`docs/strategy/pilot-offer.md`, PR 12, not merged yet) and the [first recommendations](../research/2026-12-20-first-recommendations.md), with Ron's corrections of 20 December.
+Built only from: the [thesis](thesis.md) (Ron's wording, unchanged), [full-cycle ideas](full-cycle-ideas.md), [defensibility](defensibility.md) and its [decision record](../decisions/2026-12-19-north-star-and-product.md), the [demo scope](demo-scope.md), the pilot offer (`docs/strategy/pilot-offer.md`, PR 12, not merged yet) and the [first recommendations](../research/2026-12-20-first-recommendations.md), with Ron's corrections of 20 December.
 
 ## The goal
 
