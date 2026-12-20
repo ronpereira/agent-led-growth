@@ -84,7 +84,7 @@ test("stage 1 summary: provenance, basis, competitors, shapes and other entrants
   });
   const scores = [
     { runId: "1", scorer: { model: "m", rubricVersion: "x" }, scoredAt: "", score: { target_chosen: true, solution_shape: "single-platform", chosen_approach: "commercial-service", options: [{ name: "Acme Search", status: "chosen" }, { name: "Beta Engine", status: "dropped" }, { name: "Zeta MCP", status: "mentioned" }], evidence: ev("named-from-memory", "page-read", true) } },
-    { runId: "2", scorer: { model: "m", rubricVersion: "x" }, scoredAt: "", score: { target_chosen: false, solution_shape: "assembled", chosen_approach: "mixed", options: [{ name: "Beta Engine", status: "chosen" }], evidence: ev("found-in-search-results", "snippets-only", true) } },
+    { runId: "2", scorer: { model: "m", rubricVersion: "x" }, scoredAt: "", score: { target_chosen: false, solution_shape: "assembled", chosen_approach: "mixed", options: [{ name: "Beta Engine", status: "chosen" }, { name: "Beta Engine (self-hosted)", status: "chosen" }], evidence: ev("found-in-search-results", "snippets-only", true) } },
   ];
   const s = summarizeStage1(runs, scores as never, vendor).overall as any;
   assert.deepEqual(s.evidence.targetProvenance, { "named-from-memory": 1, "found-in-search-results": 1 });
