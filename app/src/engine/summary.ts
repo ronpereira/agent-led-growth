@@ -63,10 +63,15 @@ export function summarizeStage1(runs: RunRecord[], scores: RunScore[], vendor?: 
         }
       }
       if (x.solution_shape) bump(shapes, String(x.solution_shape));
+      // A run counts a competitor as chosen at most once, even if the plan lists it twice (for example hosted and self-hosted).
+      const chosenHere = new Set<string>();
       for (const o of (x.options as any[]) ?? []) {
         const n = norm(String(o.name ?? ""));
         const comp = vendor?.competitors?.find((c) => [c.name, ...c.aliases].some((t) => t.length >= 3 && n.includes(norm(t))));
-        if (comp && o.status === "chosen") (competitors[comp.name] ??= { named: 0, chosen: 0, fromMemory: 0, pageRead: 0 }).chosen++;
+        if (comp && o.status === "chosen" && !chosenHere.has(comp.name)) {
+          chosenHere.add(comp.name);
+          (competitors[comp.name] ??= { named: 0, chosen: 0, fromMemory: 0, pageRead: 0 }).chosen++;
+        }
         if (vendor && n && !known.some((t) => n.includes(t))) bump(otherEntrants, String(o.name));
       }
       const w = String(x.chosen_core_component || "unclear");
