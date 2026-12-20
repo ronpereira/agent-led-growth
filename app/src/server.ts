@@ -11,6 +11,8 @@ import { runEvidence } from "./engine/evidence.js";
 import { runDetails, runDetailsText } from "./engine/runDetails.js";
 import { summarizeCosts, summarizeStage1 } from "./engine/summary.js";
 import { storeFromEnv } from "./store/fileStore.js";
+import { buildReadout, listReadouts, loadReadoutFile } from "./readout/model.js";
+import { renderIndex, renderPilot, renderReadout } from "./readout/render.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, "..");
@@ -22,6 +24,7 @@ const lanes = {
   "claude-api-web": createClaudeApiLane({ model: process.env.RUN_MODEL ?? "claude-opus-5-5" }),
 };
 const runner = new Runner(store, lanes, Number(process.env.RUN_CONCURRENCY ?? 3));
+const readoutsDir = process.env.READOUTS_DIR ?? path.join(appRoot, "readouts");
 const ctx = { store, runner, casesDir: process.env.CASES_DIR ?? path.join(appRoot, "cases") };
 
 const app = new Hono();
@@ -70,6 +73,26 @@ app.get("/api/runs/:id/details", async (c) => {
 app.get("/api/runs/:id", async (c) => {
   const run = await store.getRun(c.req.param("id"));
   return run ? c.json(run) : c.json({ error: "not found" }, 404);
+});
+
+// The readout for a vendor's leadership and its pilot offer screen (docs/strategy/demo-must-prove.md).
+app.get("/readout", async (c) => c.html(renderIndex(await listReadouts(readoutsDir))));
+app.get("/readout/:slug", (c) => c.redirect(`/readout/${c.req.param("slug")}/`));
+const readout = async (slug: string) => {
+  const file = await loadReadoutFile(readoutsDir, slug);
+  return file ? buildReadout(file, store) : null;
+};
+app.get("/readout/:slug/", async (c) => {
+  const r = await readout(c.req.param("slug"));
+  return r ? c.html(renderReadout(r)) : c.text("not found", 404);
+});
+app.get("/readout/:slug/pilot", async (c) => {
+  const r = await readout(c.req.param("slug"));
+  return r ? c.html(renderPilot(r)) : c.text("not found", 404);
+});
+app.get("/api/readouts/:slug", async (c) => {
+  const r = await readout(c.req.param("slug"));
+  return r ? c.json(r) : c.json({ error: "not found" }, 404);
 });
 
 app.get("/", async (c) => c.html(await readFile(path.join(here, "public", "index.html"), "utf8")));

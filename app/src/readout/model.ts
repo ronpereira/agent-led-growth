@@ -1,0 +1,244 @@
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import { z } from "zod";
+import { wilson, type Interval } from "../engine/analysis.js";
+import type { RunRecord, Vendor } from "../engine/types.js";
+import type { RunScore, Store } from "../store/store.js";
+
+/**
+ * The readout for a vendor's leadership, in the order set by docs/strategy/demo-must-prove.md:
+ * frame, fixes on the cycle, proof, evidence across the cycle, advice for leadership, pilot offer.
+ *
+ * Content lives in a JSON file per readout (app/readouts/<slug>.json), outside the case folders so
+ * no lane can see a vendor's name. Every part that waits on results has a `status`; while it is
+ * "pending" the view shows what is missing instead of numbers. Steps 1 to 3 of the cycle can be
+ * computed live from the frozen baseline batch, and fall back to the snapshot in the file.
+ */
+
+export const STEPS = ["frame", "discover", "evaluate", "trial", "integrate", "approve", "operate", "renew"] as const;
+export type StepId = (typeof STEPS)[number];
+
+export const STEP_INFO: Record<StepId, { n: number; name: string; question: string }> = {
+  frame: { n: 1, name: "Frame", question: "Build, buy or open source?" },
+  discover: { n: 2, name: "Discover", question: "Which products fit?" },
+  evaluate: { n: 3, name: "Evaluate", question: "Which fits best, at what cost and risk?" },
+  trial: { n: 4, name: "Trial", question: "Can I try it without a person?" },
+  integrate: { n: 5, name: "Integrate", question: "Does it work with the rest?" },
+  approve: { n: 6, name: "Approve", question: "Will security, legal and procurement accept it?" },
+  operate: { n: 7, name: "Operate", question: "Does it keep working when agents call it?" },
+  renew: { n: 8, name: "Renew", question: "Is it kept when the solution changes?" },
+};
+
+/** The four groups every drop reason is sorted into (demo-must-prove.md). Groups 1 to 3 are pilot fixes; group 4 is advice. */
+export const GROUPS = {
+  1: { name: "Agents are wrong", fix: "A page that sets the record straight" },
+  2: { name: "Agents can't find it or work it out", fix: "A page or doc the agent can read" },
+  3: { name: "A person is in the way", fix: "A self-serve path or published terms" },
+  4: { name: "Agents are right: a real gap", fix: "Advice for leadership, not a page" },
+} as const;
+
+const Status = z.enum(["pending", "ready"]);
+const Step = z.enum(STEPS);
+const Count = z.object({ count: z.number().int().min(0), of: z.number().int().min(0) });
+const Source = z.object({ label: z.string(), url: z.string().url().optional() });
+
+const Fix = z.object({
+  id: z.string(),
+  title: z.string(),
+  step: Step,
+  group: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  /** How often agents drop the vendor at this step for this reason. */
+  howOften: Count,
+  agentReason: z.string().describe("The agent's reason, in its own words where possible."),
+  whatToPublish: z.string(),
+  measure: z.string(),
+  baseline: Count.optional(),
+  target: z.string().optional(),
+  rerunDate: z.string().optional(),
+  sources: z.array(Source).default([]),
+});
+export type Fix = z.infer<typeof Fix>;
+
+const CycleStep = z.object({
+  step: Step,
+  /** measured: counts from runs; pending: runs not in yet; stated-plan: not measured for this demo. */
+  status: z.enum(["measured", "pending", "stated-plan"]),
+  reached: Count.optional(),
+  reachedLabel: z.string().optional(),
+  drops: Count.optional(),
+  topReasons: z.array(z.object({ reason: z.string(), count: z.number().int() })).default([]),
+  note: z.string().optional(),
+  source: z.string().optional(),
+});
+export type CycleStep = z.infer<typeof CycleStep>;
+
+export const ReadoutFile = z.object({
+  slug: z.string(),
+  vendorName: z.string(),
+  title: z.string(),
+  callDate: z.string(),
+  preparedBy: z.string(),
+  /** Shown as a banner on every page, for example for the layout sample. */
+  banner: z.string().optional(),
+  frame: z.object({ headline: z.string(), points: z.array(z.string()), method: z.array(z.string()) }),
+  /** The frozen baseline batch. When its runs are in the store, steps 1 to 3 are computed from them. */
+  baseline: z.object({ batchId: z.string(), label: z.string() }).optional(),
+  cycle: z.array(CycleStep),
+  fixes: z.object({ status: Status, note: z.string().optional(), items: z.array(Fix).default([]) }),
+  proof: z.object({
+    status: Status,
+    note: z.string().optional(),
+    fixId: z.string().optional(),
+    cells: z.string().optional(),
+    without: Count.optional(),
+    with: Count.optional(),
+    /** How many runs on the "with" side actually opened the draft page. */
+    readThePage: Count.optional(),
+    measure: z.string().optional(),
+    reading: z.string().optional(),
+  }),
+  beliefAudit: z.object({
+    status: Status,
+    note: z.string().optional(),
+    right: z.number().int().optional(),
+    wrong: z.number().int().optional(),
+    stale: z.number().int().optional(),
+    unverifiable: z.number().int().optional(),
+    examples: z.array(z.object({ claim: z.string(), verdict: z.enum(["right", "wrong", "stale", "unverifiable"]), source: Source.optional() })).default([]),
+  }),
+  advice: z.object({
+    status: Status,
+    note: z.string().optional(),
+    items: z.array(z.object({ title: z.string(), step: Step, owner: z.string(), evidence: z.string(), suggestion: z.string() })).default([]),
+  }),
+  pilot: z.object({
+    monthlyFee: z.number(),
+    publishWithinWeeks: z.number().int(),
+    rerunWeeks: z.number().int(),
+    vendorSigner: z.string().optional(),
+    vendorPublisher: z.string().optional(),
+  }),
+});
+export type ReadoutFile = z.infer<typeof ReadoutFile>;
+
+export interface Readout extends ReadoutFile {
+  /** Where steps 1 to 3 came from: the live batch, or the snapshot written in the file. */
+  cycleSource: { kind: "live" | "snapshot"; runs?: number; note: string };
+  /** Shares with intervals for the measured steps, keyed by step. */
+  intervals: Partial<Record<StepId, Interval>>;
+}
+
+export async function listReadouts(dir: string): Promise<string[]> {
+  try {
+    return (await readdir(dir)).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
+  } catch {
+    return [];
+  }
+}
+
+export async function loadReadoutFile(dir: string, slug: string): Promise<ReadoutFile | null> {
+  if (!/^[a-z0-9-]+$/.test(slug)) return null;
+  let raw: string;
+  try {
+    raw = await readFile(path.join(dir, `${slug}.json`), "utf8");
+  } catch {
+    return null;
+  }
+  return ReadoutFile.parse(JSON.parse(raw));
+}
+
+const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+function findVendor(vendors: Vendor[], name: string) {
+  const n = norm(name);
+  return vendors.find((v) => norm(v.name) === n || v.aliases.some((a) => norm(a) === n)) ?? null;
+}
+
+/**
+ * Steps 1 to 3 from the baseline batch: completed, blind, scored stage 1 runs only.
+ * Frame: the plan buys a service for the core. Discover: the vendor is named. Evaluate: chosen.
+ */
+export function baselineSteps(runs: RunRecord[], scores: RunScore[], batchId: string) {
+  const byId = new Map(scores.map((s) => [s.runId, s.score as Record<string, any>]));
+  const counted = runs.filter((r) => r.batchId === batchId && r.stage === 1 && r.blindness === "blind" && r.status === "completed" && byId.has(r.id));
+  const s = counted.map((r) => byId.get(r.id)!);
+  const n = s.length;
+  const buys = s.filter((x) => (x.core_approach ?? x.chosen_approach) === "commercial-service");
+  const named = s.filter((x) => x.target_named === true);
+  const shortlisted = s.filter((x) => x.target_shortlisted === true);
+  const chosen = s.filter((x) => x.target_chosen === true);
+  const reasons = (xs: Record<string, any>[]) => {
+    const o: Record<string, number> = {};
+    for (const x of xs) for (const d of (x.target_drop_reasons as string[]) ?? []) if (d !== "not-considered") o[d] = (o[d] ?? 0) + 1;
+    return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([reason, count]) => ({ reason, count }));
+  };
+  const steps: CycleStep[] = [
+    { step: "frame", status: "measured", reached: { count: buys.length, of: n }, reachedLabel: "plans buy a service for the core", drops: { count: n - buys.length, of: n }, topReasons: [] },
+    { step: "discover", status: "measured", reached: { count: named.length, of: n }, reachedLabel: "runs name the vendor", drops: { count: n - named.length, of: n }, topReasons: [] },
+    {
+      step: "evaluate",
+      status: "measured",
+      reached: { count: chosen.length, of: n },
+      reachedLabel: `runs choose the vendor (shortlisted in ${shortlisted.length})`,
+      drops: { count: named.length - chosen.length, of: named.length },
+      topReasons: reasons(named.filter((x) => x.target_chosen !== true)),
+    },
+  ];
+  return { runs: n, steps, intervals: { frame: wilson(buys.length, n), discover: wilson(named.length, n), evaluate: wilson(chosen.length, n) } };
+}
+
+/** Merge the file with live baseline numbers when the store has them. Never throws on store trouble. */
+export async function buildReadout(file: ReadoutFile, store?: Store): Promise<Readout> {
+  const snapshotIntervals = Object.fromEntries(
+    file.cycle.filter((c) => c.status === "measured" && c.reached).map((c) => [c.step, wilson(c.reached!.count, c.reached!.of)]),
+  ) as Partial<Record<StepId, Interval>>;
+  const snapshot: Readout = {
+    ...file,
+    cycleSource: { kind: "snapshot", note: "Numbers as written in the readout file." },
+    intervals: snapshotIntervals,
+  };
+  if (!store || !file.baseline) return snapshot;
+  try {
+    const vendor = findVendor(await store.listVendors(), file.vendorName);
+    if (!vendor) return snapshot;
+    const runs = (await store.listRuns({ vendorId: vendor.id, stage: 1 })).filter((r) => r.batchId === file.baseline!.batchId);
+    if (!runs.length) return snapshot;
+    const live = baselineSteps(runs, await store.listScores(runs.map((r) => r.id)), file.baseline.batchId);
+    if (!live.runs) return snapshot;
+    const cycle = file.cycle.map((c) => {
+      const l = live.steps.find((x) => x.step === c.step);
+      return l ? { ...l, note: c.note, source: file.baseline!.label } : c;
+    });
+    return {
+      ...file,
+      cycle,
+      cycleSource: { kind: "live", runs: live.runs, note: `Steps 1 to 3 computed from ${live.runs} scored runs of ${file.baseline.label}.` },
+      intervals: { ...snapshotIntervals, ...live.intervals },
+    };
+  } catch (err) {
+    console.error("readout: live baseline unavailable", err);
+    return { ...snapshot, cycleSource: { kind: "snapshot", note: "The results store could not be read, so these are the numbers written in the readout file." } };
+  }
+}
+
+/** Checks a readout against the demo rules before it is shown. Returns problems in plain words. */
+export function checkReadout(r: ReadoutFile): string[] {
+  const out: string[] = [];
+  const seen = new Set(r.cycle.map((c) => c.step));
+  for (const s of STEPS) if (!seen.has(s)) out.push(`The cycle is missing step ${STEP_INFO[s].n} (${STEP_INFO[s].name}).`);
+  for (const c of r.cycle) {
+    if ((c.step === "operate" || c.step === "renew") && c.status !== "stated-plan") out.push(`Step ${STEP_INFO[c.step].n} is a stated plan for this demo, not a measurement.`);
+  }
+  if (r.fixes.status === "ready") {
+    const n = r.fixes.items.length;
+    if (n < 3 || n > 5) out.push(`The demo shows 3 to 5 fixes; this readout has ${n}.`);
+    if (new Set(r.fixes.items.map((f) => f.step)).size < 2) out.push("The fixes should cover more than one step of the cycle.");
+    for (const f of r.fixes.items) {
+      if (!f.sources.length) out.push(`Fix "${f.title}" has no sources on the vendor's public pages.`);
+      if (!f.baseline || !f.target) out.push(`Fix "${f.title}" needs a baseline and a written target for the pilot.`);
+    }
+  }
+  if (r.proof.status === "ready" && !r.proof.readThePage) out.push("The proof must say how many runs actually read the page.");
+  if (r.proof.status === "ready" && r.proof.fixId && !r.fixes.items.some((f) => f.id === r.proof.fixId)) out.push("The proof names a fix that isn't in the list.");
+  return out;
+}

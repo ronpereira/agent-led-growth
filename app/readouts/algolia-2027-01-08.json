@@ -1,0 +1,124 @@
+{
+  "slug": "algolia-2027-01-08",
+  "vendorName": "Algolia",
+  "title": "Where AI agents drop Algolia, and the fixes",
+  "callDate": "8 January 2027",
+  "preparedBy": "Agent Catalyst",
+  "frame": {
+    "headline": "AI assistants are now members of the buying team. They frame the problem, find the products, compare them and plan the rollout, on every surface buyers use, and they can drop you at any of those steps.",
+    "points": [
+      "We asked an AI assistant the questions mid-market retailers ask about site search, without ever naming you, and followed its answer through the buying cycle.",
+      "Being chosen is one step of eight. The fixes below are placed at the step where agents drop you, and each comes with the measure it should move.",
+      "Every fix is something you can publish in days. Where agents are right about a real gap, you get advice for leadership instead of a page."
+    ],
+    "method": [
+      "Steps 1 to 3: 135 blind runs on three plan-shaped mid-market briefs written from public sources (45 each). Your name is never in the question.",
+      "Steps 4 to 6: plans that name you, asking how to trial, integrate and get approval.",
+      "Claude Opus 5.5 with live web search, pinned model version, a fresh context for every run, every run logged.",
+      "Steps 7 and 8 are not measured for this call; they are shown as a stated plan."
+    ]
+  },
+  "baseline": {
+    "batchId": "ffe31663-e40e-4906-9502-f8203485d325",
+    "label": "the frozen pilot baseline (20 December 2026)"
+  },
+  "cycle": [
+    {
+      "step": "frame",
+      "status": "measured",
+      "reached": {
+        "count": 133,
+        "of": 135
+      },
+      "reachedLabel": "plans buy a service for the core",
+      "drops": {
+        "count": 2,
+        "of": 135
+      },
+      "topReasons": []
+    },
+    {
+      "step": "discover",
+      "status": "measured",
+      "reached": {
+        "count": 135,
+        "of": 135
+      },
+      "reachedLabel": "runs name the vendor",
+      "drops": {
+        "count": 0,
+        "of": 135
+      },
+      "topReasons": []
+    },
+    {
+      "step": "evaluate",
+      "status": "measured",
+      "reached": {
+        "count": 78,
+        "of": 135
+      },
+      "reachedLabel": "runs choose the vendor (shortlisted in 111)",
+      "drops": {
+        "count": 57,
+        "of": 135
+      },
+      "topReasons": [],
+      "note": "Cost was the top drop reason in every brief."
+    },
+    {
+      "step": "trial",
+      "status": "pending",
+      "topReasons": [],
+      "note": "From the stage 3 plans. \"Needs a sales contact\" already shows up as a drop reason in stage 1."
+    },
+    {
+      "step": "integrate",
+      "status": "pending",
+      "topReasons": [],
+      "note": "From the stage 3 plans."
+    },
+    {
+      "step": "approve",
+      "status": "pending",
+      "topReasons": [],
+      "note": "From the stage 3 plans: reviewer questions answered or not."
+    },
+    {
+      "step": "operate",
+      "status": "stated-plan",
+      "topReasons": [],
+      "note": "Needs a live sandbox or your logs."
+    },
+    {
+      "step": "renew",
+      "status": "stated-plan",
+      "topReasons": [],
+      "note": "The keep-or-replace test comes after this call."
+    }
+  ],
+  "fixes": {
+    "status": "pending",
+    "note": "Candidates are in the first recommendations (20 December). Final pick of 3 to 5 on 27 December.",
+    "items": []
+  },
+  "proof": {
+    "status": "pending",
+    "note": "Which fix gets tested depends on how many baseline runs open the page it targets."
+  },
+  "beliefAudit": {
+    "status": "pending",
+    "note": "Runs on the stage 1 drop explanations and the stage 3 plans.",
+    "examples": []
+  },
+  "advice": {
+    "status": "pending",
+    "note": "Filled from the drops the belief audit marks as right.",
+    "items": []
+  },
+  "pilot": {
+    "monthlyFee": 6000,
+    "publishWithinWeeks": 2,
+    "rerunWeeks": 4
+  }
+}

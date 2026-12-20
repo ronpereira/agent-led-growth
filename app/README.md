@@ -67,6 +67,16 @@ The first experiment is `outdoor-gear-search/v1/experiments/s1-screen.json`: the
 
 The pilot baseline is `outdoor-gear-search/v1/experiments/pilot-baseline.json`: three short, plan-shaped briefs for a mid-market retailer (search that understands shoppers, a growing catalog run by merchandisers, a shopping assistant), 45 blind runs each, 135 in all, purpose full, $300 budget. It is the frozen measurement the pay-on-results pilot is judged on: after the vendor publishes, exactly this file is run again. Sources for each value: `docs/research/variant-values-sources.md`.
 
+## Readout and pilot offer screen
+
+The view shown to a vendor's leadership on the call, in the order set by [`docs/strategy/demo-must-prove.md`](../docs/strategy/demo-must-prove.md): the frame, the fixes placed on the eight-step cycle, the proof (one fix tested with and without, labelled simulated, with how many runs read the page), the evidence across the whole cycle with the belief audit, advice for leadership, and the pilot offer last (option C from [`pilot-offer.md`](../docs/strategy/pilot-offer.md): proven lifts fix by fix, one proven fix is a pass, plus the standing ledger).
+
+- Open `/readout` for the list, `/readout/<slug>/` for a readout, `/readout/<slug>/pilot` for the pilot offer on its own, `/api/readouts/<slug>` for the data. "Export to PDF" prints one section per landscape A4 page.
+- Content lives in `readouts/<slug>.json`, outside `cases/` so no lane sees a vendor's name. Each part that waits on results has `status: "pending"` and shows what it is waiting on; set it to `"ready"` and fill the fields to drop the results in. Steps 4 to 8 work the same way per step (`measured`, `pending`, `stated-plan`).
+- Steps 1 to 3 are computed live from the frozen baseline batch named in `baseline.batchId` when its scored runs are in the store, and fall back to the numbers in the file.
+- Every view checks the readout against the demo rules (3 to 5 fixes, more than one step, every fix sourced with a baseline and target, steps 7 and 8 a stated plan, the proof says how many runs read the page) and lists any problem at the top of the screen. Problems are not printed.
+- `readouts/layout-sample.json` fills every part with invented values under a banner, to review the layout before results are in.
+
 ## Not built yet
 
-Paraphrases per cell (designed, not built), workspace lane (the case is plan-only, so it would get only the brief files), readout view and export, Railway background worker (runs execute inside the web process for now), vendor-facing view.
+Paraphrases per cell (designed, not built), workspace lane (the case is plan-only, so it would get only the brief files), Railway background worker (runs execute inside the web process for now), vendor-facing view.

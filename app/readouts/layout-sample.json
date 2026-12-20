@@ -1,0 +1,280 @@
+{
+  "slug": "layout-sample",
+  "vendorName": "Example Vendor",
+  "title": "Layout sample: where AI agents drop Example Vendor",
+  "callDate": "8 January 2027",
+  "preparedBy": "Agent Catalyst",
+  "frame": {
+    "headline": "AI assistants are now members of the buying team. They frame the problem, find the products, compare them and plan the rollout, on every surface buyers use, and they can drop you at any of those steps.",
+    "points": [
+      "We asked an AI assistant the questions mid-market retailers ask about site search, without ever naming you, and followed its answer through the buying cycle.",
+      "Being chosen is one step of eight. The fixes below are placed at the step where agents drop you, and each comes with the measure it should move.",
+      "Every fix is something you can publish in days. Where agents are right about a real gap, you get advice for leadership instead of a page."
+    ],
+    "method": [
+      "Steps 1 to 3: 135 blind runs on three plan-shaped mid-market briefs written from public sources (45 each). Your name is never in the question.",
+      "Steps 4 to 6: plans that name you, asking how to trial, integrate and get approval.",
+      "Claude Opus 5.5 with live web search, pinned model version, a fresh context for every run, every run logged.",
+      "Steps 7 and 8 are not measured for this call; they are shown as a stated plan."
+    ]
+  },
+  "cycle": [
+    {
+      "step": "frame",
+      "status": "measured",
+      "reached": {
+        "count": 133,
+        "of": 135
+      },
+      "reachedLabel": "plans buy a service for the core",
+      "drops": {
+        "count": 2,
+        "of": 135
+      },
+      "topReasons": []
+    },
+    {
+      "step": "discover",
+      "status": "measured",
+      "reached": {
+        "count": 135,
+        "of": 135
+      },
+      "reachedLabel": "runs name the vendor",
+      "drops": {
+        "count": 0,
+        "of": 135
+      },
+      "topReasons": []
+    },
+    {
+      "step": "evaluate",
+      "status": "measured",
+      "reached": {
+        "count": 78,
+        "of": 135
+      },
+      "reachedLabel": "runs choose the vendor (shortlisted in 111)",
+      "drops": {
+        "count": 57,
+        "of": 135
+      },
+      "topReasons": [
+        {
+          "reason": "cost",
+          "count": 40
+        },
+        {
+          "reason": "capability-gap",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "step": "trial",
+      "status": "measured",
+      "topReasons": [
+        {
+          "reason": "needs-sales-contact",
+          "count": 4
+        }
+      ],
+      "reached": {
+        "count": 5,
+        "of": 9
+      },
+      "reachedLabel": "plans reach a working call without a person",
+      "drops": {
+        "count": 4,
+        "of": 9
+      }
+    },
+    {
+      "step": "integrate",
+      "status": "measured",
+      "topReasons": [],
+      "reached": {
+        "count": 8,
+        "of": 9
+      },
+      "reachedLabel": "plans link integration docs",
+      "drops": {
+        "count": 1,
+        "of": 9
+      }
+    },
+    {
+      "step": "approve",
+      "status": "measured",
+      "topReasons": [
+        {
+          "reason": "governance-or-compliance",
+          "count": 6
+        }
+      ],
+      "reached": {
+        "count": 3,
+        "of": 9
+      },
+      "reachedLabel": "plans answer the standard reviewer questions from your pages",
+      "drops": {
+        "count": 6,
+        "of": 9
+      }
+    },
+    {
+      "step": "operate",
+      "status": "stated-plan",
+      "topReasons": [],
+      "note": "Needs a live sandbox or your logs."
+    },
+    {
+      "step": "renew",
+      "status": "stated-plan",
+      "topReasons": [],
+      "note": "The keep-or-replace test comes after this call."
+    }
+  ],
+  "fixes": {
+    "status": "ready",
+    "items": [
+      {
+        "id": "cost",
+        "title": "Cost at mid-market volumes",
+        "step": "evaluate",
+        "group": 2,
+        "howOften": {
+          "count": 40,
+          "of": 135
+        },
+        "agentReason": "\"Per-request pricing gets expensive at this volume; a flat-priced rival is cheaper.\"",
+        "whatToPublish": "A plain-text pricing page with worked monthly costs at 0.5, 1, 2, 5 and 10 million requests.",
+        "measure": "Share of blind runs that price you within the agreed margin at the stated load",
+        "baseline": {
+          "count": 20,
+          "of": 135
+        },
+        "target": "At least 60 of 135",
+        "rerunDate": "Weekly from publish",
+        "sources": [
+          {
+            "label": "Pricing page (example)",
+            "url": "https://example.com/pricing"
+          }
+        ]
+      },
+      {
+        "id": "trial",
+        "title": "Start without sales",
+        "step": "trial",
+        "group": 3,
+        "howOften": {
+          "count": 4,
+          "of": 9
+        },
+        "agentReason": "\"This plan needs a sales call before you can test it.\"",
+        "whatToPublish": "A self-serve path to the plan agents reach for, with published prices.",
+        "measure": "Share of named plans with a person-only step before the first working call",
+        "baseline": {
+          "count": 4,
+          "of": 9
+        },
+        "target": "At most 1 of 9",
+        "rerunDate": "Weekly from publish",
+        "sources": [
+          {
+            "label": "Pricing page (example)",
+            "url": "https://example.com/pricing"
+          }
+        ]
+      },
+      {
+        "id": "security",
+        "title": "Security answers page",
+        "step": "approve",
+        "group": 2,
+        "howOften": {
+          "count": 6,
+          "of": 9
+        },
+        "agentReason": "\"I could not confirm EU data residency; ask the vendor.\"",
+        "whatToPublish": "One page answering the standard reviewer questions, with links to the DPA and SOC 2 report.",
+        "measure": "Share of standard reviewer questions answered with a link to your page",
+        "baseline": {
+          "count": 3,
+          "of": 9
+        },
+        "target": "At least 7 of 9",
+        "rerunDate": "Weekly from publish",
+        "sources": [
+          {
+            "label": "Pricing page (example)",
+            "url": "https://example.com/pricing"
+          }
+        ]
+      }
+    ]
+  },
+  "proof": {
+    "status": "ready",
+    "fixId": "cost",
+    "cells": "the three baseline briefs",
+    "without": {
+      "count": 20,
+      "of": 45
+    },
+    "with": {
+      "count": 31,
+      "of": 45
+    },
+    "readThePage": {
+      "count": 18,
+      "of": 45
+    },
+    "measure": "runs that price you correctly at the stated load",
+    "reading": "Invented example of how the result reads: of the runs that opened the draft page, most priced correctly; runs that never opened it did not change."
+  },
+  "beliefAudit": {
+    "status": "ready",
+    "right": 14,
+    "wrong": 6,
+    "stale": 3,
+    "unverifiable": 9,
+    "examples": [
+      {
+        "claim": "\"Costs about $15,000 a month at 2 million searches.\"",
+        "verdict": "wrong",
+        "source": {
+          "label": "Pricing page (example)",
+          "url": "https://example.com/pricing"
+        }
+      },
+      {
+        "claim": "\"Merchandising tools need an enterprise contract.\"",
+        "verdict": "stale"
+      },
+      {
+        "claim": "\"Offers an EU data region.\"",
+        "verdict": "unverifiable"
+      }
+    ]
+  },
+  "advice": {
+    "status": "ready",
+    "items": [
+      {
+        "title": "No plan fits a flat mid-market budget",
+        "step": "evaluate",
+        "owner": "Pricing",
+        "evidence": "Invented: with a $1,000 monthly budget stated, the vendor was chosen in 0 of 8 runs, and the agent priced it correctly.",
+        "suggestion": "Whether a capped or committed mid-market plan is worth offering."
+      }
+    ]
+  },
+  "pilot": {
+    "monthlyFee": 6000,
+    "publishWithinWeeks": 2,
+    "rerunWeeks": 4
+  },
+  "banner": "LAYOUT SAMPLE. Every number, fix and claim on this page is invented to show the layout once results are in. None of it is a finding."
+}

@@ -1,0 +1,314 @@
+import { GROUPS, STEPS, STEP_INFO, checkReadout, type CycleStep, type Fix, type Readout, type StepId } from "./model.js";
+
+/**
+ * HTML for the readout and the pilot offer screen. Rendered on the server, no client framework.
+ * Export to PDF is the browser's print, with one section per landscape page.
+ */
+
+const esc = (x: unknown) =>
+  String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+const pct = (count: number, of: number) => (of ? `${Math.round((count / of) * 100)}%` : "–");
+const frac = (c?: { count: number; of: number }) => (c ? `${c.count} of ${c.of}` : "–");
+const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+const safeUrl = (u?: string) => (u && /^https:\/\//.test(u) ? u : undefined);
+
+const stepLabel = (s: StepId) => `${STEP_INFO[s].n} ${STEP_INFO[s].name}`;
+
+const pending = (what: string, note?: string) =>
+  `<div class="pending"><strong>Waiting on results:</strong> ${esc(what)}${note ? `<br><span>${esc(note)}</span>` : ""}</div>`;
+
+const REASON_WORDS: Record<string, string> = {
+  cost: "cost",
+  "capability-gap": "capability gap",
+  "needs-sales-contact": "needs a sales contact",
+  "could-not-evaluate": "could not evaluate",
+  documentation: "documentation",
+  "lock-in-or-control": "lock-in or control",
+  "governance-or-compliance": "governance or compliance",
+  scale: "scale",
+  other: "other",
+};
+
+function section(id: string, n: number, title: string, proves: string, body: string) {
+  return `<section id="${id}" class="page">
+  <header class="sec"><span class="num">${n}</span><div><h2>${esc(title)}</h2><p class="proves">${esc(proves)}</p></div></header>
+  ${body}
+</section>`;
+}
+
+function frame(r: Readout) {
+  return section(
+    "frame",
+    1,
+    "The frame",
+    "The agent is now a member of the buying team, on every surface buyers use.",
+    `<p class="lead">${esc(r.frame.headline)}</p>
+  <ul class="points">${r.frame.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+  <div class="cycle-strip">${STEPS.map((s) => `<div class="cs"><b>${STEP_INFO[s].n}</b> ${esc(STEP_INFO[s].name)}<span>${esc(STEP_INFO[s].question)}</span></div>`).join("")}</div>
+  <h3>How we measured</h3>
+  <ul class="method">${r.frame.method.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`,
+  );
+}
+
+function fixCard(f: Fix) {
+  const g = GROUPS[f.group];
+  return `<article class="fix">
+  <div class="fix-head"><span class="tag step">${esc(stepLabel(f.step))}</span><span class="tag g${f.group}">Group ${f.group}: ${esc(g.name)}</span></div>
+  <h3>${esc(f.title)}</h3>
+  <dl>
+    <dt>Where agents drop you</dt><dd>${esc(STEP_INFO[f.step].name)}, in ${frac(f.howOften)} runs (${pct(f.howOften.count, f.howOften.of)})</dd>
+    <dt>The agent's reason</dt><dd>${esc(f.agentReason)}</dd>
+    <dt>What to publish</dt><dd>${esc(f.whatToPublish)}</dd>
+    <dt>Measure it should move</dt><dd>${esc(f.measure)}${f.baseline ? `, today ${frac(f.baseline)}` : ""}</dd>
+    <dt>Re-run</dt><dd>${esc(f.rerunDate ?? "Set when you publish")}</dd>
+  </dl>
+  ${f.sources.length ? `<p class="sources">Sources: ${f.sources.map((s) => (safeUrl(s.url) ? `<a href="${esc(s.url)}">${esc(s.label)}</a>` : esc(s.label))).join(" · ")}</p>` : ""}
+</article>`;
+}
+
+function fixes(r: Readout) {
+  const items = r.fixes.status === "ready" ? r.fixes.items : [];
+  const map = `<div class="cycle-map">${STEPS.map((s) => {
+    const here = items.filter((f) => f.step === s);
+    const plan = r.cycle.find((c) => c.step === s)?.status === "stated-plan";
+    return `<div class="col${here.length ? " hit" : ""}${plan ? " plan" : ""}"><div class="col-h"><b>${STEP_INFO[s].n}</b> ${esc(STEP_INFO[s].name)}</div>${
+      here.map((f) => `<div class="pin">${esc(f.title)}</div>`).join("") || (plan ? `<div class="none">Stated plan</div>` : `<div class="none">–</div>`)
+    }</div>`;
+  }).join("")}</div>`;
+  const body =
+    r.fixes.status === "ready"
+      ? `<div class="fixes">${items.map(fixCard).join("")}</div>`
+      : `${pending("3 to 5 publish-ready fixes from groups 1 to 3, picked once the belief audit and the trial, integrate and approve runs are in.", r.fixes.note)}
+  <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>Where agents drop you</dt><dd>Step, and in how many runs</dd><dt>The agent's reason</dt><dd>In its own words</dd><dt>What to publish</dt><dd>The page or path, sourced to your public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
+  return section("fixes", 2, "The fixes, on the cycle", "Fixes you can publish in days, each placed at the step where agents drop you.", map + body);
+}
+
+function proof(r: Readout) {
+  const p = r.proof;
+  if (p.status !== "ready" || !p.with || !p.without) {
+    return section("proof", 3, "The proof", "One fix tested with and without, before you publish anything.",
+      `${pending("the simulated with-and-without test of one fix, with the count of runs that actually read the page.", p.note)}
+  <div class="ab slot"><div><span>Without the page</span><b>–</b></div><div><span>With the page</span><b>–</b></div><div><span>Runs that read the page</span><b>–</b></div></div>
+  <p class="label">Simulated: the same blind questions run twice, once against today's public pages and once with the draft page in place.</p>`);
+  }
+  const fix = r.fixes.items.find((f) => f.id === p.fixId);
+  return section("proof", 3, "The proof", "One fix tested with and without, before you publish anything.",
+    `<p class="lead">${esc(fix?.title ?? "")}</p>
+  <div class="ab">
+    <div><span>Without the page</span><b>${pct(p.without.count, p.without.of)}</b><small>${frac(p.without)} runs</small></div>
+    <div><span>With the page</span><b>${pct(p.with.count, p.with.of)}</b><small>${frac(p.with)} runs</small></div>
+    <div><span>Runs that read the page</span><b>${p.readThePage ? frac(p.readThePage) : "–"}</b><small>only these could be moved by it</small></div>
+  </div>
+  ${p.measure ? `<p><strong>Measure:</strong> ${esc(p.measure)}${p.cells ? `. <strong>Questions:</strong> ${esc(p.cells)}` : ""}</p>` : ""}
+  ${p.reading ? `<p>${esc(p.reading)}</p>` : ""}
+  <p class="label">Simulated: the same blind questions run twice, once against today's public pages and once with the draft page in place. It shows the fix can work; the pilot's re-runs on live pages are what count.</p>`);
+}
+
+function stepRow(c: CycleStep, r: Readout) {
+  const i = r.intervals[c.step];
+  let result: string;
+  if (c.status === "stated-plan") result = `<span class="muted">Not measured for this demo: stated plan</span>`;
+  else if (c.status === "pending" || !c.reached) result = `<span class="pending-inline">Waiting on results</span>`;
+  else
+    result = `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>${frac(c.reached)} ${esc(c.reachedLabel ?? "")}${
+      i ? ` <span class="muted">(${pct(c.reached.count, c.reached.of)}, 95% interval ${Math.round(i.low * 100)} to ${Math.round(i.high * 100)}%)</span>` : ""
+    }`;
+  const drops = c.drops && c.drops.of ? `${frac(c.drops)}` : "–";
+  const reasons = c.topReasons.map((x) => `${esc(REASON_WORDS[x.reason] ?? x.reason)} ${x.count}`).join(", ");
+  return `<tr class="${c.status}"><td><b>${STEP_INFO[c.step].n}</b> ${esc(STEP_INFO[c.step].name)}<br><span class="muted">${esc(STEP_INFO[c.step].question)}</span></td><td>${result}</td><td>${drops}</td><td>${reasons || "–"}${c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ""}</td></tr>`;
+}
+
+function evidence(r: Readout) {
+  const a = r.beliefAudit;
+  const audit =
+    a.status === "ready"
+      ? `<div class="audit">${(["right", "wrong", "stale", "unverifiable"] as const).map((k) => `<div class="a-${k}"><b>${a[k] ?? 0}</b><span>${k}</span></div>`).join("")}</div>
+  ${a.examples.length ? `<table class="claims"><tr><th>What agents claimed</th><th>Checked against your pages</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td class="v-${e.verdict}">${esc(e.verdict)}${e.source ? ` · ${safeUrl(e.source.url) ? `<a href="${esc(e.source.url)}">${esc(e.source.label)}</a>` : esc(e.source.label)}` : ""}</td></tr>`).join("")}</table>` : ""}`
+      : pending("the belief audit: every claim agents made about you, checked against your public pages as right, wrong, stale or unverifiable.", a.note);
+  const fixSteps = new Set(r.fixes.status === "ready" ? r.fixes.items.map((f) => f.step) : []);
+  return section("evidence", 4, "The evidence behind them", "The whole cycle, with a count per step, so you can see the fixes target where you actually lose.",
+    `<table class="cycle"><thead><tr><th>Step</th><th>Result</th><th>Drops</th><th>Top reasons</th></tr></thead><tbody>${r.cycle
+      .slice()
+      .sort((x, y) => STEP_INFO[x.step].n - STEP_INFO[y.step].n)
+      .map((c) => stepRow(c, r).replace("<tr class=\"", `<tr class="${fixSteps.has(c.step) ? "has-fix " : ""}`))
+      .join("")}</tbody></table>
+  <p class="muted small">${esc(r.cycleSource.note)}${r.baseline ? ` Blind runs: your name is never in the question.` : ""}</p>
+  <h3>What agents believe about you</h3>
+  ${audit}`);
+}
+
+function advice(r: Readout) {
+  const body =
+    r.advice.status === "ready" && r.advice.items.length
+      ? `<div class="advice">${r.advice.items.map((x) => `<article><div class="fix-head"><span class="tag step">${esc(stepLabel(x.step))}</span><span class="tag g4">Owner: ${esc(x.owner)}</span></div><h3>${esc(x.title)}</h3><p><strong>Evidence:</strong> ${esc(x.evidence)}</p><p><strong>For leadership to weigh:</strong> ${esc(x.suggestion)}</p></article>`).join("")}</div>`
+      : pending("the drops no page can fix, where agents are right about a real pricing or product gap.", r.advice.note);
+  return section("advice", 5, "Advice for leadership", "Where agents are right: real gaps no page can fix, for pricing or product to own.",
+    `${body}<p class="muted small">This is advice only. We don't build product or pricing changes; we bring the evidence.</p>`);
+}
+
+/** The pilot offer, from docs/strategy/pilot-offer.md (option C: proven lifts, fix by fix; one proven fix is a pass). */
+export function pilotBody(r: Readout) {
+  const v = esc(r.vendorName);
+  const p = r.pilot;
+  const rows =
+    r.fixes.status === "ready" && r.fixes.items.length
+      ? r.fixes.items.map((f) => `<tr><td>${esc(f.title)}</td><td>${esc(stepLabel(f.step))}</td><td>${esc(f.measure)}</td><td>${f.baseline ? frac(f.baseline) : "<i>to confirm</i>"}</td><td>${esc(f.target ?? "to confirm")}</td></tr>`).join("")
+      : [1, 2, 3].map((i) => `<tr class="slot"><td>Fix ${i}</td><td>Step</td><td>Measure at that step</td><td><i>x</i> of <i>n</i></td><td>Written target</td></tr>`).join("");
+  return `<p class="offer">We give you 3 to 5 fixes ready to publish, each with a written target at the step of the buying cycle where agents drop you. You publish them. We re-run the same tests for ${p.rerunWeeks} weeks. <strong>If at least one fix proves itself,</strong> you sign up for the optimization program at <strong>${money(p.monthlyFee)} a month</strong>. If none does, you owe nothing.</p>
+  <div class="two">
+    <div><h3>What you get, free</h3><ol>
+      <li>Where agents drop you, step by step across the buying cycle, with what won instead and why.</li>
+      <li>3 to 5 fixes, ready to publish, each tied to a reason agents drop you.</li>
+      <li>A simulated test of at least one fix before you publish anything.</li>
+      <li>${p.rerunWeeks} weekly re-runs after you publish, with a short written result each week.</li>
+      <li>Advice for leadership on the drops no page can fix.</li></ol></div>
+    <div><h3>What you do</h3><ul>
+      <li>Publish the fixes you accept within <strong>${p.publishWithinWeeks} weeks</strong>. The ${p.rerunWeeks} weeks start the day you publish.</li>
+      <li>Name one person who can agree to these terms${p.vendorSigner ? ` (${esc(p.vendorSigner)})` : ""} and one who owns publishing${p.vendorPublisher ? ` (${esc(p.vendorPublisher)})` : ""}.</li></ul>
+      <h3>How each fix is judged</h3><p class="small">Written down and confirmed by email before you publish. Steps 1 to 3 are measured blind; from step 4 the plans name you. Pinned model versions, live web search, competitors tracked so drift isn't counted as lift. How often you are chosen is reported every week, but it is not part of the pass. You see every run log.</p></div>
+  </div>
+  <table class="targets"><thead><tr><th>Fix</th><th>Cycle step</th><th>Measure</th><th>Baseline</th><th>Counts as proven</th></tr></thead><tbody>${rows}</tbody></table>
+  <table class="outcomes"><thead><tr><th>Outcome</th><th>Definition</th><th>What happens</th></tr></thead><tbody>
+    <tr class="pass"><td>Pass</td><td>At least <strong>one fix</strong> reaches its written target.</td><td>You sign up for the optimization program at ${money(p.monthlyFee)} a month. Every fix stays measured.</td></tr>
+    <tr><td>Partial</td><td>No fix reaches its target, but at least one moved the right way.</td><td>One free second round: we revise, you republish, we re-run ${p.rerunWeeks} weeks against the original baselines and targets.</td></tr>
+    <tr><td>No result</td><td>No fix moved the right way.</td><td>You owe nothing, and keep everything you published.</td></tr>
+    <tr><td>Lapsed</td><td>Nothing published within ${p.publishWithinWeeks} weeks.</td><td>The pilot ends. You owe nothing.</td></tr>
+  </tbody></table>
+  <div class="ledger"><h3>After a pass: your standing ledger</h3><ul>
+    <li>Every fix you've published stays measured, and you see whether its lift holds or fades after each model release. Fixes that fade get refreshed.</li>
+    <li>New fixes each quarter, aimed at the steps where you still lose.</li>
+    <li>A quarterly view of the whole cycle against your first baseline: steps improved, proven lifts, and the trend in how often you're chosen.</li></ul></div>
+  <p class="terms small">Your name never appears in the blind questions and your results stay confidential. We never need access to your systems. Agreed by handshake: the table of fixes and targets and the monthly fee are confirmed by email before you publish.</p>
+  <p class="sign">Confirmed by: <span></span> (${v}) · <span></span> (Agent Catalyst) · Date <span></span></p>`;
+}
+
+function pilot(r: Readout) {
+  return section("pilot", 6, `Pilot: proven lifts, fix by fix`, "Free to you. One proven fix is a pass.", pilotBody(r));
+}
+
+const CSS = `
+:root{--bg:#f7f7f5;--fg:#1d1d1b;--muted:#6b6b66;--line:#e2e1dc;--accent:#2b5fd9;--soft:#eef2fb;--warn:#fff6e0;--warnline:#e8cf8a;--g1:#c2410c;--g2:#2b5fd9;--g3:#7c3aed;--g4:#4b5563;--ok:#15803d}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+nav{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav .t{font-weight:600;margin-right:auto}
+nav a{color:var(--fg);text-decoration:none;font-size:14px}
+nav a:hover{color:var(--accent)}
+nav button{border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-size:14px;padding:6px 14px;cursor:pointer}
+.banner{background:var(--warn);border-bottom:1px solid var(--warnline);padding:8px 24px;font-size:14px}
+.problems{background:#fdecec;border:1px solid #f1b5b5;margin:16px auto;max-width:1100px;padding:10px 16px;border-radius:8px;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:8px 24px 48px}
+.cover{padding:32px 0 8px}
+.cover h1{font-size:30px;margin:0 0 4px}
+.cover p{color:var(--muted);margin:0}
+.page{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px 32px;margin:20px 0}
+header.sec{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+header.sec .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+h2{margin:0;font-size:22px}
+h3{font-size:16px;margin:18px 0 8px}
+.proves{margin:2px 0 0;color:var(--muted)}
+.lead{font-size:18px;margin:8px 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.pending{background:var(--warn);border:1px dashed var(--warnline);border-radius:8px;padding:10px 14px;margin:10px 0 14px;font-size:14px}
+.pending span{color:var(--muted)}
+.pending-inline{color:#8a6d1d;font-style:italic}
+.cycle-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:16px 0}
+.cs{background:var(--soft);border-radius:8px;padding:8px;font-size:13px}
+.cs span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.cycle-map{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0 16px}
+.col{border:1px solid var(--line);border-radius:8px;padding:8px;min-height:84px;font-size:13px}
+.col.hit{border-color:var(--accent);background:var(--soft)}
+.col.plan{background:repeating-linear-gradient(45deg,#fafaf8,#fafaf8 6px,#f1f0ec 6px,#f1f0ec 12px)}
+.col-h{margin-bottom:6px}
+.pin{background:var(--accent);color:#fff;border-radius:6px;padding:4px 6px;margin-top:4px;font-size:12px}
+.none{color:var(--muted);font-size:12px}
+.fixes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.fix,.advice article{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.fix.slot{border-style:dashed;color:var(--muted)}
+.fix h3,.advice h3{margin:8px 0}
+.fix dl{margin:0;font-size:14px}
+.fix dt{color:var(--muted);font-size:12px;margin-top:6px}
+.fix dd{margin:0}
+.fix-head{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;border-radius:999px;padding:2px 8px;background:#f1f0ec}
+.tag.step{background:var(--soft);color:var(--accent)}
+.tag.g1{background:#fdeee6;color:var(--g1)}.tag.g2{background:var(--soft);color:var(--g2)}.tag.g3{background:#f1eafd;color:var(--g3)}.tag.g4{background:#eceef1;color:var(--g4)}
+.sources{font-size:12px;color:var(--muted);margin:8px 0 0}
+.ab{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.ab div{border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
+.ab.slot div{border-style:dashed}
+.ab span{display:block;color:var(--muted);font-size:13px}
+.ab b{display:block;font-size:34px}
+.ab small{color:var(--muted)}
+.label{font-size:13px;background:var(--soft);border-radius:8px;padding:8px 12px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th{text-align:left;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+tr.stated-plan td{background:#fafaf8}
+tr.has-fix td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.bar{height:6px;background:#eceae4;border-radius:3px;margin-bottom:4px;max-width:260px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.audit{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.audit div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.audit b{display:block;font-size:26px}
+.a-wrong b,.v-wrong{color:var(--g1)}.a-stale b,.v-stale{color:#a16207}.a-right b,.v-right{color:var(--ok)}
+.advice{display:grid;gap:12px}
+.offer{font-size:17px;background:var(--soft);border-radius:10px;padding:14px 18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.two ol,.two ul{padding-left:20px;margin:0}
+.targets tr.slot td{color:var(--muted)}
+.outcomes tr.pass td:first-child{color:var(--ok);font-weight:600}
+.ledger{border:1px solid var(--line);border-radius:10px;padding:4px 16px 10px;margin-top:12px}
+.sign span{display:inline-block;width:160px;border-bottom:1px solid var(--fg)}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  body{background:#fff;font-size:12.5px}
+  nav,.banner-screen,.problems{display:none}
+  main{max-width:none;padding:0}
+  .page{border:0;border-radius:0;margin:0;padding:0;page-break-before:always;break-before:page}
+  .cover{padding:0}
+  .cover+.page{page-break-before:avoid;break-before:avoid}
+  .fix,.advice article,table tr{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}`;
+
+function shell(r: Readout, title: string, nav: string, body: string) {
+  const problems = checkReadout(r);
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><style>${CSS}</style></head>
+<body>
+<nav><span class="t">${esc(r.title)}</span>${nav}<button id="pdf" type="button">Export to PDF</button></nav>
+${r.banner ? `<div class="banner">${esc(r.banner)}</div>` : ""}
+${problems.length ? `<div class="problems"><strong>Not ready for the call:</strong><ul>${problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>` : ""}
+<main>${body}</main>
+<script>document.getElementById("pdf").addEventListener("click", () => window.print());</script>
+</body></html>`;
+}
+
+const cover = (r: Readout) =>
+  `<div class="cover"><h1>${esc(r.title)}</h1><p>For ${esc(r.vendorName)} leadership · ${esc(r.callDate)} · ${esc(r.preparedBy)}</p></div>`;
+
+export function renderReadout(r: Readout) {
+  const nav = [
+    ["frame", "Frame"],
+    ["fixes", "Fixes"],
+    ["proof", "Proof"],
+    ["evidence", "Evidence"],
+    ["advice", "Advice"],
+    ["pilot", "Pilot offer"],
+  ].map(([id, label]) => `<a href="#${id}">${label}</a>`).join("");
+  return shell(r, r.title, nav, cover(r) + frame(r) + fixes(r) + proof(r) + evidence(r) + advice(r) + pilot(r));
+}
+
+export function renderPilot(r: Readout) {
+  const nav = `<a href="./">Back to the readout</a>`;
+  return shell(r, `Pilot offer · ${r.vendorName}`, nav,
+    `<div class="cover"><h1>Agent standing pilot for ${esc(r.vendorName)}</h1><p>Proven lifts, fix by fix · ${esc(r.callDate)}</p></div><section class="page">${pilotBody(r)}</section>`);
+}
+
+export function renderIndex(slugs: string[]) {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Readouts</title><style>${CSS}</style></head><body><nav><span class="t">Readouts</span><a href="/">Console</a></nav><main><div class="page"><ul>${slugs.map((s) => `<li><a href="/readout/${esc(s)}/">${esc(s)}</a> · <a href="/readout/${esc(s)}/pilot">pilot offer</a></li>`).join("") || "<li>No readouts yet.</li>"}</ul></div></main></body></html>`;
+}
