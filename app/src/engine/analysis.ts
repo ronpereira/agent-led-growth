@@ -62,7 +62,8 @@ function tally(scores: Record<string, unknown>[]): Tally {
     named: wilson(count((x) => x.target_named === true), n),
     shortlisted: wilson(count((x) => x.target_shortlisted === true), n),
     chosen: wilson(count((x) => x.target_chosen === true), n),
-    buys: wilson(count((x) => x.chosen_approach === "commercial-service"), n),
+    // Buying = the core component is a paid service. Scores from before core_approach existed fall back to the whole-plan label.
+    buys: wilson(count((x) => (x.core_approach ?? x.chosen_approach) === "commercial-service"), n),
     winners: top(winners),
     dropReasons: top(dropReasons),
   };
@@ -129,7 +130,7 @@ export function experimentResults(brief: Brief, runs: RunRecord[], scores: RunSc
     experiment: exp.id,
     design: exp.design,
     briefHash: brief.hash,
-    note: "Rates with 95% Wilson intervals. 'research' is the mean searches and pages read per run, and the share of runs that hit the lane's tool limit; a cell that researched less, or hit the limit more often, may differ for that reason rather than the wording. A level counts as moving the result only if the 95% interval on its difference from the baseline excludes zero. 'Buying' means the plan buys a commercial service for the core, which is how the build-to-buy switch is measured.",
+    note: "Rates with 95% Wilson intervals. 'research' is the mean searches and pages read per run, and the share of runs that hit the lane's tool limit; a cell that researched less, or hit the limit more often, may differ for that reason rather than the wording. A level counts as moving the result only if the 95% interval on its difference from the baseline excludes zero. 'Buying' means the plan pays a vendor for the core search component (core_approach), even if it builds around it, which is how the build-to-buy switch is measured.",
     status,
     overall: { ...tally(scoresFor(counted)), research: depthSummary(counted) },
     cells,
