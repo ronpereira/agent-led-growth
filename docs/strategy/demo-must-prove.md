@@ -13,7 +13,7 @@ Hand Algolia's leadership **3 to 5 fixes they can publish in days**, show that a
 ## What success on the call looks like
 
 1. **Leadership wants the fixes.** They accept some or all of them and name who publishes them.
-2. **Leadership agrees to the pilot** on a handshake, with the pass definition to be confirmed by email before they publish (pilot offer).
+2. **Leadership agrees to the pilot**, with what counts as "it worked" confirmed in writing before they publish.
 3. **A recorded decision with action items.** This is the thesis's own success metric: a readout that leads to further work.
 4. **Discovery signal.** Whether they say the cycle matters and ask what comes next. This is the first test of the biggest risk, that there is no problem leaders will pay to fix (defensibility, risk 1).
 
@@ -41,7 +41,7 @@ Fixes from groups 1 to 3 go into the pilot, because Algolia can ship them in day
 | 3 | **The proof** | One fix tested with and without (simulated), labelled as such, with how many runs actually read the page |
 | 4 | **The evidence behind them** | The whole cycle with a count per step, so leadership sees that the fixes target the steps where Algolia actually loses, and nothing large was left out |
 | 5 | **Advice for leadership** | The group 4 gaps, with evidence, owned by pricing or product |
-| 6 | **The pilot offer** | Last screen: free, publish, 4 weekly re-runs, pass at a 15-point rise, $6,000 a month on a pass |
+| 6 | **The pilot offer** | Last screen: what Algolia pays for and what counts as "it worked". Open until Ron decides on the [fresh look](pay-on-results-fresh-look.md) |
 
 Supporting views, if time allows: category share, the three dimensions by owner, "ask it yourself" against blind, a live question in the console.
 
@@ -56,7 +56,7 @@ Supporting views, if time allows: category share, the three dimensions by owner,
 | 4 Fixes | Each fix traced to a drop reason in the runs, its group, its step and the measure it should move; every fact sourced to Algolia's public pages |
 | 5 Proof | The what-if lane: the same blind cells with and without the draft page, with the count of runs that read it (see conflict 5) |
 | 6 Advice | The group 4 drop reasons, with the runs and claims behind them |
-| 7 Pilot | The frozen baseline, the pass bands, and the supporting measures with their baseline values |
+| 7 Pilot | Depends on the [fresh look](pay-on-results-fresh-look.md): a baseline for each measure that counts, fixed in writing before Algolia publishes |
 
 ## Out of scope for 8 January
 
@@ -69,7 +69,7 @@ Supporting views, if time allows: category share, the three dimensions by owner,
 
 ## Where the docs conflict (for Ron to decide)
 
-1. **The pilot measures choice only.** The pilot's pass bar is a 15-point rise in Algolia's chosen share, which is step 3. Fixes from groups 2 and 3 at steps 4 to 6 (trial, approve) may not move choice at all, and their supporting measures would rest on 9 stage 3 runs, too few to show an improvement beyond noise. Do we keep the bar as it is and choose fixes that also touch step 3, or add a cycle measure to the pilot?
+1. **The pilot measures choice only.** The pilot passes on a 15-point rise in Algolia's chosen share, which is one step. Ron asked for a fresh look rather than an adjustment: see [Pay on results, a fresh look](pay-on-results-fresh-look.md). Until he decides, the pilot offer below is open.
 2. **The cycle may show losses only at step 3.** Steps 1 and 2 are near 100%. If the stage 3 plans also show few drops, every fix lands on step 3 (evaluate). That's a finding worth showing honestly, but then the fixes don't show that we reach beyond choice, for Algolia specifically.
 3. **"Real buyer briefs."** The demo scope and the defensibility north star ("proven lifts on real buyer briefs") assume briefs grounded in real buyer asks. Ron decided on 20 December that the baseline uses our own simple, best-effort standard briefs. The demo scope's wording is out of date.
 4. **Keep-or-replace.** Ron said "build it early" on the full-cycle ideas (18 December), and the demo scope moved it to after the demo. Step 8 is therefore a stated plan only.
