@@ -194,3 +194,14 @@ test("research depth counts tool-limit hits", () => {
   assert.equal(toolLimitHits({ transcript }), 1);
   assert.equal(researchDepth({ transcript: [] }).toolLimitHits, 0);
 });
+
+test("experiment results never mix test runs into a full baseline by default", async () => {
+  const { selectRuns } = await import("../src/console/tools.ts");
+  const mk = (purpose: "prospecting" | "full", batchId: string) => ({ purpose, batchId }) as unknown as RunRecord;
+  const all = [mk("prospecting", "t"), mk("prospecting", "t"), mk("full", "b"), mk("full", "b")];
+  assert.equal(selectRuns(all, {}).runs.length, 2);
+  assert.equal(selectRuns(all, {}).excluded, 2);
+  assert.equal(selectRuns(all, { purpose: "prospecting" }).runs.length, 2);
+  assert.equal(selectRuns(all, { batchId: "b" }).runs.length, 2);
+  assert.equal(selectRuns(all.slice(0, 2), {}).runs.length, 2);
+});
