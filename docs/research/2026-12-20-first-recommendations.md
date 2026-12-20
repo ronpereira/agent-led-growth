@@ -69,6 +69,35 @@ Ron asked the console about 10 baseline runs (batch ffe31663) that dropped Algol
 - **Trust questions that aren't about Algolia:** vendor stability after Klevu and Searchspring merged into Athos Commerce, dependence on OpenAI for embeddings, and checking vendor analytics against GA4. These are context, not fixes.
 - **The step 4 to 6 baseline needs stage 3 runs.** The fresh look on pay on results noted that, if the blind plans don't cover these steps, the stage 3 sample should grow from 9 runs to about 25 (about $100) to give fixes at those steps a baseline. That is now the case. It's Ron's call on budget.
 
+## Free check: which Algolia pages agents read (20 December)
+
+Ron ran the console's `batch_page_reads` on the pilot baseline (batch ffe31663, 135 runs). Counts include support.algolia.com and changelog.algolia.com. The tool lists the exact URLs per run if needed.
+
+- **89 of 135 runs (66%) read at least one Algolia page.** 102 tried to fetch one, so 13 tried and read nothing, every one failing on www.algolia.com/pricing. 33 never tried.
+- **By brief:** a 22 of 45, b 37 of 45, c 30 of 45. Brief a, where Algolia loses most, reads Algolia's pages least.
+- **What they read:** briefs a and b mostly pricing and billing pages; brief c mostly Agent Studio pages (docs, changelog, blog, product page). Only a and b runs read the integration, merchandising and rules docs.
+
+| Page | Reads | Failed fetches | Runs |
+|---|---|---|---|
+| www.algolia.com/pricing | 36 | 45 | 72 |
+| /pricing/grow-plan | 30 | | 29 |
+| News: "Algolia expands pricing plans to bring AI search capabilities to every developer" | 21 | | 21 |
+| /doc/guides/algolia-ai/agent-studio | 18 | | 18 |
+| Support: "How am I billed on the Grow plan" | 16 | | 16 |
+| /pricing/grow-plus | 15 | | 15 |
+| Changelog: Agent Studio generally available | 11 | | 11 |
+| News: "Algolia brings agentic commerce to the modern storefront" | 4 | 7 | 11 |
+
+Smaller ones: the Agent Studio blog post (6), the merchandising rules guide (5), "How does Algolia count search requests" (3), the Agent Studio LLM providers guide (3), Elevate pricing pages (5 across two URLs), and about 15 pages read once.
+
+**Inputs for picking fixes:**
+
+- **The with-and-without test is viable.** Two thirds of runs read Algolia's pages, so a draft page can reach the agent. The main pricing page is the obvious target: 72 runs touch it, more than any other page.
+- **Agents often can't read the main pricing page.** It failed 45 times against 36 reads, and it is the only page that 13 runs tried and gave up on. That is a fix in itself (group 2, agents can't find it): a pricing page agents can fetch and read as plain text. Why it fails isn't checked yet (for example, the page is built by scripts, or it blocks automated fetches).
+- **Caution for the test.** The what-if lane uses our own fetch tool in both arms, so it may read the live pricing page where the built-in fetch fails. Then the test would understate the value of making the page readable. Report the failure rate separately.
+- **The billing pages matter.** The Grow plan and Grow Plus pages, the Grow billing article and the "how requests are counted" article are read in up to 29 runs. They are where a fix for "cost that's hard to predict" (candidate 1) would land.
+- **Brief a needs a route other than Algolia's own pages.** Fewer than half its runs read any Algolia page, so for "fix our platform search" buyers, a fix on Algolia's site reaches fewer agents. Search snippets and third-party pages may matter more there.
+
 ## Next, before the 27 December pick (lean)
 
 1. **Stage 3 plans (cycle steps 4 to 6):** `s3-plan-briefs`, the three baseline situations with Algolia named, asking for a proof-of-concept plan: access steps and which need a person, integration steps with docs, agent routes against dashboard-only steps, reviewer questions answered or not, and cost at our size with the volume and price used. 3 runs per situation, 9 runs in all, about $36 plus about $1 to score, capped at $50. This fills trial, integrate and approve, and gives the human-gate inventory and cost at load.
