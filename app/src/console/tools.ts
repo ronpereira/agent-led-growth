@@ -393,14 +393,15 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "score_runs",
-      description: "Score completed runs for a vendor and stage with the rubric, in a separate step from the runs. By default only unscored runs; with rescore, also runs scored with an older rubric version; with refresh_evidence, only recompute transcript evidence after a competitor list or alias change (free). Scoring calls the API and costs money (about $0.07 a run so far): say how many runs it will score first.",
+      description: "Score completed runs for a vendor and stage with the rubric, in a separate step from the runs. By default only unscored runs; with rescore, also runs scored with an older rubric version; with refresh_evidence, only recompute transcript evidence after a competitor list or alias change (free). Scoring calls the API and costs money (about $0.07 a run so far): say how many runs it will score first. It scores at most `limit` runs per call (default 30, several at once) so the request finishes before the web connection times out; each score is saved as it finishes. If `remaining` is above 0, call again to continue: runs already scored are skipped.",
       inputSchema: z.object({
         vendor_id: z.string(),
         stage: z.number().int(),
         rescore: z.boolean().optional().describe("Also re-score runs scored with an older rubric version."),
         refresh_evidence: z.boolean().optional().describe("Instead of scoring, recompute the transcript evidence (vendor and competitor presence) on every scored run with the vendor's current competitor list and aliases. Free: no API call, and the rubric judgments are kept."),
+        limit: z.number().int().min(1).max(60).optional().describe("Most runs to score in this call. Default 30."),
       }),
-      run: async ({ vendor_id, stage, rescore, refresh_evidence }) => {
+      run: async ({ vendor_id, stage, rescore, refresh_evidence, limit }) => {
         const vendor = await store.getVendor(vendor_id);
         if (!vendor) return `No vendor ${vendor_id}.`;
         if (refresh_evidence) {
@@ -414,17 +415,24 @@ export function consoleTools(ctx: ToolContext) {
         const scored = new Set(
           (await store.listScores(runs.map((r) => r.id))).filter((s) => !rescore || s.scorer.rubricVersion === RUBRIC_VERSION).map((s) => s.runId),
         );
+        const todo = runs.filter((r) => !scored.has(r.id));
+        const batch = todo.slice(0, limit ?? 30);
         let ok = 0;
         const errors: string[] = [];
-        for (const r of runs.filter((r) => !scored.has(r.id))) {
-          try {
-            await store.saveScore(await scoreRun(r, vendor));
-            ok++;
-          } catch (e) {
-            errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
+        let next = 0;
+        const worker = async () => {
+          while (next < batch.length) {
+            const r = batch[next++];
+            try {
+              await store.saveScore(await scoreRun(r, vendor));
+              ok++;
+            } catch (e) {
+              errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
+            }
           }
-        }
-        return json({ scored: ok, alreadyScored: scored.size, errors });
+        };
+        await Promise.all(Array.from({ length: Math.min(5, batch.length) }, worker));
+        return json({ scored: ok, alreadyScored: scored.size, errors, remaining: todo.length - ok, note: todo.length - ok > 0 ? "Call score_runs again to continue." : "All completed runs are scored." });
       },
     }),
 
