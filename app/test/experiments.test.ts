@@ -54,7 +54,7 @@ test("the s1-screen baseline is s1-short word for word, and no cell names Algoli
   const s1short = variants["1"].find((v) => v.id === "s1-short")!;
   const cells = experimentVariants(exp);
   assert.equal(cells[0].prompt, s1short.prompt);
-  assert.equal(cells.length, 8);
+  assert.equal(cells.length, 9);
   const algolia: Vendor = { id: "algolia", name: "Algolia", aliases: ["algolia.com", "DocSearch", "InstantSearch", "Agent Studio", "NeuralSearch"], category: "search", createdAt: "" };
   const brief = makeBrief(experimentBriefContent(exp, "algolia", await chatOutcome(CASE)));
   for (const v of brief.variants) {
