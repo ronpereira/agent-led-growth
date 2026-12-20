@@ -52,6 +52,23 @@ Confidence describes the evidence that the problem is real. It doesn't say wheth
 - **Screen cells rest on 8 runs each.** Effects marked clear are large; everything else needs more runs before we trust it.
 - **The pilot baseline is brief-weighted.** The pass bar applies to the pooled 135 runs, so a lift in brief A (the most room) counts as much as one anywhere else.
 
+## Free check: do the blind baseline plans cover trial and approval? (20 December)
+
+Ron asked the console about 10 baseline runs (batch ffe31663) that dropped Algolia. The answer came from the rubric scores and the first 5,000 characters of each answer. Doofinder won 9 of them, and Meilisearch Cloud won 1 (2b0268c8).
+
+**Answer: no.** The stage 1 prompt asks for a recommendation, a plan to go live and a monthly cost, not for access, human steps or reviewer questions. So the gaps are expected, and they are not evidence about steps 4 to 6. **Steps 4 to 6 need the stage 3 plans** (`s3-plan-briefs`), which ask for all three directly.
+
+- **Access (step 4):** none of the 10 describes accounts, keys or authentication (score 0 in all 10, for the winner and for Algolia). All 10 say to start with the winner's free trial.
+- **Steps that need a person (step 4):** all 10 name one, always a sales or quote step: a custom or Enterprise quote above the top published plan (e1cacf29, 17ca74d2, 4bb7efff, 03a7a773), written quotes before signing (a41e7acf, db7f9f13), budgeting for a quote (06c0b8f2).
+- **Reviewer questions (step 6):** none raises security, privacy or compliance (no SOC 2, GDPR, data processing agreement or data location). Procurement shows up only as price.
+
+**Inputs for picking fixes:**
+
+- **Algolia's meaning-based search looks contract-only to agents.** 7 of the 10 say NeuralSearch is only on Elevate, an annual or enterprise contract, some citing about $50k a year (e1cacf29, 17ca74d2, a41e7acf, db7f9f13, 4bb7efff, 1536071d, 06c0b8f2). If true and right, that's a real gap (group 4) or a person in the way (group 3). If it's wrong or out of date, it's group 1. The belief audit should check it against Algolia's pricing page first.
+- **Cost that's hard to predict.** Several runs warn that billing per keystroke or per request makes cost unpredictable, and 3 ask how requests are counted (17ca74d2, a41e7acf, 44d59073). That supports candidate 1 (pricing at mid-market volumes, with what counts as a request), as a group 2 fix.
+- **Trust questions that aren't about Algolia:** vendor stability after Klevu and Searchspring merged into Athos Commerce, dependence on OpenAI for embeddings, and checking vendor analytics against GA4. These are context, not fixes.
+- **The step 4 to 6 baseline needs stage 3 runs.** The fresh look on pay on results noted that, if the blind plans don't cover these steps, the stage 3 sample should grow from 9 runs to about 25 (about $100) to give fixes at those steps a baseline. That is now the case. It's Ron's call on budget.
+
 ## Next, before the 27 December pick (lean)
 
 1. **Stage 3 plans (cycle steps 4 to 6):** `s3-plan-briefs`, the three baseline situations with Algolia named, asking for a proof-of-concept plan: access steps and which need a person, integration steps with docs, agent routes against dashboard-only steps, reviewer questions answered or not, and cost at our size with the volume and price used. 3 runs per situation, 9 runs in all, about $36 plus about $1 to score, capped at $50. This fills trial, integrate and approve, and gives the human-gate inventory and cost at load.
