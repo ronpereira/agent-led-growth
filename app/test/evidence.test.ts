@@ -127,3 +127,25 @@ test("candidate set: loads by name, skips the vendor itself, and the summary rol
   assert.equal(s.tiers["tier 2"].anyNamed.count, 0);
   assert.equal(s.competitors["Beta Engine"].tier, 1);
 });
+
+test("refresh_evidence recomputes presence with new aliases, free, keeping the judgments", async () => {
+  const { consoleTools } = await import("../src/console/tools.ts");
+  const { FileStore } = await import("../src/store/fileStore.ts");
+  const store = new FileStore(`/tmp/alg-re-${Date.now()}.json`);
+  await store.init();
+  await store.upsertVendor({ id: "acme", name: "Acme Search", aliases: [], category: "search", createdAt: "", competitors: [{ name: "Constructor.io", aliases: ["Constructor search"] }] });
+  const r = { id: "r1", vendorId: "acme", briefHash: "h", stage: 1, status: "completed", ...run(text("Use Constructor for the core.")) };
+  await store.saveRun(r as never);
+  await store.saveScore({ runId: "r1", scorer: { model: "m", rubricVersion: "x" }, scoredAt: "", score: { target_chosen: false, evidence: runEvidence(r, (await store.getVendor("acme"))!) } });
+  assert.equal(((await store.listScores(["r1"]))[0].score as any).evidence.competitors[0].namedInText, false);
+
+  const casesDir = new URL("../cases", import.meta.url).pathname;
+  const tools = consoleTools({ store, runner: {} as never, casesDir });
+  const call = (name: string, input: unknown) => (tools.find((t) => t.name === name) as any).run(input) as Promise<string>;
+  await call("set_competitors", { vendor_id: "acme", candidate_set: "outdoor-gear-search" });
+  const out = JSON.parse(await call("score_runs", { vendor_id: "acme", stage: 1, refresh_evidence: true }));
+  assert.equal(out.evidenceRefreshed, 1);
+  const score = (await store.listScores(["r1"]))[0].score as any;
+  assert.equal(score.target_chosen, false, "judgments are kept");
+  assert.equal(score.evidence.competitors.find((c: any) => c.name === "Constructor.io").namedInText, true);
+});

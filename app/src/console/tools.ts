@@ -85,7 +85,7 @@ export function consoleTools(ctx: ToolContext) {
     betaZodTool({
       name: "set_competitors",
       description:
-        "Set the competitors tracked for a vendor (candidate-set presence). Either load a saved candidate set by name (see list_candidate_sets), or give the list. Replaces the list. Used only when scoring; never sent to an agent. Re-score runs afterwards to apply it.",
+        "Set the competitors tracked for a vendor (candidate-set presence). Either load a saved candidate set by name (see list_candidate_sets), or give the list. Replaces the list. Used only when scoring; never sent to an agent. To apply it to runs already scored, call score_runs with refresh_evidence (free).",
       inputSchema: z.object({
         vendor_id: z.string(),
         candidate_set: z.string().optional().describe("Name of a saved candidate set, for example 'outdoor-gear-search'."),
@@ -371,11 +371,23 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "score_runs",
-      description: "Score completed runs for a vendor and stage with the rubric, in a separate step from the runs. By default only unscored runs; with rescore, also runs scored with an older rubric version. Scoring calls the API and costs money (about $0.02 a run so far): say how many runs it will score first.",
-      inputSchema: z.object({ vendor_id: z.string(), stage: z.number().int(), rescore: z.boolean().optional().describe("Also re-score runs scored with an older rubric version.") }),
-      run: async ({ vendor_id, stage, rescore }) => {
+      description: "Score completed runs for a vendor and stage with the rubric, in a separate step from the runs. By default only unscored runs; with rescore, also runs scored with an older rubric version; with refresh_evidence, only recompute transcript evidence after a competitor list or alias change (free). Scoring calls the API and costs money (about $0.02 a run so far): say how many runs it will score first.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        stage: z.number().int(),
+        rescore: z.boolean().optional().describe("Also re-score runs scored with an older rubric version."),
+        refresh_evidence: z.boolean().optional().describe("Instead of scoring, recompute the transcript evidence (vendor and competitor presence) on every scored run with the vendor's current competitor list and aliases. Free: no API call, and the rubric judgments are kept."),
+      }),
+      run: async ({ vendor_id, stage, rescore, refresh_evidence }) => {
         const vendor = await store.getVendor(vendor_id);
         if (!vendor) return `No vendor ${vendor_id}.`;
+        if (refresh_evidence) {
+          const runs = (await store.listRuns({ vendorId: vendor_id, stage })).filter((r) => r.status === "completed");
+          const scores = await store.listScores(runs.map((r) => r.id));
+          const byId = new Map(runs.map((r) => [r.id, r]));
+          for (const s of scores) await store.saveScore({ ...s, score: { ...s.score, evidence: runEvidence(byId.get(s.runId)!, vendor) } });
+          return json({ evidenceRefreshed: scores.length, competitorsTracked: (vendor.competitors ?? []).length, cost: "none" });
+        }
         const runs = (await store.listRuns({ vendorId: vendor_id, stage })).filter((r) => r.status === "completed");
         const scored = new Set(
           (await store.listScores(runs.map((r) => r.id))).filter((s) => !rescore || s.scorer.rubricVersion === RUBRIC_VERSION).map((s) => s.runId),

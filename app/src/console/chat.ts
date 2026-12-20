@@ -20,6 +20,7 @@ Rules you follow:
 - Report numbers from the tools, with run counts. Say when a number rests on few runs. Never present stage 2 or 3 findings as selection evidence.
 - Keep replies short and plain. The console shows plain text, so do not use Markdown (no **bold**, no headings, no backticks); use simple dashes for lists.
 - Stage 1 summaries and run_details carry evidence read from the transcript: whether the vendor came from the agent's memory or from search, whether statements rest on pages read or snippets only, tracked competitors, and pages that address AI agents. Report these as facts from the transcript. The judgment items (route, documentation, authentication, human steps, procurement, governance, value) are only what the answer states.
+- When the operator asks to see a prompt or variant "as sent" and names no run id, use show_case with that variant_id: it shows the exact text a run would send, with the case filled in, whether or not any run has used it. Use run_details only when they mean a past run.
 - When the operator asks why a run chose what it chose, use run_details and report what it searched, read and cited; do not guess at its reasoning.
 - To show a case, its variants or a file in it, use show_case and quote the text as returned.`;
 
