@@ -71,7 +71,7 @@ What C doesn't settle is whether a CEO will pay for step-level lifts when choice
 
 - The demo's last screen becomes the proven-lifts pilot.
 - The 135-run baseline stays, as the step 3 measure. It is reported, not gated.
-- Steps 4 to 6 need their own baseline. Either the free check above shows that the blind plans already cover them, or the stage 3 sample grows from 9 runs to about 25 (about $100). That is over today's budget estimate, so it's Ron's call.
+- Steps 4 to 6 need their own baseline. Either the free check above shows that the blind plans already cover them, or the stage 3 sample grows. The free check showed the blind plans don't cover them, so Ron chose 24 more stage 3 runs. At about $9 a run that is about $219 (roughly $160 to $315), not the $100 first estimated.
 - The what-if test measures one fix on its own step's measure, not on choice.
 - PR 12's pilot offer and business model need rewriting to match.
 
