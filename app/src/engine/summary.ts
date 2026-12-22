@@ -1,6 +1,6 @@
 import type { RunRecord, Vendor } from "./types.js";
 import { costStats } from "./cost.js";
-import type { RunScore } from "../store/store.js";
+import type { ConsoleTurn, RunScore } from "../store/store.js";
 
 export interface Rate { count: number; of: number; rate: number }
 
@@ -124,6 +124,18 @@ export function summarizeStage1(runs: RunRecord[], scores: RunScore[], vendor?: 
  * lane | model | variant within each. Scoring cost is reported on its own line.
  * Runs rejected by the leak check were never sent and cost nothing; they are not counted.
  */
+/** Console chat spend. It is not tied to a vendor, so it is reported beside the run costs, never inside them. */
+export function summarizeConsoleCosts(turns: ConsoleTurn[]) {
+  const { runs: messages, ...stats } = costStats(turns.map((t) => t.usd));
+  const unpriced = [...new Set(turns.flatMap((t) => t.unpriced))];
+  return {
+    note: "What the operator's console messages cost, for all vendors together. Not included in totalUsd. Recorded since 2026-12-22.",
+    messages,
+    ...stats,
+    ...(unpriced.length ? { unpricedModels: unpriced } : {}),
+  };
+}
+
 export function summarizeCosts(runs: RunRecord[], scores: RunScore[]) {
   const sent = runs.filter((r) => r.cost && r.status !== "rejected_leak");
   const groups = new Map<string, Map<string, number[]>>();

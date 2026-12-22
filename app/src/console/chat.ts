@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
+import { costFromUsage } from "../engine/cost.js";
+import type { ConsoleTurn } from "../store/store.js";
 import { consoleTools, type ToolContext } from "./tools.js";
 
 export const CONSOLE_MODEL = process.env.CONSOLE_MODEL ?? "claude-opus-5-5";
@@ -49,12 +52,24 @@ export function historyAfterTurn(transcript: Msg[], final: Anthropic.Beta.Messag
   return sameMessage(transcript.at(-1), reply) ? transcript : [...transcript, reply];
 }
 
+/** Records what a console message cost. A failure here is logged, never shown as a failed reply. */
+async function recordTurn(ctx: ToolContext, turn: ConsoleTurn) {
+  if (!turn.requests) return;
+  try {
+    await ctx.store.saveConsoleTurn(turn);
+  } catch (err) {
+    console.error("Could not record the console message's cost:", err);
+  }
+}
+
 export async function chatTurn(ctx: ToolContext, messages: Msg[], client = new Anthropic()) {
   const runner = client.beta.messages.toolRunner({
     model: CONSOLE_MODEL,
     max_tokens: 16000,
     max_iterations: 12,
     system: SYSTEM,
+    // Every tool call re-sends the whole chat; cached, the repeat costs a fraction of the input price.
+    cache_control: { type: "ephemeral" },
     // If a replayed thinking block no longer matches the history before it, drop that block
     // instead of failing the request, so one bad history can't break every later message.
     thinking: { type: "adaptive", block_binding: { prefix_mismatch_behavior: "drop_block" } },
@@ -66,7 +81,19 @@ export async function chatTurn(ctx: ToolContext, messages: Msg[], client = new A
     tools: consoleTools(ctx),
     messages: repairHistory(messages),
   });
-  const final = await runner.runUntilDone();
+  const turn: ConsoleTurn = { id: randomUUID(), at: new Date().toISOString(), requests: 0, usd: 0, unpriced: [] };
+  try {
+    for await (const message of runner) {
+      const cost = costFromUsage(message.usage as unknown as Record<string, unknown>, message.model);
+      turn.requests++;
+      turn.usd += cost.usd;
+      if (cost.unpriced && !turn.unpriced.includes(cost.unpriced)) turn.unpriced.push(cost.unpriced);
+    }
+  } finally {
+    // Also when a later request fails: the earlier ones were still billed.
+    await recordTurn(ctx, turn);
+  }
+  const final = await runner.done();
   const reply = final.content
     .filter((b): b is Anthropic.Beta.Messages.BetaTextBlock => b.type === "text")
     .map((b) => b.text)

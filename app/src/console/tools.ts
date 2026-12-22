@@ -14,7 +14,7 @@ import { type Experiment, experimentBriefContent, experimentCells, experimentRep
 import { pageReadsByDomain } from "../engine/pageReads.js";
 import { runDetails, runDetailsText } from "../engine/runDetails.js";
 import { RUBRIC_VERSION, scoreRun } from "../engine/scorer.js";
-import { summarizeCosts, summarizeStage1 } from "../engine/summary.js";
+import { summarizeConsoleCosts, summarizeCosts, summarizeStage1 } from "../engine/summary.js";
 import type { PromptVariant, RunRecord, Stage } from "../engine/types.js";
 import type { Store } from "../store/store.js";
 
@@ -474,12 +474,12 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "cost_report",
-      description: "Cost per run at list prices: total, mean, min and max, for prospecting and full runs separately, by stage, and by lane | model | variant. Scoring cost is shown on its own line. Leave vendor_id out for all vendors.",
+      description: "Cost per run at list prices: total, mean, min and max, for prospecting and full runs separately, by stage, and by lane | model | variant. Scoring cost is shown on its own line, and so is what the console chat itself has cost (all vendors together). Leave vendor_id out for all vendors.",
       inputSchema: z.object({ vendor_id: z.string().optional() }),
       run: async ({ vendor_id }) => {
         const vendorIds = vendor_id ? [vendor_id] : (await store.listVendors()).map((v) => v.id);
         const runs = (await Promise.all(vendorIds.map((id) => store.listRuns({ vendorId: id })))).flat();
-        return json(summarizeCosts(runs, await store.listScores(runs.map((r) => r.id))));
+        return json({ ...summarizeCosts(runs, await store.listScores(runs.map((r) => r.id))), consoleChat: summarizeConsoleCosts(await store.listConsoleTurns()) });
       },
     }),
 

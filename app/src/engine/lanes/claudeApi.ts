@@ -11,6 +11,12 @@ import type { Lane, LaneConfig, LaneResult, RunInput } from "../types.js";
  *
  * Server-side refusal fallbacks are deliberately NOT enabled: a fallback would switch the
  * model under test mid-run. A refusal is recorded as its own run status instead.
+ *
+ * Prompt caching is on. A run is many steps inside one request, and each step re-reads every page
+ * and search result so far; without a cache_control marker the API bills all of it at the full
+ * input price every time. With one, it also caches after each search or fetch result. Caching
+ * changes the bill, not the answer, so it is not one of the logged experiment settings.
+ * https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching
  */
 export interface ClaudeApiLaneOptions {
   model?: string;
@@ -57,6 +63,7 @@ export function createClaudeApiLane(opts: ClaudeApiLaneOptions = {}): Lane {
         const stream = client.messages.stream({
           model,
           max_tokens: maxTokens,
+          cache_control: { type: "ephemeral" },
           ...(input.system ? { system: input.system } : {}),
           thinking: { type: "adaptive" },
           output_config: { effort },
