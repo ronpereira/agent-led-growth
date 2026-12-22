@@ -38,6 +38,8 @@ export const GROUPS = {
 } as const;
 
 const Status = z.enum(["pending", "ready"]);
+/** proposed: drafted from results but not picked yet; shown with a "proposed" label. */
+const PickStatus = z.enum(["pending", "proposed", "ready"]);
 const Step = z.enum(STEPS);
 const Count = z.object({ count: z.number().int().min(0), of: z.number().int().min(0) });
 const Source = z.object({ label: z.string(), url: z.string().url().optional() });
@@ -49,6 +51,8 @@ const Fix = z.object({
   group: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   /** How often agents drop the vendor at this step for this reason. */
   howOften: Count,
+  /** What the count is out of, when it isn't the blind baseline runs, for example "stage 3 plans that couldn't read the Trust Center". */
+  howOftenLabel: z.string().optional(),
   agentReason: z.string().describe("The agent's reason, in its own words where possible."),
   whatToPublish: z.string(),
   measure: z.string(),
@@ -67,6 +71,8 @@ const CycleStep = z.object({
   reachedLabel: z.string().optional(),
   drops: Count.optional(),
   topReasons: z.array(z.object({ reason: z.string(), count: z.number().int() })).default([]),
+  /** For a step measured as a list of findings rather than one share. */
+  finding: z.string().optional(),
   note: z.string().optional(),
   source: z.string().optional(),
 });
@@ -80,11 +86,13 @@ export const ReadoutFile = z.object({
   preparedBy: z.string(),
   /** Shown as a banner on every page, for example for the layout sample. */
   banner: z.string().optional(),
+  /** Limits on the evidence, shown with the fixes, the evidence and the pilot table. */
+  caveats: z.array(z.string()).default([]),
   frame: z.object({ headline: z.string(), points: z.array(z.string()), method: z.array(z.string()) }),
   /** The frozen baseline batch. When its runs are in the store, steps 1 to 3 are computed from them. */
   baseline: z.object({ batchId: z.string(), label: z.string() }).optional(),
   cycle: z.array(CycleStep),
-  fixes: z.object({ status: Status, note: z.string().optional(), items: z.array(Fix).default([]) }),
+  fixes: z.object({ status: PickStatus, note: z.string().optional(), items: z.array(Fix).default([]) }),
   proof: z.object({
     status: Status,
     note: z.string().optional(),
@@ -100,14 +108,23 @@ export const ReadoutFile = z.object({
   beliefAudit: z.object({
     status: Status,
     note: z.string().optional(),
+    /** What was checked, and when. */
+    scope: z.string().optional(),
     right: z.number().int().optional(),
     wrong: z.number().int().optional(),
     stale: z.number().int().optional(),
     unverifiable: z.number().int().optional(),
-    examples: z.array(z.object({ claim: z.string(), verdict: z.enum(["right", "wrong", "stale", "unverifiable"]), source: Source.optional() })).default([]),
+    examples: z.array(z.object({
+      claim: z.string(),
+      verdict: z.enum(["right", "wrong", "stale", "unverifiable"]),
+      /** What the vendor's pages actually say. */
+      finding: z.string().optional(),
+      group: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
+      sources: z.array(Source).default([]),
+    })).default([]),
   }),
   advice: z.object({
-    status: Status,
+    status: PickStatus,
     note: z.string().optional(),
     items: z.array(z.object({ title: z.string(), step: Step, owner: z.string(), evidence: z.string(), suggestion: z.string() })).default([]),
   }),
@@ -229,13 +246,13 @@ export function checkReadout(r: ReadoutFile): string[] {
   for (const c of r.cycle) {
     if ((c.step === "operate" || c.step === "renew") && c.status !== "stated-plan") out.push(`Step ${STEP_INFO[c.step].n} is a stated plan for this demo, not a measurement.`);
   }
-  if (r.fixes.status === "ready") {
+  if (r.fixes.status !== "pending") {
     const n = r.fixes.items.length;
     if (n < 3 || n > 5) out.push(`The demo shows 3 to 5 fixes; this readout has ${n}.`);
     if (new Set(r.fixes.items.map((f) => f.step)).size < 2) out.push("The fixes should cover more than one step of the cycle.");
     for (const f of r.fixes.items) {
       if (!f.sources.length) out.push(`Fix "${f.title}" has no sources on the vendor's public pages.`);
-      if (!f.baseline || !f.target) out.push(`Fix "${f.title}" needs a baseline and a written target for the pilot.`);
+      if (r.fixes.status === "ready" && (!f.baseline || !f.target)) out.push(`Fix "${f.title}" needs a baseline and a written target for the pilot.`);
     }
   }
   if (r.proof.status === "ready" && !r.proof.readThePage) out.push("The proof must say how many runs actually read the page.");

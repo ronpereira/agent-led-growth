@@ -244,10 +244,12 @@
       {
         "claim": "\"Costs about $15,000 a month at 2 million searches.\"",
         "verdict": "wrong",
-        "source": {
-          "label": "Pricing page (example)",
-          "url": "https://example.com/pricing"
-        }
+        "sources": [
+          {
+            "label": "Pricing page (example)",
+            "url": "https://example.com/pricing"
+          }
+        ]
       },
       {
         "claim": "\"Merchandising tools need an enterprise contract.\"",

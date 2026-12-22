@@ -99,3 +99,20 @@ test("live numbers replace the snapshot when the store has the batch, and the sn
   assert.equal(snap.cycleSource.kind, "snapshot");
   assert.deepEqual(snap.cycle.find((c) => c.step === "evaluate")!.reached, { count: 78, of: 135 });
 });
+
+test("proposed fixes are labelled on the readout and the pilot screen, with the caveats", async () => {
+  const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
+  assert.equal(r.fixes.status, "proposed");
+  for (const html of [renderReadout(r), renderPilot(r)]) {
+    assert.match(html, /Proposed, not picked yet/);
+    assert.match(html, /research limit/);
+    for (const f of r.fixes.items) assert.ok(html.includes(esc(f.title)), f.title);
+  }
+  // A proposed fix needs no target yet, but the checks still apply to count, steps and sources.
+  assert.deepEqual(checkReadout(r), []);
+  const bad = structuredClone(r);
+  bad.fixes.items = bad.fixes.items.slice(0, 1);
+  assert.match(checkReadout(bad).join("\n"), /3 to 5 fixes/);
+});
+
+const esc = (x: string) => x.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
