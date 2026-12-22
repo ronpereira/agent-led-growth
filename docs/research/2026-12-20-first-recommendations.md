@@ -98,6 +98,48 @@ Smaller ones: the Agent Studio blog post (6), the merchandising rules guide (5),
 - **The billing pages matter.** The Grow plan and Grow Plus pages, the Grow billing article and the "how requests are counted" article are read in up to 29 runs. They are where a fix for "cost that's hard to predict" (candidate 1) would land.
 - **Brief a needs a route other than Algolia's own pages.** Fewer than half its runs read any Algolia page, so for "fix our platform search" buyers, a fix on Algolia's site reaches fewer agents. Search snippets and third-party pages may matter more there.
 
+## Stage 3 plans: trial, integrate and approve (22 December)
+
+Batch fb30859c: 12 named proof-of-concept plans, 4 per brief (run ids in the console). Ron had the console read all 12 and group what each run listed. Counts are out of 12, or out of 4 for one brief. They are patterns, not rates. The 9 earlier stage 3 runs aren't summarised here yet.
+
+**Caution:** every one of the 12 runs reached the 20-search or 20-fetch limit. So a question left unanswered may mean the agent ran out of research, not that Algolia doesn't publish the answer. Pages that were reached but came back unreadable are firmer evidence. (The tool-limit field isn't being recorded; that's being fixed separately.)
+
+### What the plans show, by step and by group
+
+Groups: 1 agents are wrong, 2 agents can't find it or work it out, 3 a person is in the way, 4 agents are right and it's a real gap.
+
+| Step | Finding | Runs | Group |
+|---|---|---|---|
+| 6 Approve | **The Trust Center doesn't render** for agents (JavaScript-rendered or cut off). Only 1 run read it | 11 of 12 | 2 |
+| 6 Approve | Trust questions left open: SLA on Grow or Grow Plus (11), breach-notification window (9), encryption at rest (8), MFA on self-serve plans (7), pen tests or bug bounty (7), whether customer data trains AI models (7, and 4 of 4 in brief c), SOC 2 access or NDA terms (6), countersigned DPA on self-serve (4), whether Agent Studio is in the audits (3 of 4 in c) | see counts | 2, or 4 where Algolia doesn't publish it |
+| 6 Approve | SOC 2 report must be requested; DPA needs signing or legal review | 12; 6 | 3 (usual for the category) |
+| 3 to 5 | **The pricing page only partly renders**, or its per-plan checkmarks are unreadable. Stage 1 showed the same (45 failed fetches against 36 reads) | 11 of 12 | 2 |
+| 3 to 5 | **Unclear which plan includes a key product**: Merchandising Studio (b, 4 of 4), Agent Studio (c, 3 of 4) | 7 | 2 |
+| 4 Trial | Free plan record limit conflicts across pages | 4 | 1 or 2 |
+| 5 Integrate | **Algolia's agent-facing doc indexes fail to load**: `/_llms/*.txt` (7 runs), `/doc/llms.txt` (2) | 9 failed fetches across 9 runs | 2 |
+| 4 Trial | Productivity MCP server must be turned on in the dashboard | 10 | 3 |
+| 4 Trial | Free test AI model works only in the dashboard | c 4 of 4 | 3 |
+| 4 Trial | Meaning-based search (NeuralSearch) only on Elevate, through sales | 12 | 3 or 4 |
+| 4 Trial | Sign-up in a browser; a card for paid plans | 12; 12 | Check: run 5f99ed92 read an Algolia post saying agents can now sign up. If that path exists and agents still say "browser", it's group 1 |
+
+Integrate looks strong: one run counted the CLI, REST and Analytics APIs, two MCP servers, Claude Code plugins and a setup wizard as routes an agent can use. The gaps are in what agents can read, not in what they can do.
+
+### New fix candidates from stage 3
+
+| # | Step | Fix | Group | Measure, with its baseline from these 12 runs |
+|---|---|---|---|---|
+| 8 | 6 Approve | **An agent-readable trust page**: plain-text answers to the open questions above (SLA by plan, breach window, encryption, MFA, pen tests, model training on customer data, DPA on self-serve, audit scope incl. Agent Studio), with links | 2 | Trust questions answered with a link to Algolia's own page; runs reading the trust content (1 of 12 today) |
+| 9 | 3 to 5 | **A pricing page agents can read**, with a plain-text table of which plan includes which product (Merchandising Studio, Agent Studio, NeuralSearch). Merges with candidates 1 and 7 | 2 | Failed or partial pricing reads (11 of 12 today); "unclear which plan" stuck points (7 of 12) |
+| 10 | 5 Integrate | **Fix the agent-facing doc indexes** (`/_llms/*.txt`, `/doc/llms.txt`) so they load | 2 | Failed fetches on those files (9 today) |
+| 11 | 4 Trial | Let agents turn on the Productivity MCP server and try the AI model without the dashboard | 3 | Dashboard-only steps in plans (10 and 4 of 4 today). May be a product change, so it could be advice rather than a pilot fix |
+
+Fixes 8 to 10 are pages Algolia could publish or repair in days, which is what the pilot needs. Fix 11 and Elevate-only NeuralSearch are likelier to be advice for leadership.
+
+### Before the pick
+
+- **Belief audit on the trust questions and agent sign-up**: check which of the open questions Algolia already answers on a page an agent could reach. Answered but unreachable is group 2; not published is group 2 or 4.
+- **Raise the research limit for stage 3**, or the pilot rerun can't tell a fixed page from a cut-off run. Needs the limit to be recorded first.
+
 ## Next, before the 27 December pick (lean)
 
 1. **Stage 3 plans (cycle steps 4 to 6):** `s3-plan-briefs`, the three baseline situations with Algolia named, asking for a proof-of-concept plan: access steps and which need a person, integration steps with docs, agent routes against dashboard-only steps, reviewer questions answered or not, and cost at our size with the volume and price used. 3 runs per situation, 9 runs in all (done; they cost about $9.13 a run, not the $4 first estimated), then 8 more per situation, 24 runs, about $219, capped at $300. This fills trial, integrate and approve, and gives the human-gate inventory and cost at load.
