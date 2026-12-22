@@ -56,7 +56,13 @@ npm test
 3. Under the service's **Variables**, add:
    - `ANTHROPIC_API_KEY`: your key (create one in the Claude Console, with a spending limit set there).
    - `OPERATOR_PASSWORD`: the password for the console. The app refuses to start without it when deployed.
-4. Under **Settings, Networking**, generate a domain. Open it, sign in as `operator` with your password.
+4. In the service's **Settings**, set these. They live in Railway, not in this repo, because Railway stops reading `railway.json` on 2027-01-01:
+   - Build command: `npm ci && npm run build`
+   - Start command: `npm start`
+   - Healthcheck: HTTP, path `/healthz`
+   - Restart policy: On Failure
+   - Watch paths: `/app/**` (so a docs-only merge doesn't redeploy; a redeploy stops any batch that is running)
+5. Under **Settings, Networking**, generate a domain. Open it, sign in as `operator` with your password.
 
 Optional variables: `RUN_MODEL` (default `claude-opus-5-5`), `CONSOLE_MODEL` (default `claude-opus-5-5`), `RUN_CONCURRENCY` (default 3), `OPERATOR_USER`.
 
