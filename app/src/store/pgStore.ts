@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import type { Brief, RunRecord, Vendor } from "../engine/types.js";
-import type { ConsoleTurn, RunScore, Store } from "./store.js";
+import type { ConsoleTurn, OpenBatch, RunScore, Store } from "./store.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -98,6 +98,33 @@ export class PgStore implements Store {
   async listConsoleTurns() {
     const r = await this.pool.query(`SELECT record FROM console_turns ORDER BY at`);
     return r.rows.map((row) => row.record as ConsoleTurn);
+  }
+
+  // Heartbeats use the database's clock, so two app instances never disagree about the time.
+  async openBatch(b: OpenBatch, owner: string) {
+    await this.pool.query(`INSERT INTO open_batches (id, record, owner) VALUES ($1,$2,$3)`, [b.id, JSON.stringify(b), owner]);
+  }
+
+  async renewBatch(id: string, owner: string) {
+    const r = await this.pool.query(`UPDATE open_batches SET heartbeat_at = now() WHERE id = $1 AND owner = $2`, [id, owner]);
+    return r.rowCount === 1;
+  }
+
+  async claimBatch(id: string, owner: string, staleMs: number) {
+    const r = await this.pool.query(
+      `UPDATE open_batches SET owner = $2, heartbeat_at = now() WHERE id = $1 AND heartbeat_at <= now() - $3 * interval '1 millisecond'`,
+      [id, owner, staleMs],
+    );
+    return r.rowCount === 1;
+  }
+
+  async closeBatch(id: string, owner: string) {
+    await this.pool.query(`DELETE FROM open_batches WHERE id = $1 AND owner = $2`, [id, owner]);
+  }
+
+  async listOpenBatches() {
+    const r = await this.pool.query(`SELECT record FROM open_batches ORDER BY opened_at`);
+    return r.rows.map((row) => row.record as OpenBatch);
   }
 }
 

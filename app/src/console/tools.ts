@@ -6,7 +6,7 @@ import { makeBrief } from "../engine/briefs.js";
 import { chatOutcome } from "../engine/cases.js";
 import { buildRunInput } from "../engine/inputs.js";
 import { checkForLeaks } from "../engine/leakCheck.js";
-import type { Runner } from "../engine/runner.js";
+import { RepeatBatchError, type Runner } from "../engine/runner.js";
 import { runEvidence } from "../engine/evidence.js";
 import { experimentResults } from "../engine/analysis.js";
 import { costStats } from "../engine/cost.js";
@@ -86,6 +86,16 @@ async function meanRunCost(store: Store, vendorId: string, stage: number, purpos
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const json = (v: unknown) => JSON.stringify(v, null, 2);
+
+const RepeatConfirmed = z.boolean().optional().describe(
+  "Only true when an earlier call was refused as a repeat, you told the operator which batch it repeats, and their latest message says to start another anyway.",
+);
+
+/** A start refused as a repeat, as text for the model; any other error is thrown on. */
+const refusedRepeat = (err: unknown) => {
+  if (!(err instanceof RepeatBatchError)) throw err;
+  return `${err.message} Tell the operator, and start another only if they say they want a second batch.`;
+};
 
 /** Tools the operator console's model can call. They read and change the store and start runs; they never run an assessment inside the chat. */
 export function consoleTools(ctx: ToolContext) {
@@ -282,12 +292,14 @@ export function consoleTools(ctx: ToolContext) {
         purpose: z.enum(["prospecting", "full"]).describe("prospecting: a small, cheap first look at a vendor. full: the repeated runs a readout is built on."),
         repeats: z.number().int().min(1).max(50),
         variant_ids: z.array(z.string()).optional(),
+        repeat_confirmed: RepeatConfirmed,
       }),
       run: async (input) => {
         const handle = await runner.startBatch(
-          { vendorId: input.vendor_id, briefHash: input.brief_hash, purpose: input.purpose, repeats: input.repeats, variantIds: input.variant_ids },
+          { vendorId: input.vendor_id, briefHash: input.brief_hash, purpose: input.purpose, repeats: input.repeats, variantIds: input.variant_ids, allowRepeat: input.repeat_confirmed },
           input.lane,
-        );
+        ).catch(refusedRepeat);
+        if (typeof handle === "string") return handle;
         handle.done.catch(() => undefined);
         return json({ started: handle.runIds.length, batchId: handle.batchId, lane: runner.resolveLane(input.lane), runIds: handle.runIds });
       },
@@ -356,6 +368,7 @@ export function consoleTools(ctx: ToolContext) {
         purpose: z.enum(["prospecting", "full"]).optional().describe("Default: the experiment's own, else prospecting."),
         repeats: z.number().int().min(1).max(50).optional(),
         budget_usd: z.number().positive().optional().describe("Default: the experiment's own budget."),
+        repeat_confirmed: RepeatConfirmed,
       }),
       run: async (input) => {
         const vendor = await store.getVendor(input.vendor_id);
@@ -371,9 +384,10 @@ export function consoleTools(ctx: ToolContext) {
         const purpose = input.purpose ?? exp.purpose ?? "prospecting";
         const { repeats, byVariant } = experimentRepeats(exp, input.repeats);
         const handle = await runner.startBatch(
-          { vendorId: vendor.id, briefHash: brief.hash, purpose, repeats, repeatsByVariant: byVariant, interleave: true, budgetUsd },
+          { vendorId: vendor.id, briefHash: brief.hash, purpose, repeats, repeatsByVariant: byVariant, interleave: true, budgetUsd, allowRepeat: input.repeat_confirmed },
           input.lane,
-        );
+        ).catch(refusedRepeat);
+        if (typeof handle === "string") return handle;
         handle.done.catch(() => undefined);
         return json({ experiment: exp.id, briefHash: brief.hash, batchId: handle.batchId, started: handle.runIds.length, cells: brief.variants.length, purpose, budgetUsd, lane: runner.resolveLane(input.lane) });
       },

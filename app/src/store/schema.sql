@@ -41,3 +41,13 @@ CREATE TABLE IF NOT EXISTS console_turns (
   record JSONB NOT NULL,
   at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Batches with runs still to send. Rows are removed when a batch ends. Only batches listed here are
+-- ever resumed, so batches cut off before this table existed stay as they are.
+CREATE TABLE IF NOT EXISTS open_batches (
+  id TEXT PRIMARY KEY,
+  record JSONB NOT NULL,
+  owner TEXT NOT NULL,
+  opened_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  heartbeat_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

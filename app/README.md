@@ -41,6 +41,10 @@ Every run is tagged `prospecting` (a small, cheap first look at a vendor) or `fu
 
 Prompt caching is on for runs and for the console chat. A run takes many steps inside one request, and each step re-reads everything found so far; caching bills that repeat at the model's cache-read price instead of the full input price. It changes the bill, not the answers, so runs from before and after it was turned on (2026-12) can be compared.
 
+**Repeats are refused.** The runner won't start a batch with the same brief, lane and purpose as one that is still open or was started in the last 24 hours, unless the operator confirms they want a second one. A batch where every run failed doesn't count.
+
+**Batches survive a restart.** While a batch runs, the app renews a heartbeat on its row in `open_batches`. After a restart the app takes over any batch that has been silent for 3 minutes and sends the runs that are left. A run that was in flight is lost: it is marked as an error, counted against the budget at the highest cost of a run like it, and replaced once. A resumed batch sends a run only if the original budget covers it at that same highest cost. It is not resumed if the lane's model or settings changed, or if it has a budget and no run like it has a known cost. Batches cut off before this existed have no row in `open_batches`, so they are never resumed.
+
 ## Run locally
 
 ```bash
@@ -63,7 +67,7 @@ npm test
    - Start command: `npm start`
    - Healthcheck: HTTP, path `/healthz`
    - Restart policy: On Failure
-   - Watch paths: `/app/**` (so a docs-only merge doesn't redeploy; a redeploy stops any batch that is running)
+   - Watch paths: `/app/**` (so a docs-only merge doesn't redeploy; a redeploy interrupts a running batch, which loses the runs in flight and resumes about 3 minutes later)
 5. Under **Settings, Networking**, generate a domain. Open it, sign in as `operator` with your password.
 
 Optional variables: `RUN_MODEL` (default `claude-opus-5-5`), `CONSOLE_MODEL` (default `claude-opus-5-5`), `RUN_CONCURRENCY` (default 3), `OPERATOR_USER`.

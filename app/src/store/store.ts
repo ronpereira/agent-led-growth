@@ -18,6 +18,18 @@ export interface ConsoleTurn {
   unpriced: string[];
 }
 
+/**
+ * A batch whose runs may still need sending. The process working on it renews its heartbeat; a
+ * batch whose heartbeat has gone quiet was cut off, and another process may claim it.
+ */
+export interface OpenBatch {
+  id: string;
+  vendorId: string;
+  briefHash: string;
+  lane: string;
+  budgetUsd?: number;
+}
+
 export interface Store {
   init(): Promise<void>;
   upsertVendor(v: Vendor): Promise<void>;
@@ -34,4 +46,12 @@ export interface Store {
   listScores(runIds: string[]): Promise<RunScore[]>;
   saveConsoleTurn(t: ConsoleTurn): Promise<void>;
   listConsoleTurns(): Promise<ConsoleTurn[]>;
+  /** Records a batch as open, owned by `owner`. */
+  openBatch(b: OpenBatch, owner: string): Promise<void>;
+  /** Renews the heartbeat. False if the batch is closed or another process has claimed it. */
+  renewBatch(id: string, owner: string): Promise<boolean>;
+  /** Takes over an open batch with no heartbeat for `staleMs`. Only one caller can succeed. */
+  claimBatch(id: string, owner: string, staleMs: number): Promise<boolean>;
+  closeBatch(id: string, owner: string): Promise<void>;
+  listOpenBatches(): Promise<OpenBatch[]>;
 }
