@@ -37,7 +37,9 @@ The rubric (version 2026-12-18.2) also records every option with its status, the
 
 ## Cost per run
 
-Every run is tagged `prospecting` (a small, cheap first look at a vendor) or `full` (the repeated runs a readout is built on). After a run, its cost is estimated at list prices from the token and web-search counts the API reports, and stored with the price-table version (`engine/cost.ts`). Scoring cost is stored with each score. Ask the console for a cost report, or open `/api/vendors/<id>/costs`: total, mean, min and max per run, by purpose and stage, then by lane, model and variant. Before starting a batch, the console quotes the expected cost from past runs of the same stage and purpose. A batch can carry a budget: the runner stops sending runs once it is spent and records the rest as `skipped_budget` (runs already in flight finish, so it can go over by up to their cost).
+Every run is tagged `prospecting` (a small, cheap first look at a vendor) or `full` (the repeated runs a readout is built on). After a run, its cost is estimated at list prices from the token and web-search counts the API reports, and stored with the price-table version (`engine/cost.ts`). Scoring cost is stored with each score. What the console chat itself costs is recorded per message and shown in the console's cost report, apart from the runs. Ask the console for a cost report, or open `/api/vendors/<id>/costs`: total, mean, min and max per run, by purpose and stage, then by lane, model and variant. Before starting a batch, the console quotes the expected cost from past runs of the same stage and purpose. A batch can carry a budget: the runner stops sending runs once it is spent and records the rest as `skipped_budget` (runs already in flight finish, so it can go over by up to their cost).
+
+Prompt caching is on for runs and for the console chat. A run takes many steps inside one request, and each step re-reads everything found so far; caching bills that repeat at the model's cache-read price instead of the full input price. It changes the bill, not the answers, so runs from before and after it was turned on (2026-12) can be compared.
 
 ## Run locally
 

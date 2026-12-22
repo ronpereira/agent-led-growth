@@ -7,6 +7,17 @@ export interface RunScore {
   scoredAt: string;
 }
 
+/** What one operator message to the console cost, over every API request it took. */
+export interface ConsoleTurn {
+  id: string;
+  at: string;
+  requests: number;
+  /** Estimated at list prices (engine/cost.ts). */
+  usd: number;
+  /** Models that answered but have no price in the table; their cost is missing from usd. */
+  unpriced: string[];
+}
+
 export interface Store {
   init(): Promise<void>;
   upsertVendor(v: Vendor): Promise<void>;
@@ -21,4 +32,6 @@ export interface Store {
   listRuns(filter: { vendorId: string; stage?: number; briefHash?: string }): Promise<RunRecord[]>;
   saveScore(s: RunScore): Promise<void>;
   listScores(runIds: string[]): Promise<RunScore[]>;
+  saveConsoleTurn(t: ConsoleTurn): Promise<void>;
+  listConsoleTurns(): Promise<ConsoleTurn[]>;
 }

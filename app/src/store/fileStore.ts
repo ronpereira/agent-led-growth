@@ -1,18 +1,18 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Brief, RunRecord, Vendor } from "../engine/types.js";
-import type { RunScore, Store } from "./store.js";
+import type { ConsoleTurn, RunScore, Store } from "./store.js";
 
 /** Local development store: one JSON file. Use Postgres (DATABASE_URL) anywhere real. */
 export class FileStore implements Store {
-  private data = { vendors: {} as Record<string, Vendor>, briefs: {} as Record<string, Brief>, runs: {} as Record<string, RunRecord>, scores: {} as Record<string, RunScore> };
+  private data = { vendors: {} as Record<string, Vendor>, briefs: {} as Record<string, Brief>, runs: {} as Record<string, RunRecord>, scores: {} as Record<string, RunScore>, consoleTurns: [] as ConsoleTurn[] };
   private writing: Promise<void> = Promise.resolve();
   constructor(private file: string) {}
 
   async init() {
     await mkdir(path.dirname(this.file), { recursive: true });
     try {
-      this.data = JSON.parse(await readFile(this.file, "utf8"));
+      this.data = { ...this.data, ...JSON.parse(await readFile(this.file, "utf8")) };
     } catch {
       await this.flush();
     }
@@ -38,6 +38,8 @@ export class FileStore implements Store {
   }
   async saveScore(s: RunScore) { this.data.scores[s.runId] = s; await this.flush(); }
   async listScores(runIds: string[]) { return runIds.map((id) => this.data.scores[id]).filter(Boolean) as RunScore[]; }
+  async saveConsoleTurn(t: ConsoleTurn) { this.data.consoleTurns.push(t); await this.flush(); }
+  async listConsoleTurns() { return this.data.consoleTurns; }
 }
 
 export function storeFromEnv(): Promise<Store> {

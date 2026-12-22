@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import type { Brief, RunRecord, Vendor } from "../engine/types.js";
-import type { RunScore, Store } from "./store.js";
+import type { ConsoleTurn, RunScore, Store } from "./store.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -89,6 +89,15 @@ export class PgStore implements Store {
     if (runIds.length === 0) return [];
     const r = await this.pool.query(`SELECT * FROM scores WHERE run_id = ANY($1)`, [runIds]);
     return r.rows.map((row) => ({ runId: row.run_id, scorer: row.scorer, score: row.score, scoredAt: new Date(row.scored_at).toISOString() }));
+  }
+
+  async saveConsoleTurn(t: ConsoleTurn) {
+    await this.pool.query(`INSERT INTO console_turns (id, record, at) VALUES ($1,$2,$3)`, [t.id, JSON.stringify(t), t.at]);
+  }
+
+  async listConsoleTurns() {
+    const r = await this.pool.query(`SELECT record FROM console_turns ORDER BY at`);
+    return r.rows.map((row) => row.record as ConsoleTurn);
   }
 }
 

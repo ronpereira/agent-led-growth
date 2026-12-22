@@ -34,3 +34,10 @@ CREATE TABLE IF NOT EXISTS scores (
   score JSONB NOT NULL,
   scored_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- What each operator message to the console cost.
+CREATE TABLE IF NOT EXISTS console_turns (
+  id TEXT PRIMARY KEY,
+  record JSONB NOT NULL,
+  at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
