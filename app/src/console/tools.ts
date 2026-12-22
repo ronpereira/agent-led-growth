@@ -386,14 +386,20 @@ export function consoleTools(ctx: ToolContext) {
         vendor_id: z.string(),
         brief_hash: z.string(),
         purpose: z.enum(["prospecting", "full"]).optional().describe("Count only runs of this purpose."),
-        batch_id: z.string().optional().describe("Count only runs from this batch, such as the frozen pilot baseline batch."),
+        batch_id: z.string().optional().describe("Count only runs from this batch, such as the frozen pilot baseline batch. Full batch id or a unique prefix of it."),
       }),
       run: async ({ vendor_id, brief_hash, purpose, batch_id }) => {
         const brief = await store.getBrief(brief_hash);
         if (!brief || brief.vendorId !== vendor_id) return `No brief ${brief_hash} for ${vendor_id}.`;
         if (!brief.experiment) return "That brief was not generated from an experiment; use stage1_summary instead.";
         const all = await store.listRuns({ vendorId: vendor_id, briefHash: brief_hash });
-        const { runs, scope, excluded } = selectRuns(all, { purpose, batchId: batch_id });
+        let batchId: string | undefined;
+        if (batch_id) {
+          const b = runsInBatch(all, batch_id);
+          if ("error" in b) return b.error;
+          batchId = b.batchId;
+        }
+        const { runs, scope, excluded } = selectRuns(all, { purpose, batchId });
         return json({ scope, excluded, ...experimentResults(brief, runs, await store.listScores(runs.map((r) => r.id))) });
       },
     }),

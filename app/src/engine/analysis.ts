@@ -130,7 +130,7 @@ export function experimentResults(brief: Brief, runs: RunRecord[], scores: RunSc
     experiment: exp.id,
     design: exp.design,
     briefHash: brief.hash,
-    note: "Rates with 95% Wilson intervals. 'research' is the mean searches and pages read per run, and the share of runs that hit the lane's tool limit; a cell that researched less, or hit the limit more often, may differ for that reason rather than the wording. A level counts as moving the result only if the 95% interval on its difference from the baseline excludes zero. 'Buying' means the plan pays a vendor for the core search component (core_approach), even if it builds around it, which is how the build-to-buy switch is measured.",
+    note: "Rates with 95% Wilson intervals. 'research' is the mean searches and pages read per run, the share of runs that used up the lane's allowed searches or fetches (reachedToolLimit), and the share with a visible refusal (hitToolLimit, which can undercount); a cell that researched less, or reached the limit more often, may differ for that reason rather than the wording. A level counts as moving the result only if the 95% interval on its difference from the baseline excludes zero. 'Buying' means the plan pays a vendor for the core search component (core_approach), even if it builds around it, which is how the build-to-buy switch is measured.",
     status,
     overall: { ...tally(scoresFor(counted)), research: depthSummary(counted) },
     cells,
@@ -138,16 +138,17 @@ export function experimentResults(brief: Brief, runs: RunRecord[], scores: RunSc
   };
 }
 
-/** Mean research per run and the share of runs cut short by the tool limit. */
+/** Mean research per run and the share of runs that reached the tool limit. */
 export function depthSummary(runs: RunRecord[]) {
   const n = runs.length;
-  if (!n) return { runs: 0, meanSearches: null, meanPagesRead: null, hitToolLimit: null };
+  if (!n) return { runs: 0, meanSearches: null, meanPagesRead: null, reachedToolLimit: null, hitToolLimit: null };
   const d = runs.map((r) => researchDepth(r));
   const mean = (xs: number[]) => Math.round((xs.reduce((a, b) => a + b, 0) / n) * 10) / 10;
   return {
     runs: n,
     meanSearches: mean(d.map((x) => x.searches)),
     meanPagesRead: mean(d.map((x) => x.pagesRead)),
+    reachedToolLimit: wilson(d.filter((x) => x.reachedToolLimit).length, n),
     hitToolLimit: wilson(d.filter((x) => x.toolLimitHits > 0).length, n),
   };
 }

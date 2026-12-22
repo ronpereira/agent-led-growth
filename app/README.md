@@ -31,6 +31,7 @@ Scoring adds evidence read straight from each run's transcript, with no model (`
 - **Basis:** whether what it says about the vendor rests on pages it read, search snippets only, or memory, and which cited URLs were never fetched.
 - **Competitors:** the same for each tracked competitor (`set_competitors`; used only when scoring, never sent to an agent). Saved candidate sets live in `candidate-sets/`, outside the case folders, so no lane that copies a case can see them. `outdoor-gear-search.json` is Ron's set locked 2026-11-25: 20 competitors in three tiers with procurement tags as of that date. The stage 1 summary reports each competitor with its tier, a roll-up per tier, and other entrants (options outside the set), which are listed for review and never added to the set retroactively.
 - **Pages that address AI agents**, flagged with an excerpt.
+- **Tool limit:** whether the run used every search or fetch it was allowed (`reachedToolLimit`), and how many refusals are visible (`toolLimitHits`). A call refused inside code the agent wrote shows only as a failed code run, so the refusal count can be low; go by `reachedToolLimit`. `score_runs` with `refresh_evidence` adds this to runs already scored, free.
 
 The rubric (version 2026-12-18.2) also records every option with its status, the solution shape (single platform, assembled, build) and the prototype's seven judgment items for the vendor and the winner, scored only from what the answer states. `score_runs` with `rescore` re-scores runs scored under an older rubric.
 
