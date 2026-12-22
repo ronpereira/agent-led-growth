@@ -64,25 +64,84 @@
         "of": 135
       },
       "topReasons": [],
-      "note": "Cost was the top drop reason in every brief."
+      "note": "Cost was the top drop reason in every brief. In the stage 3 plans, the pricing page only partly rendered in 11 of 12, and 7 of 12 couldn't tell which plan includes a key product (Merchandising Studio in brief B, Agent Studio in brief C)."
     },
     {
       "step": "trial",
-      "status": "pending",
-      "topReasons": [],
-      "note": "From the stage 3 plans. \"Needs a sales contact\" already shows up as a drop reason in stage 1."
+      "status": "measured",
+      "topReasons": [
+        {
+          "reason": "Talk to sales for Elevate (meaning-based search)",
+          "count": 12
+        },
+        {
+          "reason": "Turn on the Productivity MCP server in the dashboard",
+          "count": 10
+        },
+        {
+          "reason": "Free test AI model works only in the dashboard (brief C, out of 4)",
+          "count": 4
+        },
+        {
+          "reason": "Free plan record limit conflicts across pages",
+          "count": 4
+        }
+      ],
+      "note": "\"Needs a sales contact\" also shows up as a drop reason in stage 1.",
+      "source": "12 stage 3 plans that name Algolia (batch fb30859c, 4 per brief), 22 December",
+      "finding": "Every plan has steps that need a person before a paid trial: sign up in a browser and enter a card (12 of 12). Algolia's CLI sign-up for agents still needs a person to verify, authorize and add billing."
     },
     {
       "step": "integrate",
-      "status": "pending",
-      "topReasons": [],
-      "note": "From the stage 3 plans."
+      "status": "measured",
+      "topReasons": [
+        {
+          "reason": "An agent doc index (/_llms/*.txt or /doc/llms.txt) failed to load",
+          "count": 8
+        },
+        {
+          "reason": "CLI command pages failed to load",
+          "count": 3
+        }
+      ],
+      "source": "12 stage 3 plans that name Algolia (batch fb30859c, 4 per brief), 22 December",
+      "finding": "The routes an agent can use are strong: the CLI, REST and Analytics APIs, two MCP servers, Claude Code plugins and a setup wizard. The gap is what agents can read."
     },
     {
       "step": "approve",
-      "status": "pending",
-      "topReasons": [],
-      "note": "From the stage 3 plans: reviewer questions answered or not."
+      "status": "measured",
+      "topReasons": [
+        {
+          "reason": "SLA on Grow or Grow Plus left open",
+          "count": 11
+        },
+        {
+          "reason": "Breach-notification window left open",
+          "count": 9
+        },
+        {
+          "reason": "Encryption at rest left open",
+          "count": 8
+        },
+        {
+          "reason": "MFA on self-serve plans left open",
+          "count": 7
+        },
+        {
+          "reason": "Pen tests or bug bounty left open",
+          "count": 7
+        },
+        {
+          "reason": "Whether customer data trains AI models left open",
+          "count": 7
+        },
+        {
+          "reason": "DPA signature or legal review assumed",
+          "count": 6
+        }
+      ],
+      "source": "12 stage 3 plans that name Algolia (batch fb30859c, 4 per brief), 22 December",
+      "finding": "The Trust Center didn't render for agents in 11 of 12 plans (JavaScript-rendered or cut off). Only 1 plan read it."
     },
     {
       "step": "operate",
@@ -98,27 +157,340 @@
     }
   ],
   "fixes": {
-    "status": "pending",
-    "note": "Candidates are in the first recommendations (20 December). Final pick of 3 to 5 on 27 December.",
-    "items": []
+    "status": "proposed",
+    "note": "The other candidates (cost for platform-search buyers, the shopping-assistant example, small-team pages, EU data) are in the first recommendations.",
+    "items": [
+      {
+        "id": "pricing",
+        "title": "A pricing page agents can read",
+        "step": "evaluate",
+        "group": 2,
+        "howOften": {
+          "count": 11,
+          "of": 12
+        },
+        "howOftenLabel": "stage 3 plans where the pricing page only partly rendered",
+        "agentReason": "\"Pricing page only partly rendered, or the per-plan checkmarks were unreadable.\" Plans couldn't tell which plan includes Merchandising Studio (4 of 4 in brief B) or Agent Studio (3 of 4 in brief C). In the blind baseline, the main pricing page failed 45 times against 36 reads, and cost was the top drop reason in every brief.",
+        "whatToPublish": "A pricing page an agent can fetch as plain text: worked monthly costs at mid-market volumes and what counts as a request; a table of which plan includes Merchandising Studio, Agent Studio and NeuralSearch; the SLA by current plan name; and one consistent answer on AI Synonyms, which the Grow page lists under two plans.",
+        "measure": "Stage 3 plans with a failed or partial pricing read, and \"unclear which plan\" stuck points; in blind runs, the share that price Algolia correctly at the stated load",
+        "baseline": {
+          "count": 11,
+          "of": 12
+        },
+        "rerunDate": "Weekly for 4 weeks after you publish",
+        "sources": [
+          {
+            "label": "Pricing",
+            "url": "https://www.algolia.com/pricing"
+          },
+          {
+            "label": "Grow plan",
+            "url": "https://www.algolia.com/pricing/grow-plan"
+          },
+          {
+            "label": "Grow Plus",
+            "url": "https://www.algolia.com/pricing/grow-plus"
+          },
+          {
+            "label": "SLA",
+            "url": "https://www.algolia.com/policies/sla/"
+          }
+        ]
+      },
+      {
+        "id": "docs-index",
+        "title": "Repair the doc index for AI agents",
+        "step": "integrate",
+        "group": 2,
+        "howOften": {
+          "count": 8,
+          "of": 12
+        },
+        "howOftenLabel": "stage 3 plans where an agent doc index failed to load",
+        "agentReason": "Algolia's /llms.txt links to /doc/llms.txt, which links to about 14 /_llms/*.txt sub-indexes. Agents failed to load them; /_llms/guides.txt also failed when we checked on 22 December.",
+        "whatToPublish": "Fix the /_llms/*.txt files linked from /doc/llms.txt so every link loads. Likely a small change.",
+        "measure": "Stage 3 plans with a failed fetch on the agent doc indexes",
+        "baseline": {
+          "count": 8,
+          "of": 12
+        },
+        "rerunDate": "Weekly for 4 weeks after you publish",
+        "sources": [
+          {
+            "label": "llms.txt",
+            "url": "https://www.algolia.com/llms.txt"
+          },
+          {
+            "label": "doc/llms.txt",
+            "url": "https://www.algolia.com/doc/llms.txt"
+          }
+        ]
+      },
+      {
+        "id": "trust",
+        "title": "A trust page agents can read",
+        "step": "approve",
+        "group": 2,
+        "howOften": {
+          "count": 11,
+          "of": 12
+        },
+        "howOftenLabel": "stage 3 plans that couldn't read the Trust Center",
+        "agentReason": "\"Trust Center content wouldn't load.\" Plans left open the SLA on Grow or Grow Plus (11), the breach-notification window (9), encryption at rest (8), MFA and pen tests (7 each), and whether customer data trains AI models (7). 6 assumed the DPA needs signing or legal review, which is wrong.",
+        "whatToPublish": "One plain-text trust page that collects answers you already publish in a support article, legal terms and a policy page: encryption at rest, model training on customer data and the opt-out, SOC 2, SOC 3, ISO 27001 and 27017 and how to get the report, and that the DPA applies with the Terms of Service with no signing step. Add MFA, pen tests and whether Agent Studio is in audit scope.",
+        "measure": "Trust questions answered with a link to your own page; plans that read the trust content",
+        "baseline": {
+          "count": 1,
+          "of": 12
+        },
+        "rerunDate": "Weekly for 4 weeks after you publish",
+        "sources": [
+          {
+            "label": "Security measures",
+            "url": "https://www.algolia.com/policies/security-measures"
+          },
+          {
+            "label": "Data processing addendum",
+            "url": "https://www.algolia.com/policies/data-processing-addendum"
+          },
+          {
+            "label": "Encryption support article",
+            "url": "https://support.algolia.com/hc/en-us/articles/4406975260945-Is-my-data-encrypted-and-secured"
+          },
+          {
+            "label": "Product-specific terms",
+            "url": "https://www.algolia.com/policies/product-specific-terms"
+          }
+        ]
+      }
+    ]
   },
   "proof": {
     "status": "pending",
-    "note": "Which fix gets tested depends on how many baseline runs open the page it targets."
+    "note": "Not run yet. 89 of 135 baseline runs read at least one Algolia page, so a draft page can reach the agent; the pricing page is the likely target."
   },
   "beliefAudit": {
-    "status": "pending",
-    "note": "Runs on the stage 1 drop explanations and the stage 3 plans.",
-    "examples": []
+    "status": "ready",
+    "scope": "The questions the 12 stage 3 plans left open or got wrong, checked against your public pages on 22 December, with no paid runs. \"Couldn't verify\" means an agent couldn't confirm it from what it reached: published but scattered or unclear, or not found.",
+    "right": 6,
+    "wrong": 1,
+    "stale": 0,
+    "unverifiable": 7,
+    "examples": [
+      {
+        "claim": "The DPA needs signing or a countersignature on self-serve plans (4 plans)",
+        "finding": "The DPA forms part of the Terms of Service: entering the agreement enters the DPA, with no signing step.",
+        "verdict": "wrong",
+        "group": 1,
+        "sources": [
+          {
+            "label": "DPA",
+            "url": "https://www.algolia.com/policies/data-processing-addendum"
+          }
+        ]
+      },
+      {
+        "claim": "SLA on Grow or Grow Plus (open in 11)",
+        "finding": "The SLA page lists older plan names (Starter, Base, Professional, Expert). The plan pages state uptime only for Elevate.",
+        "verdict": "unverifiable",
+        "group": 2,
+        "sources": [
+          {
+            "label": "SLA",
+            "url": "https://www.algolia.com/policies/sla/"
+          },
+          {
+            "label": "Grow plan",
+            "url": "https://www.algolia.com/pricing/grow-plan"
+          }
+        ]
+      },
+      {
+        "claim": "Encryption at rest (open in 8)",
+        "finding": "On by default on Dynamic scaling infrastructure; AES-256 through the Vault add-on on Classic. Only in a support article.",
+        "verdict": "unverifiable",
+        "group": 2,
+        "sources": [
+          {
+            "label": "Support article",
+            "url": "https://support.algolia.com/hc/en-us/articles/4406975260945-Is-my-data-encrypted-and-secured"
+          }
+        ]
+      },
+      {
+        "claim": "Whether customer data trains AI models (open in 7; 4 of 4 in brief C)",
+        "finding": "NeuralSearch models may train on subscriber data, not personal data, with a dashboard opt-out, stated in legal terms. Nothing found on Agent Studio and third-party models.",
+        "verdict": "unverifiable",
+        "group": 2,
+        "sources": [
+          {
+            "label": "Product-specific terms",
+            "url": "https://www.algolia.com/policies/product-specific-terms"
+          }
+        ]
+      },
+      {
+        "claim": "Which plan includes Merchandising Studio (unclear in 4 of 4, brief B)",
+        "finding": "Not on the plan pages. A third-party tracker records it moving to Elevate only in early 2025.",
+        "verdict": "unverifiable",
+        "group": 2,
+        "sources": [
+          {
+            "label": "PricingSaaS",
+            "url": "https://pricingsaas.com/companies/algolia/diffs/2025Q1"
+          }
+        ]
+      },
+      {
+        "claim": "Which plan includes Agent Studio (unclear in 3 of 4, brief C)",
+        "finding": "Not on the plan pages or in the October 2025 pricing announcement.",
+        "verdict": "unverifiable",
+        "group": 2,
+        "sources": [
+          {
+            "label": "Pricing announcement",
+            "url": "https://www.algolia.com/about/news/algolia-expands-pricing-plans-to-bring-ai-search-capabilities-to-every-developer"
+          }
+        ]
+      },
+      {
+        "claim": "Free plan record limit (conflicting in 4)",
+        "finding": "The Grow page states 100K records free, but lists AI Synonyms under Grow in one section and Grow Plus in another.",
+        "verdict": "unverifiable",
+        "group": 2,
+        "sources": [
+          {
+            "label": "Grow plan",
+            "url": "https://www.algolia.com/pricing/grow-plan"
+          }
+        ]
+      },
+      {
+        "claim": "Pen tests or bug bounty, MFA for customers (open in 7 each), Agent Studio in audit scope (3 of 4, brief C)",
+        "finding": "Not found on the pages checked. They may be in the Trust Center, which agents can't render.",
+        "verdict": "unverifiable",
+        "group": 2,
+        "sources": []
+      },
+      {
+        "claim": "No fixed breach-notification window (open in 9)",
+        "finding": "The DPA says \"without undue delay\" and the security measures say \"promptly\". No hours are given.",
+        "verdict": "right",
+        "group": 4,
+        "sources": [
+          {
+            "label": "DPA",
+            "url": "https://www.algolia.com/policies/data-processing-addendum"
+          },
+          {
+            "label": "Security measures",
+            "url": "https://www.algolia.com/policies/security-measures"
+          }
+        ]
+      },
+      {
+        "claim": "SOC 2 report must be requested (12)",
+        "finding": "SOC 2, SOC 3, ISO 27001 and 27017 are published; the report is on request, which is usual for the category.",
+        "verdict": "right",
+        "group": 3,
+        "sources": [
+          {
+            "label": "Security measures",
+            "url": "https://www.algolia.com/policies/security-measures"
+          }
+        ]
+      },
+      {
+        "claim": "Meaning-based search (NeuralSearch) only on Elevate, through sales (12)",
+        "finding": "The plan pages list NeuralSearch under Elevate only.",
+        "verdict": "right",
+        "group": 4,
+        "sources": [
+          {
+            "label": "Grow Plus",
+            "url": "https://www.algolia.com/pricing/grow-plus"
+          }
+        ]
+      },
+      {
+        "claim": "Sign-up needs a person (12)",
+        "finding": "Agents can start sign-up from the CLI, but a person still verifies the email, authorizes the CLI, accepts the terms and adds billing.",
+        "verdict": "right",
+        "group": 3,
+        "sources": [
+          {
+            "label": "Agents can now sign up",
+            "url": "https://www.algolia.com/blog/engineering/agents-can-now-sign-up-for-algolia"
+          }
+        ]
+      },
+      {
+        "claim": "The Productivity MCP server must be turned on in the dashboard (10)",
+        "finding": "\"Enable it in your Algolia dashboard.\" No API route is given.",
+        "verdict": "right",
+        "group": 3,
+        "sources": [
+          {
+            "label": "Build with AI",
+            "url": "https://www.algolia.com/doc/guides/get-started/build-with-ai"
+          }
+        ]
+      },
+      {
+        "claim": "The agent doc indexes fail to load (8)",
+        "finding": "/llms.txt and /doc/llms.txt load, but link to /_llms/*.txt files that fail; /_llms/guides.txt failed on 22 December.",
+        "verdict": "right",
+        "group": 2,
+        "sources": [
+          {
+            "label": "llms.txt",
+            "url": "https://www.algolia.com/llms.txt"
+          }
+        ]
+      }
+    ]
   },
   "advice": {
-    "status": "pending",
-    "note": "Filled from the drops the belief audit marks as right.",
-    "items": []
+    "status": "proposed",
+    "items": [
+      {
+        "title": "Publish a fixed breach-notification window",
+        "step": "approve",
+        "owner": "Security and legal",
+        "evidence": "9 of 12 plans left the window open. The DPA says \"without undue delay\" and the security measures say \"promptly\", with no hours.",
+        "suggestion": "Whether to commit to a stated number of hours, as reviewers expect."
+      },
+      {
+        "title": "State an SLA for Grow and Grow Plus",
+        "step": "approve",
+        "owner": "Product and legal",
+        "evidence": "11 of 12 plans left the SLA on these plans open. The SLA page uses older plan names, and the plan pages state uptime only for Elevate.",
+        "suggestion": "Whether to offer, and publish, an SLA on the self-serve plans."
+      },
+      {
+        "title": "Meaning-based search outside Elevate",
+        "step": "trial",
+        "owner": "Pricing and product",
+        "evidence": "All 12 plans say NeuralSearch is Elevate only, through sales, and 7 of 10 baseline runs that dropped Algolia said the same. The plan pages agree.",
+        "suggestion": "Whether a self-serve way to try meaning-based search would keep mid-market buyers."
+      },
+      {
+        "title": "Let agents turn on the MCP server and the test AI model without the dashboard",
+        "step": "trial",
+        "owner": "Product",
+        "evidence": "10 of 12 plans need a person to turn on the Productivity MCP server in the dashboard; in brief C, 4 of 4 say the free test AI model works only there.",
+        "suggestion": "Whether to add an API or CLI route, since agents doing the work stop at these steps."
+      }
+    ]
   },
   "pilot": {
     "monthlyFee": 6000,
     "publishWithinWeeks": 2,
     "rerunWeeks": 4
-  }
+  },
+  "caveats": [
+    "Steps 4 to 6 rest on 12 plans, 4 per brief. Treat the counts as patterns, not rates.",
+    "All 12 plans used up their research limit (20 searches or 20 fetches). A question left unanswered may mean the agent ran out of research, not that the answer isn't published. The belief audit below checks which answers exist.",
+    "Steps 4 to 6 come from plans that name Algolia, so they are build-path findings, not evidence about being chosen."
+  ]
 }

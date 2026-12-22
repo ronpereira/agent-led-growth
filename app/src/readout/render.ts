@@ -13,6 +13,16 @@ const frac = (c?: { count: number; of: number }) => (c ? `${c.count} of ${c.of}`
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 const safeUrl = (u?: string) => (u && /^https:\/\//.test(u) ? u : undefined);
 
+const link = (x: { label: string; url?: string }) => (safeUrl(x.url) ? `<a href="${esc(x.url)}">${esc(x.label)}</a>` : esc(x.label));
+
+const VERDICT_WORDS: Record<string, string> = { right: "right", wrong: "wrong", stale: "stale", unverifiable: "couldn't verify" };
+
+const caveats = (r: Readout) =>
+  r.caveats.length ? `<div class="caveat"><strong>Read with care:</strong><ul>${r.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : "";
+
+const proposedNote = (what: string, note?: string) =>
+  `<div class="proposed-note"><strong>Proposed, not picked yet:</strong> ${esc(what)}${note ? ` ${esc(note)}` : ""}</div>`;
+
 const stepLabel = (s: StepId) => `${STEP_INFO[s].n} ${STEP_INFO[s].name}`;
 
 const pending = (what: string, note?: string) =>
@@ -51,24 +61,26 @@ function frame(r: Readout) {
   );
 }
 
-function fixCard(f: Fix) {
+function fixCard(f: Fix, proposed = false) {
   const g = GROUPS[f.group];
-  return `<article class="fix">
-  <div class="fix-head"><span class="tag step">${esc(stepLabel(f.step))}</span><span class="tag g${f.group}">Group ${f.group}: ${esc(g.name)}</span></div>
+  return `<article class="fix${proposed ? " proposed" : ""}">
+  <div class="fix-head">${proposed ? `<span class="tag prop">Proposed</span>` : ""}<span class="tag step">${esc(stepLabel(f.step))}</span><span class="tag g${f.group}">Group ${f.group}: ${esc(g.name)}</span></div>
   <h3>${esc(f.title)}</h3>
   <dl>
-    <dt>Where agents drop you</dt><dd>${esc(STEP_INFO[f.step].name)}, in ${frac(f.howOften)} runs (${pct(f.howOften.count, f.howOften.of)})</dd>
+    <dt>Where agents drop you</dt><dd>${esc(STEP_INFO[f.step].name)}, in ${frac(f.howOften)} ${esc(f.howOftenLabel ?? "runs")} (${pct(f.howOften.count, f.howOften.of)})</dd>
     <dt>The agent's reason</dt><dd>${esc(f.agentReason)}</dd>
     <dt>What to publish</dt><dd>${esc(f.whatToPublish)}</dd>
     <dt>Measure it should move</dt><dd>${esc(f.measure)}${f.baseline ? `, today ${frac(f.baseline)}` : ""}</dd>
+    ${proposed ? "" : `<dt>Counts as proven</dt><dd>${esc(f.target ?? "To confirm in writing")}</dd>`}
     <dt>Re-run</dt><dd>${esc(f.rerunDate ?? "Set when you publish")}</dd>
   </dl>
-  ${f.sources.length ? `<p class="sources">Sources: ${f.sources.map((s) => (safeUrl(s.url) ? `<a href="${esc(s.url)}">${esc(s.label)}</a>` : esc(s.label))).join(" · ")}</p>` : ""}
+  ${f.sources.length ? `<p class="sources">Sources: ${f.sources.map(link).join(" · ")}</p>` : ""}
 </article>`;
 }
 
 function fixes(r: Readout) {
-  const items = r.fixes.status === "ready" ? r.fixes.items : [];
+  const items = r.fixes.status === "pending" ? [] : r.fixes.items;
+  const proposed = r.fixes.status === "proposed";
   const map = `<div class="cycle-map">${STEPS.map((s) => {
     const here = items.filter((f) => f.step === s);
     const plan = r.cycle.find((c) => c.step === s)?.status === "stated-plan";
@@ -77,8 +89,8 @@ function fixes(r: Readout) {
     }</div>`;
   }).join("")}</div>`;
   const body =
-    r.fixes.status === "ready"
-      ? `<div class="fixes">${items.map(fixCard).join("")}</div>`
+    r.fixes.status !== "pending"
+      ? `${proposed ? proposedNote("these are the leading candidates from the results so far. The final 3 to 5 are picked before the call.", r.fixes.note) : ""}${caveats(r)}<div class="fixes">${items.map((f) => fixCard(f, proposed)).join("")}</div>`
       : `${pending("3 to 5 publish-ready fixes from groups 1 to 3, picked once the belief audit and the trial, integrate and approve runs are in.", r.fixes.note)}
   <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>Where agents drop you</dt><dd>Step, and in how many runs</dd><dt>The agent's reason</dt><dd>In its own words</dd><dt>What to publish</dt><dd>The page or path, sourced to your public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
   return section("fixes", 2, "The fixes, on the cycle", "Fixes you can publish in days, each placed at the step where agents drop you.", map + body);
@@ -109,39 +121,41 @@ function stepRow(c: CycleStep, r: Readout) {
   const i = r.intervals[c.step];
   let result: string;
   if (c.status === "stated-plan") result = `<span class="muted">Not measured for this demo: stated plan</span>`;
+  else if (c.status === "measured" && !c.reached && c.finding) result = esc(c.finding);
   else if (c.status === "pending" || !c.reached) result = `<span class="pending-inline">Waiting on results</span>`;
   else
-    result = `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>${frac(c.reached)} ${esc(c.reachedLabel ?? "")}${
+    result = (c.finding ? `${esc(c.finding)}<br>` : "") + `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>${frac(c.reached)} ${esc(c.reachedLabel ?? "")}${
       i ? ` <span class="muted">(${pct(c.reached.count, c.reached.of)}, 95% interval ${Math.round(i.low * 100)} to ${Math.round(i.high * 100)}%)</span>` : ""
     }`;
   const drops = c.drops && c.drops.of ? `${frac(c.drops)}` : "–";
-  const reasons = c.topReasons.map((x) => `${esc(REASON_WORDS[x.reason] ?? x.reason)} ${x.count}`).join(", ");
-  return `<tr class="${c.status}"><td><b>${STEP_INFO[c.step].n}</b> ${esc(STEP_INFO[c.step].name)}<br><span class="muted">${esc(STEP_INFO[c.step].question)}</span></td><td>${result}</td><td>${drops}</td><td>${reasons || "–"}${c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ""}</td></tr>`;
+  const reasons = c.topReasons.map((x) => `${esc(REASON_WORDS[x.reason] ?? x.reason)}: ${x.count}`).join("<br>");
+  return `<tr class="${c.status}"><td><b>${STEP_INFO[c.step].n}</b> ${esc(STEP_INFO[c.step].name)}<br><span class="muted">${esc(STEP_INFO[c.step].question)}</span></td><td>${result}</td><td>${drops}</td><td>${reasons || "–"}${c.source ? `<br><span class="muted small">Source: ${esc(c.source)}</span>` : ""}${c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ""}</td></tr>`;
 }
 
 function evidence(r: Readout) {
   const a = r.beliefAudit;
   const audit =
     a.status === "ready"
-      ? `<div class="audit">${(["right", "wrong", "stale", "unverifiable"] as const).map((k) => `<div class="a-${k}"><b>${a[k] ?? 0}</b><span>${k}</span></div>`).join("")}</div>
-  ${a.examples.length ? `<table class="claims"><tr><th>What agents claimed</th><th>Checked against your pages</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td class="v-${e.verdict}">${esc(e.verdict)}${e.source ? ` · ${safeUrl(e.source.url) ? `<a href="${esc(e.source.url)}">${esc(e.source.label)}</a>` : esc(e.source.label)}` : ""}</td></tr>`).join("")}</table>` : ""}`
+      ? `<div class="audit">${(["right", "wrong", "stale", "unverifiable"] as const).map((k) => `<div class="a-${k}"><b>${a[k] ?? 0}</b><span>${esc(VERDICT_WORDS[k])}</span></div>`).join("")}</div>
+  ${a.examples.length ? `<table class="claims"><tr><th>What agents claimed or left open</th><th>What your pages say</th><th>Verdict</th><th>Group</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td>${esc(e.finding ?? "")}${e.sources.length ? `<br><span class="small">${e.sources.map(link).join(" · ")}</span>` : ""}</td><td class="v-${e.verdict}">${esc(VERDICT_WORDS[e.verdict])}</td><td>${e.group ? `<span class="tag g${e.group}">${e.group}</span>` : "–"}</td></tr>`).join("")}</table>` : ""}`
       : pending("the belief audit: every claim agents made about you, checked against your public pages as right, wrong, stale or unverifiable.", a.note);
-  const fixSteps = new Set(r.fixes.status === "ready" ? r.fixes.items.map((f) => f.step) : []);
+  const fixSteps = new Set(r.fixes.status !== "pending" ? r.fixes.items.map((f) => f.step) : []);
   return section("evidence", 4, "The evidence behind them", "The whole cycle, with a count per step, so you can see the fixes target where you actually lose.",
-    `<table class="cycle"><thead><tr><th>Step</th><th>Result</th><th>Drops</th><th>Top reasons</th></tr></thead><tbody>${r.cycle
+    `${caveats(r)}<table class="cycle"><thead><tr><th>Step</th><th>Result</th><th>Drops</th><th>Top reasons</th></tr></thead><tbody>${r.cycle
       .slice()
       .sort((x, y) => STEP_INFO[x.step].n - STEP_INFO[y.step].n)
       .map((c) => stepRow(c, r).replace("<tr class=\"", `<tr class="${fixSteps.has(c.step) ? "has-fix " : ""}`))
       .join("")}</tbody></table>
   <p class="muted small">${esc(r.cycleSource.note)}${r.baseline ? ` Blind runs: your name is never in the question.` : ""}</p>
   <h3>What agents believe about you</h3>
+  ${a.scope ? `<p class="muted small">${esc(a.scope)}</p>` : ""}
   ${audit}`);
 }
 
 function advice(r: Readout) {
   const body =
-    r.advice.status === "ready" && r.advice.items.length
-      ? `<div class="advice">${r.advice.items.map((x) => `<article><div class="fix-head"><span class="tag step">${esc(stepLabel(x.step))}</span><span class="tag g4">Owner: ${esc(x.owner)}</span></div><h3>${esc(x.title)}</h3><p><strong>Evidence:</strong> ${esc(x.evidence)}</p><p><strong>For leadership to weigh:</strong> ${esc(x.suggestion)}</p></article>`).join("")}</div>`
+    r.advice.status !== "pending" && r.advice.items.length
+      ? `${r.advice.status === "proposed" ? proposedNote("drawn from the belief audit; to be confirmed before the call.", r.advice.note) : ""}<div class="advice">${r.advice.items.map((x) => `<article><div class="fix-head"><span class="tag step">${esc(stepLabel(x.step))}</span><span class="tag g4">Owner: ${esc(x.owner)}</span></div><h3>${esc(x.title)}</h3><p><strong>Evidence:</strong> ${esc(x.evidence)}</p><p><strong>For leadership to weigh:</strong> ${esc(x.suggestion)}</p></article>`).join("")}</div>`
       : pending("the drops no page can fix, where agents are right about a real pricing or product gap.", r.advice.note);
   return section("advice", 5, "Advice for leadership", "Where agents are right: real gaps no page can fix, for pricing or product to own.",
     `${body}<p class="muted small">This is advice only. We don't build product or pricing changes; we bring the evidence.</p>`);
@@ -152,8 +166,8 @@ export function pilotBody(r: Readout) {
   const v = esc(r.vendorName);
   const p = r.pilot;
   const rows =
-    r.fixes.status === "ready" && r.fixes.items.length
-      ? r.fixes.items.map((f) => `<tr><td>${esc(f.title)}</td><td>${esc(stepLabel(f.step))}</td><td>${esc(f.measure)}</td><td>${f.baseline ? frac(f.baseline) : "<i>to confirm</i>"}</td><td>${esc(f.target ?? "to confirm")}</td></tr>`).join("")
+    r.fixes.status !== "pending" && r.fixes.items.length
+      ? r.fixes.items.map((f) => `<tr><td>${r.fixes.status === "proposed" ? `<span class="tag prop">Proposed</span> ` : ""}${esc(f.title)}</td><td>${esc(stepLabel(f.step))}</td><td>${esc(f.measure)}</td><td>${f.baseline ? frac(f.baseline) : "<i>to confirm</i>"}</td><td>${esc(f.target ?? "to confirm")}</td></tr>`).join("")
       : [1, 2, 3].map((i) => `<tr class="slot"><td>Fix ${i}</td><td>Step</td><td>Measure at that step</td><td><i>x</i> of <i>n</i></td><td>Written target</td></tr>`).join("");
   return `<p class="offer">We give you 3 to 5 fixes ready to publish, each with a written target at the step of the buying cycle where agents drop you. You publish them. We re-run the same tests for ${p.rerunWeeks} weeks. <strong>If at least one fix proves itself,</strong> you sign up for the optimization program at <strong>${money(p.monthlyFee)} a month</strong>. If none does, you owe nothing.</p>
   <div class="two">
@@ -168,6 +182,8 @@ export function pilotBody(r: Readout) {
       <li>Name one person who can agree to these terms${p.vendorSigner ? ` (${esc(p.vendorSigner)})` : ""} and one who owns publishing${p.vendorPublisher ? ` (${esc(p.vendorPublisher)})` : ""}.</li></ul>
       <h3>How each fix is judged</h3><p class="small">Written down and confirmed by email before you publish. Steps 1 to 3 are measured blind; from step 4 the plans name you. Pinned model versions, live web search, competitors tracked so drift isn't counted as lift. How often you are chosen is reported every week, but it is not part of the pass. You see every run log.</p></div>
   </div>
+  ${r.fixes.status === "proposed" ? proposedNote("the fixes and baselines below are drafts. Targets are agreed with you in writing before you publish.") : ""}
+  ${r.fixes.status !== "pending" && r.caveats.length ? caveats(r) : ""}
   <table class="targets"><thead><tr><th>Fix</th><th>Cycle step</th><th>Measure</th><th>Baseline</th><th>Counts as proven</th></tr></thead><tbody>${rows}</tbody></table>
   <table class="outcomes"><thead><tr><th>Outcome</th><th>Definition</th><th>What happens</th></tr></thead><tbody>
     <tr class="pass"><td>Pass</td><td>At least <strong>one fix</strong> reaches its written target.</td><td>You sign up for the optimization program at ${money(p.monthlyFee)} a month. Every fix stays measured.</td></tr>
@@ -235,6 +251,12 @@ h3{font-size:16px;margin:18px 0 8px}
 .tag{font-size:12px;border-radius:999px;padding:2px 8px;background:#f1f0ec}
 .tag.step{background:var(--soft);color:var(--accent)}
 .tag.g1{background:#fdeee6;color:var(--g1)}.tag.g2{background:var(--soft);color:var(--g2)}.tag.g3{background:#f1eafd;color:var(--g3)}.tag.g4{background:#eceef1;color:var(--g4)}
+.tag.prop{background:#fff0c2;color:#7a5b00}
+.fix.proposed{border-style:dashed;border-color:#e0c66e}
+.proposed-note{background:#fff8e1;border:1px solid #ecd58a;border-radius:8px;padding:8px 12px;margin:8px 0 12px;font-size:14px}
+.caveat{background:#f4f4f1;border-left:3px solid var(--muted);border-radius:4px;padding:6px 12px;margin:8px 0 12px;font-size:13px}
+.caveat ul{margin:4px 0 0;padding-left:18px}
+.claims td{font-size:13px}
 .sources{font-size:12px;color:var(--muted);margin:8px 0 0}
 .ab{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
 .ab div{border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center}
