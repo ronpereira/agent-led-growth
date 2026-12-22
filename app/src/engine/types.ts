@@ -156,6 +156,10 @@ export interface RunRecord {
   /** Estimated cost of the run at list prices (see engine/cost.ts). */
   cost?: import("./cost.js").CostEstimate | null;
   error: string | null;
+  /** Cut off by a restart: what it probably cost before it stopped. An estimate, so it is kept out of `cost`. */
+  lostCostUsd?: number;
+  /** The run cut off by a restart that this one was started to replace. */
+  replaces?: string;
   queuedAt: string;
   startedAt: string | null;
   finishedAt: string | null;

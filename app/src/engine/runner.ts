@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { checkForLeaks } from "./leakCheck.js";
 import { buildRunInput, shuffled } from "./inputs.js";
+import { canonicalJson } from "./canonical.js";
 import { costFromUsage } from "./cost.js";
 import type { Lane, RunPurpose, RunRecord } from "./types.js";
 import { STAGE_BLINDNESS } from "./types.js";
@@ -28,7 +29,17 @@ export interface BatchRequest {
    * batch can go over by up to the cost of the runs running at that moment.
    */
   budgetUsd?: number;
+  /** Start even though the same brief, lane and purpose was started in the last day. */
+  allowRepeat?: boolean;
 }
+
+/** How often a batch's owner says it is alive, and how long a silence means it is gone. */
+const HEARTBEAT_MS = 30_000;
+const STALE_MS = 180_000;
+const REPEAT_WINDOW_MS = 24 * 3600_000;
+
+/** The same batch is still open or was started in the last day. Nothing was started. */
+export class RepeatBatchError extends Error {}
 
 export interface BatchHandle {
   batchId: string;
@@ -42,6 +53,10 @@ export interface BatchHandle {
  * text and tool configuration); a run that fails the check is recorded and never sent.
  */
 export class Runner {
+  /** Identifies this process as the owner of the batches it runs. */
+  private owner = randomUUID();
+  private starting: Promise<unknown> = Promise.resolve();
+
   constructor(
     private store: Store,
     private lanes: Record<string, Lane>,
@@ -74,7 +89,26 @@ export class Runner {
     return null;
   }
 
-  async startBatch(req: BatchRequest, laneName: string): Promise<BatchHandle> {
+  /** One start at a time, so two copies of the same request can't both pass the repeat check. */
+  startBatch(req: BatchRequest, laneName: string): Promise<BatchHandle> {
+    const start = this.starting.then(() => this.start(req, laneName));
+    this.starting = start.catch(() => undefined);
+    return start;
+  }
+
+  /** The most recent batch this request would repeat, or null. Batches where nothing worked don't count. */
+  private async repeatOf(req: BatchRequest, laneName: string) {
+    const open = new Set((await this.store.listOpenBatches()).map((b) => b.id));
+    const since = new Date(Date.now() - REPEAT_WINDOW_MS).toISOString();
+    const runs = (await this.store.listRuns({ vendorId: req.vendorId, briefHash: req.briefHash })).filter(
+      (r) => r.batchId && r.purpose === req.purpose && r.lane.lane === laneName && (!req.variantIds || req.variantIds.includes(r.variantId))
+        && (open.has(r.batchId) || (r.queuedAt >= since && r.status !== "error" && r.status !== "rejected_leak")),
+    );
+    const last = runs.sort((a, b) => b.queuedAt.localeCompare(a.queuedAt))[0];
+    return last ? { batchId: last.batchId!, startedAt: last.queuedAt, open: open.has(last.batchId!) } : null;
+  }
+
+  private async start(req: BatchRequest, laneName: string): Promise<BatchHandle> {
     const resolved = this.resolveLane(laneName);
     const lane = resolved ? this.lanes[resolved] : undefined;
     if (!lane) throw new Error(`Unknown lane ${laneName}. Known: ${this.laneNames().join(", ")}`);
@@ -88,6 +122,12 @@ export class Runner {
     for (const [id, n] of Object.entries(req.repeatsByVariant ?? {}))
       if (!Number.isInteger(n) || n < 1 || n > 50) throw new Error(`repeats for ${id} must be 1 to 50.`);
     if (req.budgetUsd !== undefined && !(req.budgetUsd > 0)) throw new Error("budgetUsd must be more than 0.");
+    const repeat = req.allowRepeat ? null : await this.repeatOf(req, lane.config.lane);
+    if (repeat) {
+      throw new RepeatBatchError(
+        `Not started: batch ${repeat.batchId} has the same brief, lane and purpose, was started at ${repeat.startedAt} and ${repeat.open ? "is still running" : "has ended"}.`,
+      );
+    }
     const batchId = randomUUID();
 
     const variants = brief.variants.filter((v) => !req.variantIds || req.variantIds.includes(v.id));
@@ -138,22 +178,102 @@ export class Runner {
 
     let queue = records.filter((r) => r.status === "queued");
     if (req.interleave !== false) queue = shuffled(queue, this.random);
-    const done = this.execute(queue, lane, req.budgetUsd).then(() =>
+    // Recorded only once every run is saved: a batch cut off before this point sent nothing and is not resumed.
+    await this.store.openBatch({ id: batchId, vendorId: vendor.id, briefHash: brief.hash, lane: resolved!, ...(req.budgetUsd !== undefined ? { budgetUsd: req.budgetUsd } : {}) }, this.owner);
+    const done = this.execute(batchId, queue, lane, req.budgetUsd).then(() =>
       Promise.all(records.map(async (r) => (await this.store.getRun(r.id)) ?? r)),
     );
     return { batchId, runIds: records.map((r) => r.id), done };
   }
 
-  private async execute(queue: RunRecord[], lane: Lane, budgetUsd?: number) {
+  /**
+   * Picks up batches cut off by a restart: every open batch whose heartbeat has gone quiet. Runs
+   * that were in flight are marked as interrupted, with an estimate of what they cost, and each is
+   * replaced once. A batch never resumes on a lane whose model or settings have changed.
+   * Returns the batches it resumed; `done` settles when their runs finish.
+   */
+  async resumeBatches(staleMs = STALE_MS): Promise<{ batchId: string; toSend: number; done: Promise<void> }[]> {
+    const resumed = [];
+    for (const batch of await this.store.listOpenBatches()) {
+      if (!(await this.store.claimBatch(batch.id, this.owner, staleMs))) continue;
+      const history = await this.store.listRuns({ vendorId: batch.vendorId, briefHash: batch.briefHash });
+      const runs = history.filter((r) => r.batchId === batch.id);
+      const lane = this.lanes[batch.lane];
+      const same = lane && runs.every((r) => canonicalJson(r.lane) === canonicalJson(lane.config));
+
+      // The most a run is known to have cost, so the budget is not overshot on an optimistic guess.
+      const costs = (rs: RunRecord[]) => rs.flatMap((r) => (r.cost && !r.cost.unpriced ? [r.cost.usd] : []));
+      const inBatch = costs(runs);
+      const known = inBatch.length ? inBatch : costs(history.filter((r) => canonicalJson(r.lane) === canonicalJson(runs[0]?.lane)));
+      const worstRun = known.length ? Math.max(...known) : undefined;
+
+      const stop = !same
+        ? "its lane's model or settings have changed since it started"
+        : batch.budgetUsd !== undefined && worstRun === undefined
+          ? "no run like it has a known cost, so it can't be kept within its budget"
+          : null;
+
+      const queue = runs.filter((r) => r.status === "queued");
+      for (const cut of runs.filter((r) => r.status === "running")) {
+        // The replacement is saved first: a crash between the two saves must not lose or repeat it.
+        const existing = runs.some((r) => r.replaces === cut.id);
+        if (!stop && !cut.replaces && !existing) {
+          const again: RunRecord = { ...cut, id: randomUUID(), replaces: cut.id, status: "queued", queuedAt: new Date().toISOString(), startedAt: null };
+          await this.store.saveRun(again);
+          queue.push(again);
+        }
+        await this.store.saveRun({
+          ...cut,
+          status: "error",
+          error: "Interrupted: the app restarted while this run was in flight.",
+          ...(worstRun === undefined ? {} : { lostCostUsd: worstRun }),
+          finishedAt: new Date().toISOString(),
+        });
+      }
+      if (stop) {
+        for (const r of queue) await this.store.saveRun({ ...r, status: "error", error: `Not sent: the batch was not resumed after a restart because ${stop}.`, finishedAt: new Date().toISOString() });
+        await this.store.closeBatch(batch.id, this.owner);
+        console.warn(`Batch ${batch.id} not resumed: ${stop}.`);
+        continue;
+      }
+      const lost = runs.reduce((a, r) => a + (r.lostCostUsd ?? (r.status === "running" ? worstRun ?? 0 : 0)), 0);
+      const spent = runs.reduce((a, r) => a + (r.cost?.usd ?? 0), 0) + lost;
+      const done = this.execute(batch.id, shuffled(queue, this.random), lane, batch.budgetUsd, { spent, worstRun: worstRun ?? 0 });
+      resumed.push({ batchId: batch.id, toSend: queue.length, done });
+    }
+    return resumed;
+  }
+
+  /**
+   * Sends a batch's runs. `resumed` carries what the batch had spent before a restart; from then on
+   * a run is only sent if the budget covers it and every run in flight at the highest cost seen.
+   */
+  private async execute(batchId: string, queue: RunRecord[], lane: Lane, budgetUsd?: number, resumed?: { spent: number; worstRun: number }) {
     let next = 0;
-    let spent = 0;
+    let spent = resumed?.spent ?? 0;
+    let worstRun = resumed?.worstRun ?? 0;
     let finished = 0;
     let running = 0;
+    let stopped = false;
     /** Spent so far plus what the runs in flight are expected to cost, at the mean so far. */
     const committed = () => spent + (finished ? (spent / finished) * running : 0);
+    const overBudget = () =>
+      budgetUsd !== undefined && (resumed ? spent + worstRun * (running + 1) > budgetUsd : committed() >= budgetUsd);
+
+    const heartbeat = setInterval(() => {
+      this.store.renewBatch(batchId, this.owner).catch((err) => console.error(`Heartbeat for batch ${batchId} failed:`, err));
+    }, HEARTBEAT_MS);
+    heartbeat.unref();
+
     const worker = async () => {
-      while (next < queue.length) {
-        if (budgetUsd !== undefined && committed() >= budgetUsd) {
+      while (next < queue.length && !stopped) {
+        // Another process has claimed the batch (this one was presumed dead), so it sends the rest.
+        if (!(await this.store.renewBatch(batchId, this.owner))) { stopped = true; return; }
+        // Everything from here to running++ is synchronous, so workers can't both take the last of the budget.
+        if (stopped || next >= queue.length) return;
+        if (overBudget()) {
+          // A resumed batch may still afford a run once those in flight come in under the highest cost.
+          if (resumed && running > 0) return;
           while (next < queue.length) {
             const skipped = queue[next++];
             skipped.status = "skipped_budget";
@@ -184,9 +304,22 @@ export class Runner {
         running--;
         finished++;
         spent += record.cost?.usd ?? 0;
+        worstRun = Math.max(worstRun, record.cost?.usd ?? 0);
         await this.store.saveRun(record);
       }
     };
-    await Promise.all(Array.from({ length: Math.min(this.concurrency, queue.length) }, worker));
+
+    try {
+      // If one worker fails (the database is down, say), the others finish their run and stop. The
+      // batch stays open, so it is resumed once its heartbeat has gone quiet.
+      const results = await Promise.allSettled(
+        Array.from({ length: Math.min(this.concurrency, queue.length) }, () => worker().catch((err) => { stopped = true; throw err; })),
+      );
+      const failed = results.find((r) => r.status === "rejected");
+      if (failed) throw failed.reason;
+      if (!stopped) await this.store.closeBatch(batchId, this.owner);
+    } finally {
+      clearInterval(heartbeat);
+    }
   }
 }

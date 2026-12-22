@@ -153,6 +153,7 @@ export function summarizeCosts(runs: RunRecord[], scores: RunScore[]) {
   }));
   const scoring = costStats(scores.map((s) => s.scorer.cost?.usd).filter((v): v is number => typeof v === "number"));
   const unpriced = [...new Set(sent.map((r) => r.cost!.unpriced).filter(Boolean))];
+  const lost = runs.flatMap((r) => (r.lostCostUsd === undefined ? [] : [r.lostCostUsd]));
   const withoutCost = runs.filter((r) => !r.cost && ["completed", "refused", "stopped_needs_person"].includes(r.status)).length;
   return {
     note: "Estimates at list prices from the token and search counts the API reported. Prospecting and full runs are kept apart.",
@@ -162,5 +163,6 @@ export function summarizeCosts(runs: RunRecord[], scores: RunScore[]) {
     totalUsd: Math.round((sent.reduce((a, r) => a + r.cost!.usd, 0) + scoring.totalUsd) * 1e6) / 1e6,
     ...(unpriced.length ? { unpricedModels: unpriced } : {}),
     ...(withoutCost ? { finishedRunsWithoutCost: withoutCost } : {}),
+    ...(lost.length ? { interruptedByRestart: { runs: lost.length, estimatedUsd: costStats(lost).totalUsd, note: "Rough: each is counted at the highest cost of a run like it. Not in totalUsd." } } : {}),
   };
 }

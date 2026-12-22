@@ -24,6 +24,22 @@ const lanes = {
   "claude-api-web": createClaudeApiLane({ model: process.env.RUN_MODEL ?? "claude-opus-5-5" }),
 };
 const runner = new Runner(store, lanes, Number(process.env.RUN_CONCURRENCY ?? 3));
+
+// Pick up batches a restart cut off, now and every minute. During a deploy the old instance may still
+// be working for a while, so a batch is only taken over once its owner has been silent for 3 minutes.
+const resume = async () => {
+  try {
+    for (const b of await runner.resumeBatches()) {
+      console.log(`Resumed batch ${b.batchId}: ${b.toSend} runs left.`);
+      b.done.catch((err) => console.error(`Batch ${b.batchId} stopped:`, err));
+    }
+  } catch (err) {
+    console.error("Could not check for batches to resume:", err);
+  }
+};
+void resume();
+setInterval(resume, 60_000).unref();
+
 const readoutsDir = process.env.READOUTS_DIR ?? path.join(appRoot, "readouts");
 const ctx = { store, runner, casesDir: process.env.CASES_DIR ?? path.join(appRoot, "cases") };
 

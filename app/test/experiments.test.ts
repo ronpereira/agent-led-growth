@@ -109,7 +109,7 @@ test("runner: interleaves cells, records factor levels, stops at the budget", as
   assert.notDeepEqual(lane.prompts, blocked);
 
   // Budget: each run costs $0.40 (100k input tokens at $4 per million); a $1 budget sends 3 with one worker.
-  const h2 = await new Runner(store, { fake: fakeLane() }, 1).startBatch({ vendorId: "acme", briefHash: brief.hash, purpose: "prospecting", repeats: 3, budgetUsd: 1 }, "fake");
+  const h2 = await new Runner(store, { fake: fakeLane() }, 1).startBatch({ vendorId: "acme", briefHash: brief.hash, purpose: "prospecting", repeats: 3, budgetUsd: 1, allowRepeat: true }, "fake");
   const r2 = await h2.done;
   assert.equal(r2.filter((r) => r.status === "completed").length, 3);
   assert.equal(r2.filter((r) => r.status === "skipped_budget").length, 9);
