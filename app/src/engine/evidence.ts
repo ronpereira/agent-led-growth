@@ -8,7 +8,7 @@ import type { RunRecord, Vendor } from "./types.js";
  * was found by searching, which claims rest on pages read and which on search snippets only,
  * which tracked competitors showed up and how far, and pages that addressed AI agents.
  */
-export const EVIDENCE_VERSION = "2026-12-20.1";
+export const EVIDENCE_VERSION = "2026-12-22.1";
 
 type Block = Record<string, any>;
 
@@ -185,8 +185,10 @@ export interface RunEvidence {
   searches: number;
   pagesRead: number;
   pagesFailed: number;
-  /** Search or fetch calls refused because the run hit the lane's per-run tool limit. */
+  /** Search or fetch calls visibly refused because the run hit the lane's tool limit. */
   toolLimitHits: number;
+  /** The run was refused, or used every search or every fetch it was allowed. */
+  reachedToolLimit: boolean;
   /** URLs cited anywhere in the answer that were never fetched (snippet only). */
   citedSnippetOnly: string[];
   target: PresenceEvidence;
@@ -194,16 +196,18 @@ export interface RunEvidence {
   agentAddressedPages: AgentAddressedPage[];
 }
 
-export function runEvidence(run: Pick<RunRecord, "transcript">, vendor: Pick<Vendor, "name" | "aliases" | "competitors">): RunEvidence {
+export function runEvidence(run: Pick<RunRecord, "transcript"> & Partial<Pick<RunRecord, "lane">>, vendor: Pick<Vendor, "name" | "aliases" | "competitors">): RunEvidence {
   const steps = timeline(run);
   const fetched = new Set(steps.filter((s) => s.kind === "fetch" && s.ok).map((s) => (s as { url: string }).url));
+  const limit = toolLimit(run);
   const allCited = [...new Set(steps.flatMap((s) => (s.kind === "text" ? s.citedUrls : [])))];
   return {
     version: EVIDENCE_VERSION,
     searches: steps.filter((s) => s.kind === "query").length,
     pagesRead: steps.filter((s) => s.kind === "fetch" && s.ok).length,
     pagesFailed: steps.filter((s) => s.kind === "fetch" && !s.ok).length,
-    toolLimitHits: toolLimitHits(run),
+    toolLimitHits: limit.hits,
+    reachedToolLimit: limit.reached,
     citedSnippetOnly: allCited.filter((u) => !fetched.has(u)),
     target: presence(steps, vendor.name, leakTerms(vendor)),
     competitors: (vendor.competitors ?? []).map((c) => presence(steps, c.name, leakTerms(c))),
@@ -211,19 +215,65 @@ export function runEvidence(run: Pick<RunRecord, "transcript">, vendor: Pick<Ven
   };
 }
 
-/** Tool results the provider refused because the per-run limit was reached (error code max_uses_exceeded). */
-export function toolLimitHits(run: Pick<RunRecord, "transcript">): number {
-  return (JSON.stringify(run.transcript ?? []).match(/"max_uses_exceeded"/g) ?? []).length;
+/** What a failed code run prints when a search or fetch inside it was refused for going over max_uses. */
+const LIMIT_IN_STDERR = /max_uses|maximum[^\n]{0,60}\buses\b/i;
+
+export interface ToolLimit {
+  /** Calls the provider visibly refused because the limit was reached. */
+  hits: number;
+  /** The run was refused, or used every search or every fetch it was allowed. */
+  reached: boolean;
 }
 
-export interface ResearchDepth { searches: number; pagesRead: number; toolLimitHits: number }
+/**
+ * Whether a run ran into the lane's limit on searches or fetches (max_uses).
+ *
+ * A refused direct call comes back as a max_uses_exceeded result. A refused call made from code
+ * (dynamic filtering, the default for the tool versions the lane uses) does not: the code run
+ * itself fails, so the refusal shows only in that run's stderr. Because that wording is not
+ * documented, `reached` also compares calls made with calls allowed. Failed calls count against
+ * the limit. Calls from code count per request; direct calls carry over a paused turn.
+ */
+export function toolLimit(run: Pick<RunRecord, "transcript"> & Partial<Pick<RunRecord, "lane">>): ToolLimit {
+  const tools = run.lane?.settings?.tools;
+  const allowed = new Map<string, number>();
+  for (const t of (Array.isArray(tools) ? tools : []) as Block[]) if (typeof t?.max_uses === "number") allowed.set(String(t.name), t.max_uses);
 
-/** How much research a run did, from its transcript alone. A run that hit a limit stopped researching early. */
-export function researchDepth(run: Pick<RunRecord, "transcript">): ResearchDepth {
+  let hits = 0;
+  let reached = false;
+  const direct = new Map<string, number>();
+  for (const turn of (run.transcript ?? []) as Block[]) {
+    if (turn?.role !== "assistant" || !Array.isArray(turn.content)) continue;
+    const fromCode = new Map<string, number>();
+    /** Code runs whose refusal is already counted from a nested result. */
+    const counted = new Set<string>();
+    for (const b of turn.content as Block[]) {
+      const codeRun = b.caller?.type && b.caller.type !== "direct" ? String(b.caller.tool_id) : null;
+      if (b.type === "server_tool_use" && allowed.has(b.name)) {
+        const uses = codeRun ? fromCode : direct;
+        uses.set(b.name, (uses.get(b.name) ?? 0) + 1);
+        if ((direct.get(b.name) ?? 0) + (fromCode.get(b.name) ?? 0) >= allowed.get(b.name)!) reached = true;
+      } else if (b.content?.error_code === "max_uses_exceeded") {
+        hits++;
+        if (codeRun) counted.add(codeRun);
+      } else if (String(b.type).endsWith("code_execution_tool_result") && b.content?.return_code && !counted.has(b.tool_use_id) && LIMIT_IN_STDERR.test(String(b.content.stderr ?? ""))) {
+        hits++;
+      }
+    }
+  }
+  return { hits, reached: reached || hits > 0 };
+}
+
+export interface ResearchDepth { searches: number; pagesRead: number; toolLimitHits: number; reachedToolLimit: boolean }
+
+/** How much research a run did, from its transcript alone. A run that reached a limit may have stopped researching early. */
+export function researchDepth(run: Pick<RunRecord, "transcript"> & Partial<Pick<RunRecord, "lane">>): ResearchDepth {
   const steps = Array.isArray(run.transcript) ? timeline(run) : [];
+  const limit = toolLimit(run);
   return {
     searches: steps.filter((s) => s.kind === "query").length,
     pagesRead: steps.filter((s) => s.kind === "fetch" && s.ok).length,
-    toolLimitHits: toolLimitHits(run),
+    toolLimitHits: limit.hits,
+    reachedToolLimit: limit.reached,
   };
 }

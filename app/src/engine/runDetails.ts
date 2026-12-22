@@ -18,7 +18,7 @@ export interface RunDetails {
   /** Every page fetch, in order, and whether it worked. */
   fetches: { url: string; via: string; ok: boolean; error?: string }[];
   /** Other server tool calls (for example code the agent ran to filter results). */
-  otherToolCalls: { name: string; input: string }[];
+  otherToolCalls: { name: string; input: string; error?: string }[];
   /** URLs the final answer cites, with how often. */
   citedSources: { url: string; title: string | null; times: number }[];
   /** Text the agent wrote between tool calls, in order (its working notes, as returned). */
@@ -35,6 +35,13 @@ export function runDetails(run: RunRecord): RunDetails {
     if (turn?.role === "assistant" && Array.isArray(turn.content)) blocks.push(...turn.content);
   }
   const uses = new Map<string, Block>();
+  // A failed code run's error output: the only place a search refused inside code shows up.
+  const codeErrors = new Map<string, string>();
+  for (const b of blocks) {
+    if (!String(b.type).endsWith("code_execution_tool_result")) continue;
+    const error = b.content?.error_code ?? (b.content?.return_code ? b.content.stderr || `exit code ${b.content.return_code}` : null);
+    if (error) codeErrors.set(b.tool_use_id, String(error).trim().slice(-1000));
+  }
   for (const b of blocks) if (b.type === "server_tool_use") uses.set(b.id, b);
 
   const searches: RunDetails["searches"] = [];
@@ -45,7 +52,7 @@ export function runDetails(run: RunRecord): RunDetails {
 
   for (const b of blocks) {
     if (b.type === "server_tool_use" && b.name !== "web_search" && b.name !== "web_fetch") {
-      otherToolCalls.push({ name: String(b.name), input: JSON.stringify(b.input).slice(0, 2000) });
+      otherToolCalls.push({ name: String(b.name), input: JSON.stringify(b.input).slice(0, 2000), ...(codeErrors.has(b.id) ? { error: codeErrors.get(b.id) } : {}) });
     } else if (b.type === "web_search_tool_result") {
       const use = uses.get(b.tool_use_id);
       const entry = { query: String(use?.input?.query ?? ""), via: use ? callerOf(use) : "direct", results: [] as { title: string; url: string }[] } as RunDetails["searches"][number];
@@ -105,6 +112,7 @@ export function runDetailsText(d: RunDetails, evidence?: RunEvidence): string {
     lines.push("EVIDENCE (read from the transcript, no model)", presenceLine(evidence.target));
     for (const c of evidence.competitors) lines.push(presenceLine(c));
     if (evidence.citedSnippetOnly.length) lines.push(`- ${evidence.citedSnippetOnly.length} cited URLs were never fetched (search snippet only)`);
+    if (evidence.reachedToolLimit) lines.push(`- Reached the lane's limit on searches or fetches (${evidence.toolLimitHits} visible refusals)`);
     for (const a of evidence.agentAddressedPages) lines.push(`- Page addresses AI agents: ${a.url} | "${a.excerpt}"`);
     lines.push("");
   }
@@ -118,7 +126,7 @@ export function runDetailsText(d: RunDetails, evidence?: RunEvidence): string {
   d.fetches.forEach((f, i) => lines.push(`${i + 1}. ${f.ok ? "read" : `failed (${f.error})`} | ${f.url}`));
   if (d.otherToolCalls.length) {
     lines.push("", `OTHER TOOL CALLS (${d.otherToolCalls.length})`);
-    d.otherToolCalls.forEach((c, i) => lines.push(`${i + 1}. ${c.name}: ${c.input}`));
+    d.otherToolCalls.forEach((c, i) => lines.push(`${i + 1}. ${c.name}: ${c.input}${c.error ? `\n   failed: ${c.error}` : ""}`));
   }
   lines.push("", `SOURCES CITED IN THE ANSWER (${d.citedSources.length})`);
   d.citedSources.forEach((c) => lines.push(`- ${c.times}x ${c.title ?? ""} | ${c.url}`));

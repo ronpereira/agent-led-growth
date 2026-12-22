@@ -11,7 +11,7 @@ import { checkForLeaks } from "../src/engine/leakCheck.ts";
 import { Runner } from "../src/engine/runner.ts";
 import { difference, experimentResults, wilson } from "../src/engine/analysis.ts";
 import { type Experiment, experimentBriefContent, experimentCells, experimentRepeats, experimentRunCount, experimentVariants, validateExperiment } from "../src/engine/experiments.ts";
-import { researchDepth, toolLimitHits } from "../src/engine/evidence.ts";
+import { researchDepth, toolLimit } from "../src/engine/evidence.ts";
 import type { Lane, PromptVariant, RunRecord, Vendor } from "../src/engine/types.ts";
 import { FileStore } from "../src/store/fileStore.ts";
 import type { RunScore } from "../src/store/store.ts";
@@ -191,8 +191,48 @@ test("research depth counts tool-limit hits", () => {
       { type: "web_search_tool_result", tool_use_id: "s1", content: { type: "web_search_tool_result_error", error_code: "max_uses_exceeded" } },
     ] },
   ];
-  assert.equal(toolLimitHits({ transcript }), 1);
+  assert.deepEqual(toolLimit({ transcript }), { hits: 1, reached: true });
   assert.equal(researchDepth({ transcript: [] }).toolLimitHits, 0);
+});
+
+const lane = { lane: "l", model: "m", settings: { tools: [{ name: "web_search", max_uses: 2 }, { name: "web_fetch", max_uses: 2 }] } };
+const caller = (id: string) => ({ type: "code_execution_20260120", tool_id: id });
+const search = (id: string, code?: string) => ({ type: "server_tool_use", id, name: "web_search", input: { query: id }, ...(code ? { caller: caller(code) } : {}) });
+const codeFailed = (id: string, stderr: string) => ({ type: "code_execution_tool_result", tool_use_id: id, content: { type: "encrypted_code_execution_result", encrypted_stdout: "", return_code: 1, stderr, content: [] } });
+const turn = (...content: unknown[]) => ({ role: "assistant", content });
+
+test("a search refused inside code shows only as a failed code run, and still counts", () => {
+  const refused = turn(search("s1", "c1"), search("s2", "c1"), codeFailed("c1", 'Error: {"error_code": "max_uses_exceeded"}'));
+  assert.deepEqual(toolLimit({ transcript: [refused], lane }), { hits: 1, reached: true });
+  // The same refusal reported both in a nested result and by the code run is one hit.
+  const nested = { type: "web_search_tool_result", tool_use_id: "s2", caller: caller("c1"), content: { type: "web_search_tool_result_error", error_code: "max_uses_exceeded" } };
+  assert.equal(toolLimit({ transcript: [turn(search("s2", "c1"), nested, codeFailed("c1", "max_uses_exceeded"))], lane }).hits, 1);
+  assert.deepEqual(toolLimit({ transcript: [turn(search("s1", "c1"), codeFailed("c1", "KeyError: 'title'"))], lane }), { hits: 0, reached: false });
+});
+
+test("using every allowed call is reaching the limit, even with no visible refusal", () => {
+  assert.deepEqual(toolLimit({ transcript: [turn(search("s1", "c1"), search("s2", "c2"))], lane }), { hits: 0, reached: true });
+  assert.equal(toolLimit({ transcript: [turn(search("s1", "c1"))], lane }).reached, false);
+  // After a paused turn, calls from code start a new count; direct calls carry over.
+  assert.equal(toolLimit({ transcript: [turn(search("s1", "c1")), turn(search("s2", "c2"))], lane }).reached, false);
+  assert.equal(toolLimit({ transcript: [turn(search("s1")), turn(search("s2"))], lane }).reached, true);
+});
+
+test("experiment_results takes a batch id prefix, and says so when none matches", async () => {
+  const { consoleTools } = await import("../src/console/tools.ts");
+  const store = new FileStore(path.join(await mkdtemp(path.join(os.tmpdir(), "alg-prefix-")), "store.json"));
+  await store.init();
+  await store.upsertVendor(vendor);
+  const brief = makeBrief(experimentBriefContent(tiny, "acme", "o"));
+  await store.registerBrief(brief);
+  const runner = new Runner(store, { fake: fakeLane() }, 2);
+  const { batchId, done } = await runner.startBatch({ vendorId: "acme", briefHash: brief.hash, purpose: "prospecting", repeats: 1 }, "fake");
+  await done;
+  const tool = consoleTools({ store, runner, casesDir: CASE }).find((t) => t.name === "experiment_results") as unknown as { run(i: unknown): Promise<string> };
+  const ask = (batch_id: string) => tool.run({ vendor_id: "acme", brief_hash: brief.hash, batch_id });
+  assert.equal(await ask(batchId.slice(0, 8)), await ask(batchId));
+  assert.match(await ask(batchId.slice(0, 8)), new RegExp(`batch ${batchId}`));
+  assert.match(await ask("zzzz"), /No runs in a batch starting zzzz/);
 });
 
 test("experiment results never mix test runs into a full baseline by default", async () => {
