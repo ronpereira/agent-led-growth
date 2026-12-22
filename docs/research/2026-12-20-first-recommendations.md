@@ -140,6 +140,47 @@ Fixes 8 to 10 are pages Algolia could publish or repair in days, which is what t
 - **Belief audit on the trust questions and agent sign-up**: check which of the open questions Algolia already answers on a page an agent could reach. Answered but unreachable is group 2; not published is group 2 or 4.
 - **Raise the research limit for stage 3**, or the pilot rerun can't tell a fixed page from a cut-off run. Needs the limit to be recorded first.
 
+## Belief audit: the open trust, pricing and access questions (22 December)
+
+Checked against Algolia's public pages on 22 December, with no paid runs. Some pages were read from stored copies made between July and December 2026, as noted. "Agents" means the 12 stage 3 runs in batch fb30859c.
+
+| Question agents left open or got wrong | What Algolia publishes | Verdict | Group |
+|---|---|---|---|
+| SLA on Grow or Grow Plus (open in 11) | The [SLA page](https://www.algolia.com/policies/sla/) (updated 27 August 2025) lists "Foundation" tiers (Starter, Base, Professional, Expert) at 99.95% to 99.99%, not the current plan names. The [Grow](https://www.algolia.com/pricing/grow-plan) and [Grow Plus](https://www.algolia.com/pricing/grow-plus) pages state uptime only for Elevate (99.99%) | Published, but an agent can't tell which SLA applies to Grow or Grow Plus | 2 |
+| Breach-notification window (open in 9) | [DPA](https://www.algolia.com/policies/data-processing-addendum): "without undue delay"; [security measures](https://www.algolia.com/policies/security-measures): "promptly". No hours given | Agents are right: no fixed window is published | 4, advice |
+| Encryption at rest (open in 8) | A [support article](https://support.algolia.com/hc/en-us/articles/4406975260945-Is-my-data-encrypted-and-secured) (updated 27 October 2026): on by default on Dynamic scaling infrastructure; AES-256 through the Vault add-on on Classic. Not on the security measures page or the DPA | Published, but only in a support article | 2 |
+| Whether customer data trains AI models (open in 7; 4 of 4 in brief c) | [Product-specific terms](https://www.algolia.com/policies/product-specific-terms) (15 July 2026): Algolia may train NeuralSearch models on subscriber data, not personal data, with an opt-out in the dashboard. Nothing found on Agent Studio and third-party model providers | Half published, in legal terms; the Agent Studio part not found | 2 |
+| SOC 2 or ISO, and access to the report (6) | [Security measures](https://www.algolia.com/policies/security-measures): SOC 2 and SOC 3 audits, ISO 27001 and 27017. The report itself is on request | Published; requesting the report is normal for the category | 3, usual |
+| DPA needs signing or a countersignature on self-serve (4) | The [DPA](https://www.algolia.com/policies/data-processing-addendum) "forms part of" the Terms of Service: entering the agreement enters the DPA, with no signing step | **Agents are wrong** | 1 |
+| Pen tests or bug bounty (7), MFA for customers (7), Agent Studio in audit scope (c, 3) | Not found on the pages checked. They may be in the Trust Center, which doesn't render for agents | Unknown | 2 or 4 |
+| Which plan includes Merchandising Studio (b, 4 of 4 unclear) | Not on Algolia's plan pages. A third-party tracker ([PricingSaaS](https://pricingsaas.com/companies/algolia/diffs/2025Q1)) records it moving to Elevate only in Q1 2025 | Algolia doesn't say; agents that assume Grow Plus are likely wrong | 2 (and 1) |
+| Which plan includes Agent Studio (c, 3 of 4 unclear) | Not on the plan pages or the [October 2025 pricing announcement](https://www.algolia.com/about/news/algolia-expands-pricing-plans-to-bring-ai-search-capabilities-to-every-developer) | Not published where agents look | 2 |
+| NeuralSearch only on Elevate, through sales (all 12; 7 of 10 in stage 1) | Plan pages list NeuralSearch under Elevate only | **Agents are right** | 3 or 4, advice |
+| Free plan record limit conflicts (4) | The Grow page states 100K records free. The same page lists AI Synonyms under Grow in one section and Grow Plus in another | Algolia's own page is inconsistent | 2 |
+| Sign-up "in a browser" (all 12) | [Agents can now sign up](https://www.algolia.com/blog/engineering/agents-can-now-sign-up-for-algolia) (28 July 2026): `algolia auth signup` from the CLI, but a person still verifies the email, authorizes the CLI, accepts the terms and adds billing in the dashboard | **Agents are mostly right**: the human steps are by design | 3, by design |
+| Productivity MCP server must be turned on in the dashboard (10) | [Build with AI](https://www.algolia.com/doc/guides/get-started/build-with-ai): "Enable it in your Algolia dashboard". No API route given | Agents are right | 3 |
+| `/_llms/*.txt` doc indexes fail (7 runs) | [/llms.txt](https://www.algolia.com/llms.txt) loads and links to `/doc/llms.txt`, which loads and links to about 14 `/_llms/*.txt` sub-indexes. `/_llms/guides.txt` failed when fetched on 22 December | **Algolia's own agent index has broken links** | 2 |
+
+**What this changes for the fix pick:**
+
+- **Fix 10 (doc indexes) is the clearest and cheapest.** Algolia's index for AI agents links to files that don't load. Repairing them is likely a small change.
+- **Fix 8 (trust page) is mostly about collecting answers that exist.** Encryption at rest, model training on customer data, the DPA applying without signature, and SOC 2 and ISO are all published, but spread across a support article, legal terms and a policy page, while the Trust Center doesn't render. One readable page would answer most of the open questions. It should also say plainly that the DPA needs no signature, which agents get wrong.
+- **Fix 9 (pricing) should add the SLA by current plan name** and say which plan includes Merchandising Studio and Agent Studio, and fix the page's own inconsistency on AI Synonyms.
+- **Advice for leadership (group 4):** a fixed breach-notification window, an SLA for Grow and Grow Plus, and NeuralSearch outside Elevate. These are policy or product choices, not pages.
+
+## Stage 3 research limit: recommendation (22 December)
+
+All 12 runs in fb30859c used up their 20 searches or 20 fetches (`reachedToolLimit`), averaging 18.9 searches and 16 pages read, at $8.96 a run.
+
+**Recommendation: keep 20 searches and 20 fetches for the pilot measure, and keep the 21 scored runs as the "before".**
+
+- **The limit is part of what we measure.** Real assistants also stop researching at some point. Fixes 8 to 10 work by putting answers where an agent finds them within its research. A fixed limit is exactly the condition under which that shows.
+- **The belief audit already separates "cut off" from "not published"** for most open questions, for free. A bigger limit would mostly buy that again.
+- **A before and after must use the same limit.** If the limit rises, the 21 runs can't be the "before": a change could come from the extra research, not the fixes. A new before would be needed.
+- **Report `reachedToolLimit` with every stage 3 result,** and record which open questions were answered, so the after can show fewer of them left open at the same limit.
+
+**If Ron wants fuller plans anyway:** 30 searches and 40 fetches. My estimate, not checked against runs, is about $13 to $18 a run, because most of the cost is the text of pages read. A new 21-run before would then cost roughly $270 to $380. Test 3 runs first to get the real cost and see whether they still hit the limit.
+
 ## Next, before the 27 December pick (lean)
 
 1. **Stage 3 plans (cycle steps 4 to 6):** `s3-plan-briefs`, the three baseline situations with Algolia named, asking for a proof-of-concept plan: access steps and which need a person, integration steps with docs, agent routes against dashboard-only steps, reviewer questions answered or not, and cost at our size with the volume and price used. 3 runs per situation, 9 runs in all (done; they cost about $9.13 a run, not the $4 first estimated), then 8 more per situation, 24 runs, about $219, capped at $300. This fills trial, integrate and approve, and gives the human-gate inventory and cost at load.
