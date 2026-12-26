@@ -193,4 +193,36 @@ test("run details: searches with results, fetches, citations and the full answer
   assert.deepEqual(d.citedSources, [{ url: "https://a.example/docs", title: "Option A", times: 1 }]);
   assert.deepEqual(d.interimText, ["Let me look at the options."]);
   assert.match(runDetailsText(d), /WEB SEARCHES \(1\)[\s\S]*PAGES FETCHED \(2\)[\s\S]*FULL ANSWER\nUse Option A\./);
+  assert.deepEqual(d.steps.map((s) => s.kind), ["note", "search", "fetch", "fetch", "answer"]);
+  assert.equal(d.hasReasoning, false);
+  assert.match(runDetailsText(d), /reasoning was not saved for this run/);
+});
+
+test("run details: steps in order, with reasoning summaries and refused fetches explained", async () => {
+  const { runDetails, runDetailsText } = await import("../src/engine/runDetails.ts");
+  const content = [
+    { type: "thinking", thinking: "Compare hosted engines first.", signature: "s" },
+    { type: "text", text: "I'll compare " },
+    { type: "text", text: "the engines." },
+    { type: "server_tool_use", id: "c1", name: "code_execution", input: { code: "..." } },
+    { type: "server_tool_use", id: "s1", name: "web_search", input: { query: "search pricing" }, caller: { type: "code_execution_20260120", tool_id: "c1" } },
+    { type: "web_search_tool_result", tool_use_id: "s1", content: [{ title: "A", url: "https://a.example" }] },
+    { type: "code_execution_tool_result", tool_use_id: "c1", content: { return_code: 0, stdout: "" } },
+    { type: "thinking", thinking: "", signature: "s2" },
+    { type: "server_tool_use", id: "f1", name: "web_fetch", input: { url: "https://b.example/pricing" } },
+    { type: "web_fetch_tool_result", tool_use_id: "f1", content: { type: "web_fetch_tool_result_error", error_code: "url_not_in_prior_context" } },
+    { type: "text", text: "Use A." },
+  ];
+  const d = runDetails({ id: "r2", stage: 1, variantId: "v", status: "completed", input: { userPrompt: "p" }, transcript: [{ role: "assistant", content }], finalText: "I'll compare the engines.\nUse A." } as never);
+  assert.deepEqual(d.steps, [
+    { kind: "reasoning", text: "Compare hosted engines first." },
+    { kind: "note", text: "I'll compare the engines." },
+    { kind: "code" },
+    { kind: "search", query: "search pricing", results: 1 },
+    { kind: "fetch", url: "https://b.example/pricing", ok: false, error: "url_not_in_prior_context" },
+    { kind: "answer" },
+  ]);
+  const text = runDetailsText(d);
+  assert.doesNotMatch(text, /reasoning was not saved/);
+  assert.match(text, /Could not read: https:\/\/b\.example\/pricing \(url_not_in_prior_context; not attempted/);
 });

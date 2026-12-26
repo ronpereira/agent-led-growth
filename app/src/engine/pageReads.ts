@@ -26,7 +26,14 @@ export function siteOf(host: string): string {
 /** True when the host is the domain or one of its subdomains. */
 export const onDomain = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
 
-interface UrlTally { url: string; reads: number; failed: number; runs: number }
+interface UrlTally {
+  url: string;
+  reads: number;
+  failed: number;
+  runs: number;
+  /** Failed fetches by error code. url_not_in_prior_context means our fetch tool refused the address; the page was never requested. */
+  failedBy?: Record<string, number>;
+}
 export interface DomainTally {
   domain: string;
   /** Runs that read at least one page on the domain. */
@@ -75,7 +82,12 @@ export function pageReadsByDomain(runs: RunRecord[], opts: { domain?: string; to
       }
       u.runIds.add(run.id);
       if (f.ok) { d.reads++; u.reads++; d.read.add(run.id); }
-      else { d.failed++; u.failed++; }
+      else {
+        d.failed++;
+        u.failed++;
+        const code = f.error ?? "error";
+        u.failedBy = { ...u.failedBy, [code]: (u.failedBy?.[code] ?? 0) + 1 };
+      }
       if (domain) {
         const entry = runList.get(run.id) ?? { runId: run.id, variant: run.variantId, read: [], failed: [] };
         (f.ok ? entry.read : entry.failed).push(f.url);
