@@ -3,6 +3,15 @@ import type { RunRecord } from "./types.js";
 
 type Block = Record<string, any>;
 
+/** One thing the agent did, in the order it happened. */
+export type RunStep =
+  | { kind: "reasoning"; text: string }
+  | { kind: "note"; text: string }
+  | { kind: "code"; error?: string }
+  | { kind: "search"; query: string; results: number; error?: string }
+  | { kind: "fetch"; url: string; ok: boolean; error?: string }
+  | { kind: "answer" };
+
 export interface RunDetails {
   id: string;
   stage: number;
@@ -13,6 +22,10 @@ export interface RunDetails {
   cost: number | null;
   /** The exact message the agent received. */
   prompt: string;
+  /** What the agent did from the prompt to the answer, in order. */
+  steps: RunStep[];
+  /** Whether the transcript holds a summary of the model's reasoning (older runs have none). */
+  hasReasoning: boolean;
   /** Every web search, in order, with the results it returned (title and URL). */
   searches: { query: string; via: string; results: { title: string; url: string }[]; error?: string }[];
   /** Every page fetch, in order, and whether it worked. */
@@ -27,6 +40,63 @@ export interface RunDetails {
 }
 
 const callerOf = (b: Block) => (b.caller?.type && b.caller.type !== "direct" ? String(b.caller.type) : "direct");
+
+/**
+ * The run in order: reasoning summaries, notes, searches, page reads and scripts. Text after the
+ * last tool call is the answer itself. Searches and reads made from a script follow that script.
+ */
+function runSteps(blocks: Block[], codeErrors: Map<string, string>): RunStep[] {
+  const results = new Map<string, Block>();
+  for (const b of blocks) if (b.tool_use_id) results.set(b.tool_use_id, b);
+  const steps: RunStep[] = [];
+  let text = "";
+  const flush = (kind: "note" | "answer") => {
+    if (text.trim()) steps.push(kind === "note" ? { kind, text: text.trim() } : { kind });
+    text = "";
+  };
+  for (const b of blocks) {
+    if (b.type === "text") {
+      text += String(b.text ?? "");
+    } else if (b.type === "thinking") {
+      if (!String(b.thinking ?? "").trim()) continue;
+      flush("note");
+      steps.push({ kind: "reasoning", text: String(b.thinking).trim() });
+    } else if (b.type === "server_tool_use") {
+      flush("note");
+      const content = results.get(b.id)?.content;
+      if (b.name === "web_search") {
+        const ok = Array.isArray(content);
+        steps.push({ kind: "search", query: String(b.input?.query ?? ""), results: ok ? content.length : 0, ...(ok ? {} : { error: String(content?.error_code ?? "no result returned") }) });
+      } else if (b.name === "web_fetch") {
+        const ok = content?.type === "web_fetch_result";
+        steps.push({ kind: "fetch", url: String(content?.url ?? b.input?.url ?? ""), ok, ...(ok ? {} : { error: String(content?.error_code ?? "no result returned") }) });
+      } else {
+        steps.push({ kind: "code", ...(codeErrors.has(b.id) ? { error: codeErrors.get(b.id) } : {}) });
+      }
+    }
+  }
+  flush("answer");
+  return steps;
+}
+
+/** Fetch errors that need explaining: the page itself was never requested, or could not be reached. */
+const FETCH_ERRORS: Record<string, string> = {
+  url_not_in_prior_context: "not attempted: the fetch tool only opens addresses already seen in the prompt, a search result or a page, so this says nothing about the page",
+  url_not_accessible: "the page could not be reached",
+  max_uses_exceeded: "the run had used all its page reads",
+};
+
+function stepLine(s: RunStep): string {
+  const oneLine = (t: string) => t.replace(/\s+/g, " ");
+  switch (s.kind) {
+    case "reasoning": return `Thought (summary): ${oneLine(s.text)}`;
+    case "note": return `Said: ${oneLine(s.text)}`;
+    case "code": return `Ran a script${s.error ? `, which failed: ${oneLine(s.error).slice(-200)}` : ""}`;
+    case "search": return `Searched: "${s.query}" (${s.error ? `failed: ${s.error}` : `${s.results} results`})`;
+    case "fetch": return s.ok ? `Read: ${s.url}` : `Could not read: ${s.url} (${s.error}${FETCH_ERRORS[s.error ?? ""] ? `; ${FETCH_ERRORS[s.error!]}` : ""})`;
+    case "answer": return "Wrote the answer (in full below)";
+  }
+}
 
 /** Reads a run's transcript into what it searched, fetched, cited and answered. */
 export function runDetails(run: RunRecord): RunDetails {
@@ -81,6 +151,7 @@ export function runDetails(run: RunRecord): RunDetails {
   }
 
   const final = (run.finalText ?? "").trim();
+  const steps = runSteps(blocks, codeErrors);
   return {
     id: run.id,
     stage: run.stage,
@@ -90,6 +161,8 @@ export function runDetails(run: RunRecord): RunDetails {
     model: run.servedModel,
     cost: run.cost?.usd ?? null,
     prompt: run.input.userPrompt,
+    steps,
+    hasReasoning: steps.some((s) => s.kind === "reasoning"),
     searches,
     fetches,
     otherToolCalls,
@@ -117,6 +190,10 @@ export function runDetailsText(d: RunDetails, evidence?: RunEvidence): string {
     lines.push("");
   }
   lines.push("PROMPT SENT", d.prompt, "");
+  lines.push(`WHAT THE AGENT DID, IN ORDER (${d.steps.length} steps)`);
+  if (!d.hasReasoning) lines.push("The model's reasoning was not saved for this run. What it said, searched and read is below, in order.");
+  d.steps.forEach((s, i) => lines.push(`${i + 1}. ${stepLine(s)}`));
+  lines.push("");
   lines.push(`WEB SEARCHES (${d.searches.length})`);
   d.searches.forEach((s, i) => {
     lines.push(`${i + 1}. "${s.query}"${s.via !== "direct" ? ` (via ${s.via})` : ""}${s.error ? ` [${s.error}]` : ""}`);

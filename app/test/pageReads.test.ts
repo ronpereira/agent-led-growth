@@ -51,6 +51,7 @@ test("pageReadsByDomain tallies one domain with subdomains and lists runs", () =
   assert.equal(d.failed, 2);
   assert.deepEqual(d.urls[0], { url: "https://www.algolia.com/pricing", reads: 2, failed: 0, runs: 2 });
   assert.equal(d.runList?.length, 3);
+  assert.deepEqual(d.urls.find((u) => u.url.endsWith("/blocked"))?.failedBy, { url_not_accessible: 2 });
 });
 
 test("pageReadsByDomain without a domain groups by site", () => {

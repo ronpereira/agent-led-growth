@@ -8,6 +8,7 @@ import type { RunScore, Store } from "../store/store.js";
 /**
  * The readout for a vendor's leadership, in the order set by docs/strategy/demo-must-prove.md:
  * frame, fixes on the cycle, proof, evidence across the cycle, advice for leadership, pilot offer.
+ * An optional "How an agent decides" section sits between the frame and the fixes (ALG-65).
  *
  * Content lives in a JSON file per readout (app/readouts/<slug>.json), outside the case folders so
  * no lane can see a vendor's name. Every part that waits on results has a `status`; while it is
@@ -49,6 +50,8 @@ const Fix = z.object({
   title: z.string(),
   step: Step,
   group: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  /** The step of the agent's own path (decision.path, counted from 1) where this fix acts. */
+  pathStep: z.number().int().min(1).optional(),
   /** How often agents drop the vendor at this step for this reason. */
   howOften: Count,
   /** What the count is out of, when it isn't the blind baseline runs, for example "stage 3 plans that couldn't read the Trust Center". */
@@ -78,6 +81,21 @@ const CycleStep = z.object({
 });
 export type CycleStep = z.infer<typeof CycleStep>;
 
+/** How an agent gets from the request to a choice, and real runs side by side that show it. */
+const Decision = z.object({
+  lead: z.string(),
+  path: z.array(z.object({ name: z.string(), what: z.string(), vendor: z.string().describe("Where the vendor stands at this step.") })).min(1),
+  comparison: z.object({
+    title: z.string(),
+    intro: z.string(),
+    runs: z.array(z.object({ runId: z.string(), label: z.string(), chose: z.string() })).min(2),
+    /** One cell per run, in the order of `runs`. */
+    rows: z.array(z.object({ label: z.string(), cells: z.array(z.string()) })),
+  }),
+  takeaways: z.array(z.string()),
+  limits: z.string().describe("What the record can't show."),
+});
+
 export const ReadoutFile = z.object({
   slug: z.string(),
   vendorName: z.string(),
@@ -89,6 +107,7 @@ export const ReadoutFile = z.object({
   /** Limits on the evidence, shown with the fixes, the evidence and the pilot table. */
   caveats: z.array(z.string()).default([]),
   frame: z.object({ headline: z.string(), points: z.array(z.string()), method: z.array(z.string()) }),
+  decision: Decision.optional(),
   /** The frozen baseline batch. When its runs are in the store, steps 1 to 3 are computed from them. */
   baseline: z.object({ batchId: z.string(), label: z.string() }).optional(),
   cycle: z.array(CycleStep),
@@ -245,6 +264,11 @@ export function checkReadout(r: ReadoutFile): string[] {
   for (const s of STEPS) if (!seen.has(s)) out.push(`The cycle is missing step ${STEP_INFO[s].n} (${STEP_INFO[s].name}).`);
   for (const c of r.cycle) {
     if ((c.step === "operate" || c.step === "renew") && c.status !== "stated-plan") out.push(`Step ${STEP_INFO[c.step].n} is a stated plan for this demo, not a measurement.`);
+  }
+  if (r.decision) {
+    const { path: steps, comparison } = r.decision;
+    for (const row of comparison.rows) if (row.cells.length !== comparison.runs.length) out.push(`The run comparison row "${row.label}" needs one entry per run.`);
+    for (const f of r.fixes.items) if (f.pathStep && f.pathStep > steps.length) out.push(`Fix "${f.title}" points to a step that isn't on the agent's path.`);
   }
   if (r.fixes.status !== "pending") {
     const n = r.fixes.items.length;

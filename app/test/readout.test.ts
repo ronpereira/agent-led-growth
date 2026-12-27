@@ -25,13 +25,31 @@ test("slugs can't reach outside the readouts folder", async () => {
 test("the readout follows the approved demo order, and the pilot is last", async () => {
   const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
   const html = renderReadout(r);
-  const order = ["id=\"frame\"", "id=\"fixes\"", "id=\"proof\"", "id=\"evidence\"", "id=\"advice\"", "id=\"pilot\""].map((x) => html.indexOf(x));
+  const order = ["id=\"frame\"", "id=\"decision\"", "id=\"fixes\"", "id=\"proof\"", "id=\"evidence\"", "id=\"advice\"", "id=\"pilot\""].map((x) => html.indexOf(x));
   assert.ok(order.every((x) => x > 0));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   // Pending parts say so instead of showing numbers.
   assert.match(html, /Waiting on results/);
   // Steps 7 and 8 are a stated plan, not a measurement.
   assert.match(html, /stated plan/);
+});
+
+test("how an agent decides: both runs side by side, fixes point to the path, and it is optional", async () => {
+  const f = (await loadReadoutFile(DIR, "algolia-2027-01-08"))!;
+  const html = renderReadout(await buildReadout(f));
+  for (const x of f.decision!.comparison.runs) assert.ok(html.includes(x.chose) && html.includes(x.runId.slice(0, 8)));
+  assert.match(html, /Where it acts on the agent's path<\/dt><dd>4 Opens a few pages/);
+
+  const bad = structuredClone(f);
+  bad.decision!.comparison.rows[0].cells.pop();
+  bad.fixes.items[0].pathStep = 9;
+  const problems = checkReadout(bad).join("\n");
+  assert.match(problems, /one entry per run/);
+  assert.match(problems, /isn't on the agent's path/);
+
+  const without = renderReadout(await buildReadout({ ...f, decision: undefined }));
+  assert.ok(!without.includes("id=\"decision\""));
+  assert.match(without, /id="fixes" class="page">\s*<header class="sec"><span class="num">2</);
 });
 
 test("checks catch a readout that breaks the demo rules", async () => {

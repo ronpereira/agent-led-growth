@@ -524,7 +524,7 @@ export function consoleTools(ctx: ToolContext) {
     betaZodTool({
       name: "batch_page_reads",
       description:
-        "Which pages the runs of one batch fetched, tallied by site, read from the transcripts (no model, no cost). For each site: how many runs read a page there, how many tried (read or failed), pages read and failed, and the URLs with read counts and how many runs read each. With domain (for example algolia.com, subdomains included), counts only that domain and lists each run that fetched there with its URLs. Use this for any question about what a batch read or which runs fetched a given site.",
+        "Which pages the runs of one batch fetched, tallied by site, read from the transcripts (no model, no cost). For each site: how many runs read a page there, how many tried (read or failed), pages read and failed, the URLs with read counts and how many runs read each, and why fetches failed (failedBy). url_not_in_prior_context means our own fetch tool refused an address the agent had not yet seen, so it is not evidence that the page is unreadable. With domain (for example algolia.com, subdomains included), counts only that domain and lists each run that fetched there with its URLs. Use this for any question about what a batch read or which runs fetched a given site.",
       inputSchema: z.object({
         batch_id: z.string().describe("Full batch id or a unique prefix of it, such as ffe31663."),
         domain: z.string().optional().describe("Only this domain and its subdomains, for example algolia.com."),
@@ -543,7 +543,7 @@ export function consoleTools(ctx: ToolContext) {
     betaZodTool({
       name: "run_details",
       description:
-        "Show how a run reached its answer: the exact prompt, every web search with the results it returned, every page fetched (and failures), sources cited in the answer, notes between tool calls and the full answer. Also give the operator the link /api/runs/<id>/details to read it in a browser.",
+        "Show how a run reached its answer: the exact prompt, what the agent did in order (its notes, searches, page reads and, on newer runs, a summary of its reasoning), every web search with the results it returned, every page fetched (and failures), sources cited in the answer, notes between tool calls and the full answer. Also give the operator the link /api/runs/<id>/details to read it in a browser.",
       inputSchema: z.object({ run_id: z.string(), max_chars: z.number().int().optional().describe("Cut the report to this length; default 20000.") }),
       run: async ({ run_id, max_chars }) => {
         const r = await store.getRun(run_id);
