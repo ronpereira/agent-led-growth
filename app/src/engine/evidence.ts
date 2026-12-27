@@ -46,7 +46,8 @@ export function timeline(run: Pick<RunRecord, "transcript">): Step[] {
   return steps;
 }
 
-function documentText(doc: Block | undefined): string {
+/** The text of a fetched page, as the agent received it. Empty when the page came back with none. */
+export function documentText(doc: Block | undefined): string {
   const src = doc?.source;
   if (!src) return "";
   if (typeof src.data === "string" && src.type === "text") return src.data;

@@ -84,6 +84,8 @@ The first experiment is `outdoor-gear-search/v1/experiments/s1-screen.json`: the
 
 The pilot baseline is `outdoor-gear-search/v1/experiments/pilot-baseline.json`: three short, plan-shaped briefs for a mid-market retailer (search that understands shoppers, a growing catalog run by merchandisers, a shopping assistant), 45 blind runs each, 135 in all, purpose full, $300 budget. It is the frozen measurement the pay-on-results pilot is judged on: after the vendor publishes, exactly this file is run again. Sources for each value: `docs/research/variant-values-sources.md`.
 
+`/api/batches/<batch id>/pages?match=<part of an address>` downloads the page text a batch's agents received from matching addresses, with each run's answer, to check by hand what came back. A fetch marked as read can still have returned an empty page. Repeat `match` for more addresses. Free.
+
 ## Readout and pilot offer screen
 
 The view shown to a vendor's leadership on the call, in the order set by [`docs/strategy/demo-must-prove.md`](../docs/strategy/demo-must-prove.md): the frame, the fixes placed on the eight-step cycle, the proof (one fix tested with and without, labelled simulated, with how many runs read the page), the evidence across the whole cycle with the belief audit, advice for leadership, and the pilot offer last (option C from [`pilot-offer.md`](../docs/strategy/pilot-offer.md): proven lifts fix by fix, one proven fix is a pass, plus the standing ledger).

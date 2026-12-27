@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pageReadsByDomain, siteOf } from "../src/engine/pageReads.ts";
+import { pageReadsByDomain, pageTextExport, siteOf } from "../src/engine/pageReads.ts";
 import { runsInBatch, consoleTools } from "../src/console/tools.ts";
 
 const fetchBlocks = (id: string, url: string, ok: boolean) => [
@@ -74,4 +74,25 @@ test("console tools: list_runs filters by batch, batch_page_reads reads every ve
   const reads = JSON.parse(await call("batch_page_reads", { batch_id: "ffe31663", domain: "algolia.com" }));
   assert.equal(reads.runsThatReadDomain, 2);
   assert.deepEqual(reads.runStatus, { completed: 4 });
+});
+
+test("pageTextExport gives the text each run received, and tells an empty page from a failed one", () => {
+  const page = (id: string, url: string, content: unknown) => [
+    { type: "server_tool_use", id, name: "web_fetch", input: { url } },
+    { type: "web_fetch_tool_result", tool_use_id: id, content },
+  ];
+  const doc = (url: string, data: string) => ({ type: "web_fetch_result", url, content: { type: "document", source: { type: "text", media_type: "text/plain", data } } });
+  const r = mkRun("p1", BATCH, []);
+  r.transcript = [{ role: "user", content: "q" }, { role: "assistant", content: [
+    ...page("a", "https://www.algolia.com/pricing", doc("https://www.algolia.com/pricing", "Grow Plus")),
+    ...page("b", "https://trust.algolia.com/", doc("https://trust.algolia.com/", "")),
+    ...page("c", "https://www.algolia.com/pricing/", { type: "web_fetch_tool_result_error", error_code: "url_not_in_prior_context" }),
+    ...page("d", "https://typesense.org/", doc("https://typesense.org/", "other")),
+  ] }];
+  const out = pageTextExport(BATCH, [r], ["algolia.com/PRICING", "trust.algolia.com"]);
+  assert.deepEqual(out.runs[0].pages.map((p) => [p.ok, p.chars, p.text, p.error]), [
+    [true, 9, "Grow Plus", undefined],
+    [true, 0, "", undefined],
+    [false, 0, "", "url_not_in_prior_context"],
+  ]);
 });
