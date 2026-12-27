@@ -8,4 +8,6 @@
 - **Every strength needs a quote**, and code checks it is in the answer. Strengths without one are kept for review and never counted.
 - **It is a separate pass, not a rubric change**, so the existing scores and the frozen baseline stay as they are.
 
-**Consequences.** It costs about $0.07 a run (an estimate from the average scoring cost). The result is what answers say, so it shows which stated strengths go with a win, not what caused it. Changing the types means a new version and paying for the read again.
+**Consequences.** It costs about $0.02 a run (measured on two runs). The result is what answers say, so it shows which stated strengths go with a win, not what caused it. Changing the types means a new version and paying for the read again.
+
+**Revised the same day, after a two-run trial** (b47c321e and e1cacf29, checked by hand against the full answers). All 13 quotes were real, but three were labelled wrongly and one strength was missed: a price used against Algolia counted as "easy to buy", a cheaper fallback plan counted as "affordable", a weekly routine counted as "low team effort", and finding failed searches was not counted as analytics. Now each passage is also marked as used in the vendor's favour, neutral or against, and only the first is counted. The two runs shaped these instructions, so passing on them is not independent proof: check a sample of other runs too.
