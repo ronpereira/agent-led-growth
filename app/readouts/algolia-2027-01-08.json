@@ -154,7 +154,7 @@
         "of": 135
       },
       "topReasons": [],
-      "note": "Cost was the top drop reason in every brief. In the stage 3 plans, the pricing page only partly rendered in 11 of 12, and 7 of 12 couldn't tell which plan includes a key product (Merchandising Studio in brief B, Agent Studio in brief C)."
+      "note": "Cost was the top drop reason in every brief. In the stage 3 plans, 11 of 12 reported they couldn't read all of the pricing page, and 7 of 12 couldn't tell which plan includes a key product (Merchandising Studio in brief B, Agent Studio in brief C)."
     },
     {
       "step": "trial",
@@ -186,16 +186,13 @@
       "status": "measured",
       "topReasons": [
         {
-          "reason": "An agent doc index (/_llms/*.txt or /doc/llms.txt) failed to load",
-          "count": 8
-        },
-        {
-          "reason": "CLI command pages failed to load",
-          "count": 3
+          "reason": "Attempts to open an agent index file (/_llms/*.txt), all failed",
+          "count": 22
         }
       ],
       "source": "12 stage 3 plans that name Algolia (batch fb30859c, 4 per brief), 22 December",
-      "finding": "The routes an agent can use are strong: the CLI, REST and Analytics APIs, two MCP servers, Claude Code plugins and a setup wizard. The gap is what agents can read."
+      "finding": "The routes an agent can use are strong: the CLI, REST and Analytics APIs, two MCP servers, Claude Code plugins and a setup wizard. The gap is what agents can read.",
+      "note": "Your two main index files, /llms.txt and /doc/llms.txt, could be read. The files they lead to could not."
     },
     {
       "step": "approve",
@@ -260,10 +257,10 @@
           "count": 11,
           "of": 12
         },
-        "howOftenLabel": "stage 3 plans where the pricing page only partly rendered",
+        "howOftenLabel": "stage 3 plans that reported they couldn't read all of the pricing page",
         "agentReason": "\"Pricing page only partly rendered, or the per-plan checkmarks were unreadable.\" Plans couldn't tell which plan includes Merchandising Studio (4 of 4 in brief B) or Agent Studio (3 of 4 in brief C). In the blind baseline, cost was the top drop reason in every brief.",
         "whatToPublish": "A pricing page an agent can fetch as plain text: worked monthly costs at mid-market volumes and what counts as a request; a table of which plan includes Merchandising Studio, Agent Studio and NeuralSearch; the SLA by current plan name; and one consistent answer on AI Synonyms, which the Grow page lists under two plans.",
-        "measure": "Stage 3 plans where the pricing page was read but came back incomplete, and \"unclear which plan\" stuck points; in blind runs, the share that price Algolia correctly at the stated load",
+        "measure": "Stage 3 plans that report they couldn't read all of the pricing page, and \"unclear which plan\" stuck points; in blind runs, the share that price Algolia correctly at the stated load",
         "baseline": {
           "count": 11,
           "of": 12
@@ -295,16 +292,16 @@
         "pathStep": 4,
         "group": 2,
         "howOften": {
-          "count": 8,
-          "of": 12
+          "count": 22,
+          "of": 22
         },
-        "howOftenLabel": "stage 3 plans where an agent doc index failed to load",
-        "agentReason": "Algolia's /llms.txt links to /doc/llms.txt, which links to 9 /_llms/*.txt sub-indexes. Agents failed to load them; /_llms/guides.txt also failed when we checked on 22 and 26 December.",
+        "howOftenLabel": "attempts by stage 3 plans to open a linked index file",
+        "agentReason": "Algolia's /llms.txt links to /doc/llms.txt, and agents could read both. That second file links to 9 /_llms/*.txt files. Agents tried 6 of them, 22 times in all, and none opened. The record says only that the files could not be reached, not why. All 6 also failed when we opened them on 26 December.",
         "whatToPublish": "Fix the /_llms/*.txt files linked from /doc/llms.txt so every link loads. Likely a small change.",
-        "measure": "Stage 3 plans with a failed fetch on the agent doc indexes",
+        "measure": "Attempts to open a linked /_llms/*.txt file that fail",
         "baseline": {
-          "count": 8,
-          "of": 12
+          "count": 22,
+          "of": 22
         },
         "rerunDate": "Weekly for 4 weeks after you publish",
         "sources": [
@@ -530,8 +527,8 @@
         ]
       },
       {
-        "claim": "The agent doc indexes fail to load (8)",
-        "finding": "/llms.txt and /doc/llms.txt load, but link to /_llms/*.txt files that fail; /_llms/guides.txt failed on 22 December.",
+        "claim": "The files behind the agent doc index fail to load (22 of 22 attempts)",
+        "finding": "/llms.txt and /doc/llms.txt load, but link to /_llms/*.txt files that fail. All 6 files agents tried also failed for us on 26 December.",
         "verdict": "right",
         "group": 2,
         "sources": [
@@ -583,6 +580,7 @@
   },
   "caveats": [
     "Most blind runs judged your price without your main pricing page: 34 of 135 read it. Another 38 asked for it and were refused by the AI provider's page reader, which opens only addresses the agent has already come across. That is not a fault in your page. These runs relied on your other pages, search results or other sites.",
+    "The page reader also limited the 12 rollout plans: at most 10 of them opened your main pricing page. So \"couldn't read all of the pricing page\" (11 of 12) is what the plans reported, and includes at least one plan that never opened it.",
     "Steps 4 to 6 rest on 12 plans, 4 per brief. Treat the counts as patterns, not rates.",
     "All 12 plans used up their research limit (20 searches or 20 fetches). A question left unanswered may mean the agent ran out of research, not that the answer isn't published. The belief audit below checks which answers exist.",
     "Steps 4 to 6 come from plans that name Algolia, so they are build-path findings, not evidence about being chosen."
