@@ -151,3 +151,20 @@ export function summarizeStrengths(runs: RunRecord[], scores: RunScore[]) {
     byVariant: Object.fromEntries(variants.map((v) => [v, table(read.filter((x) => x.run.variantId === v))])),
   };
 }
+
+/**
+ * One file for checking a batch by hand: every counted answer in full, with its score and every
+ * strength read from it, counted or not. The summary comes with it, so it can be recounted.
+ */
+export function strengthsExport(batchId: string, runs: RunRecord[], scores: RunScore[]) {
+  const byId = new Map(scores.map((s) => [s.runId, s]));
+  const counted = runs.filter((r) => r.stage === 1 && r.blindness === "blind" && r.status === "completed" && byId.has(r.id));
+  return {
+    batchId,
+    summary: summarizeStrengths(counted, scores),
+    runs: counted.map((r) => {
+      const { strengths: _strengths, evidence: _evidence, ...score } = byId.get(r.id)!.score;
+      return { runId: r.id, variant: r.variantId, chosen: score.target_chosen === true, strengths: strengthsOf(byId.get(r.id)), score, answer: r.finalText };
+    }),
+  };
+}

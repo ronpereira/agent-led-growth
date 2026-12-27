@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { quoteInAnswer } from "../src/engine/strengths.ts";
+import { quoteInAnswer, strengthsExport } from "../src/engine/strengths.ts";
 import { summarizeCosts } from "../src/engine/summary.ts";
 import { consoleTools } from "../src/console/tools.ts";
 import { FileStore } from "../src/store/fileStore.ts";
@@ -100,4 +100,17 @@ test("runs read with older instructions are read again, and are not mixed into t
   assert.equal((await call("strengths_summary", args)).runsNotReadYet, 1);
   assert.equal((await call("score_strengths", { ...args, budget_usd: 1 })).read, 1);
   assert.equal((await call("strengths_summary", args)).overall.strengths[0].type, "easy-to-buy");
+});
+
+test("the export holds each full answer with counted and left-out strengths", async () => {
+  const { store, call } = await setup([true, false]);
+  await call("score_strengths", { vendor_id: "acme", batch_id: "ffe31663", budget_usd: 1, run_ids: ["r1"] });
+  const runs = await store.listRuns({ vendorId: "acme" });
+  const out = strengthsExport(BATCH, runs, await store.listScores(["r0", "r1"]));
+  const r1 = out.runs.find((r) => r.runId === "r1")!;
+  assert.equal(out.summary.runsRead, 1);
+  assert.equal(r1.answer, ANSWER);
+  assert.equal(r1.chosen, false);
+  assert.deepEqual([r1.strengths!.verified.length, r1.strengths!.notInFavour.length, r1.strengths!.unverified.length], [2, 1, 1]);
+  assert.equal(out.runs.find((r) => r.runId === "r0")!.strengths, null, "a run not read yet says so");
 });
