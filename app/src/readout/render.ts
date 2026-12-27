@@ -65,12 +65,18 @@ function frame(r: Readout, n: number) {
 function decision(r: Readout, n: number) {
   const d = r.decision!;
   const c = d.comparison;
+  const s = d.strengths;
   return section("decision", n, "How an agent decides", "The path from a buyer's request to a recommendation, and where you gain or lose on it.",
     `<p class="lead">${esc(d.lead)}</p>
   <ol class="path">${d.path.map((p, i) => `<li><h3><b>${i + 1}</b> ${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="you"><span>Where you stand</span>${esc(p.vendor)}</p></li>`).join("")}</ol>
   <h3>${esc(c.title)}</h3>
   <p>${esc(c.intro)}</p>
   <table class="compare"><thead><tr><th></th>${c.runs.map((x) => `<th>${esc(x.label)}<strong>${esc(x.chose)}</strong></th>`).join("")}</tr></thead><tbody>${c.rows.map((row) => `<tr><th scope="row">${esc(row.label)}</th>${row.cells.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+  ${s ? `<h3>${esc(s.title)}</h3>
+  <p>${esc(s.lead)}</p>
+  <table class="reasons"><thead><tr><th>Reason the agent gave</th><th>Of the ${s.of} runs that chose you</th></tr></thead><tbody>${s.items.map((x) => `<tr><th scope="row">${esc(x.label)}</th><td>${x.runs}</td></tr>`).join("")}</tbody></table>
+  <p>${esc(s.rivals)}</p>
+  <p class="muted small">${esc(s.note)}</p>` : ""}
   <h3>What this means for you</h3>
   <ul>${d.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
   <p class="muted small">${esc(d.limits)} Runs shown: ${c.runs.map((x) => esc(x.runId.slice(0, 8))).join(" and ")}.</p>`);
@@ -310,6 +316,9 @@ tr.has-fix td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .compare th strong{display:block;color:var(--fg);font-size:15px;font-weight:600}
 .compare tbody th{width:18%;vertical-align:top;padding:8px}
 .compare td{width:41%}
+.reasons{max-width:560px}
+.reasons tbody th{text-align:left;font-weight:400;color:var(--fg);padding:8px}
+.reasons td{font-weight:600}
 @media screen and (max-width:900px){.path{grid-template-columns:1fr}}
 @media print{
   @page{size:A4 landscape;margin:12mm}
