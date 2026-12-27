@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import type Anthropic from "@anthropic-ai/sdk";
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { makeBrief } from "../engine/briefs.js";
@@ -14,6 +15,7 @@ import { type Experiment, experimentBriefContent, experimentCells, experimentRep
 import { pageReadsByDomain } from "../engine/pageReads.js";
 import { runDetails, runDetailsText } from "../engine/runDetails.js";
 import { RUBRIC_VERSION, scoreRun } from "../engine/scorer.js";
+import { readStrengths, strengthsOf, summarizeStrengths } from "../engine/strengths.js";
 import { summarizeConsoleCosts, summarizeCosts, summarizeStage1 } from "../engine/summary.js";
 import type { PromptVariant, RunRecord, Stage } from "../engine/types.js";
 import type { Store } from "../store/store.js";
@@ -22,6 +24,8 @@ export interface ToolContext {
   store: Store;
   runner: Runner;
   casesDir: string;
+  /** Replaced in tests, so score_strengths can run without the API. */
+  scorerClient?: Anthropic;
 }
 
 const Competitor = z.object({
@@ -463,7 +467,10 @@ export function consoleTools(ctx: ToolContext) {
           while (next < batch.length) {
             const r = batch[next++];
             try {
-              await store.saveScore(await scoreRun(r, vendor));
+              const fresh = await scoreRun(r, vendor);
+              // Re-scoring replaces the row; keep the separately paid strengths read, whose answer has not changed.
+              const [old] = await store.listScores([r.id]);
+              await store.saveScore(old?.score.strengths ? { ...fresh, score: { ...fresh.score, strengths: old.score.strengths } } : fresh);
               ok++;
             } catch (e) {
               errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
@@ -472,6 +479,92 @@ export function consoleTools(ctx: ToolContext) {
         };
         await Promise.all(Array.from({ length: Math.min(5, batch.length) }, worker));
         return json({ scored: ok, alreadyScored: scored.size, errors, remaining: todo.length - ok, note: todo.length - ok > 0 ? "Call score_runs again to continue." : "All completed runs are scored." });
+      },
+    }),
+
+    betaZodTool({
+      name: "score_strengths",
+      description: "Read the finished stage 1 answers of one batch again and record every strength each states for the vendor, sorted into fixed types, each with a quote that code checks against the answer. This is how to find out why agents choose the vendor; drop reasons are already in stage1_summary. It starts no new runs and never changes a run or its score. It calls the API and costs money (estimate about $0.07 a run, the average for scoring): say how many runs it will read and the budget, and get a clear yes in the operator's latest message first. To try it on a few runs before the rest, pass run_ids. It reads at most `limit` runs per call; each is saved as it finishes. If `remaining` is above 0 and the budget allows, call again: runs already read are skipped. Then use strengths_summary.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        batch_id: z.string().describe("Full batch id or a unique prefix of it, such as ffe31663."),
+        budget_usd: z.number().positive().describe("Stop sending once the batch's strengths reads, earlier calls included, have cost this much. Reads in flight finish, so it can go over by a few cents."),
+        run_ids: z.array(z.string()).optional().describe("Only these runs of the batch. Full ids or unique prefixes."),
+        only_chosen: z.boolean().optional().describe("Only runs that chose the vendor. By default all runs, so the two groups can be compared."),
+        limit: z.number().int().min(1).max(60).optional().describe("Most runs to read in this call. Default 30."),
+      }),
+      run: async ({ vendor_id, batch_id, budget_usd, run_ids, only_chosen, limit }) => {
+        const vendor = await store.getVendor(vendor_id);
+        if (!vendor) return `No vendor ${vendor_id}.`;
+        const b = runsInBatch(await store.listRuns({ vendorId: vendor_id, stage: 1 }), batch_id);
+        if ("error" in b) return b.error;
+        const scores = new Map((await store.listScores(b.runs.map((r) => r.id))).map((s) => [s.runId, s]));
+        const scored = b.runs.filter((r) => r.blindness === "blind" && r.status === "completed" && scores.has(r.id));
+        let pool = scored;
+        if (run_ids) {
+          pool = [];
+          for (const id of new Set(run_ids)) {
+            const hits = scored.filter((r) => r.id.startsWith(id.trim().toLowerCase()));
+            if (hits.length !== 1) return `${id} matches ${hits.length} scored runs in batch ${b.batchId}. Nothing was read.`;
+            if (!pool.includes(hits[0])) pool.push(hits[0]);
+          }
+        }
+        if (only_chosen) pool = pool.filter((r) => scores.get(r.id)!.score.target_chosen === true);
+        const todo = pool.filter((r) => !strengthsOf(scores.get(r.id)));
+        const batch = todo.slice(0, limit ?? 30);
+        let spent = scored.reduce((n, r) => n + (strengthsOf(scores.get(r.id))?.cost.usd ?? 0), 0);
+        let ok = 0;
+        let next = 0;
+        const errors: string[] = [];
+        const worker = async () => {
+          while (next < batch.length && spent < budget_usd) {
+            const r = batch[next++];
+            try {
+              const strengths = await readStrengths(r, vendor, ctx.scorerClient);
+              spent += strengths.cost.usd;
+              const [current] = await store.listScores([r.id]);
+              await store.saveScore({ ...current, score: { ...current.score, strengths } });
+              ok++;
+            } catch (e) {
+              errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
+            }
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(5, batch.length) }, worker));
+        const remaining = todo.length - ok;
+        return json({
+          batchId: b.batchId, read: ok, alreadyRead: pool.length - todo.length, remaining, errors,
+          spentUsd: Math.round(spent * 1e4) / 1e4, budgetUsd: budget_usd,
+          note: !remaining ? "All selected runs are read." : spent >= budget_usd ? "Stopped at the budget. Ask the operator before raising it." : "Call score_strengths again to continue.",
+        });
+      },
+    }),
+
+    betaZodTool({
+      name: "strengths_summary",
+      description: "Why agents choose the vendor: how many runs of one stage 1 batch state each strength for it, among runs that chose it and runs that did not, overall and per variant. Free. Needs score_strengths first. With quotes true, also lists each run's quotes by strength, including quotes not found in the answer, which are never counted. Report these as strengths the answers state, not as proof of what caused the choice.",
+      inputSchema: z.object({
+        vendor_id: z.string(),
+        batch_id: z.string().describe("Full batch id or a unique prefix of it."),
+        quotes: z.boolean().optional(),
+        run_ids: z.array(z.string()).optional().describe("With quotes: only these runs (full ids or prefixes)."),
+      }),
+      run: async ({ vendor_id, batch_id, quotes, run_ids }) => {
+        const b = runsInBatch(await store.listRuns({ vendorId: vendor_id, stage: 1 }), batch_id);
+        if ("error" in b) return b.error;
+        const scores = await store.listScores(b.runs.map((r) => r.id));
+        const has = new Map(scores.map((s) => [s.runId, s]));
+        const runs = b.runs.filter((r) => r.blindness === "blind" && r.status === "completed" && has.has(r.id));
+        const summary = { batchId: b.batchId, ...summarizeStrengths(runs, scores) };
+        if (!quotes) return json(summary);
+        const wanted = runs.filter((r) => !run_ids || run_ids.some((id) => r.id.startsWith(id.trim().toLowerCase())));
+        return json({
+          ...summary,
+          quotes: wanted.flatMap((r) => {
+            const s = strengthsOf(has.get(r.id));
+            return s ? [{ runId: r.id, variant: r.variantId, chosen: has.get(r.id)!.score.target_chosen === true, stated: s.verified, notFoundInAnswer: s.unverified }] : [];
+          }),
+        });
       },
     }),
 

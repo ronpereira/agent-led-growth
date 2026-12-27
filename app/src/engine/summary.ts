@@ -152,6 +152,8 @@ export function summarizeCosts(runs: RunRecord[], scores: RunScore[]) {
     cells: [...cells.entries()].sort().map(([cell, v]) => ({ cell, ...costStats(v) })),
   }));
   const scoring = costStats(scores.map((s) => s.scorer.cost?.usd).filter((v): v is number => typeof v === "number"));
+  // The strengths read (engine/strengths.ts) is a separate paid pass over runs already scored.
+  const strengths = costStats(scores.map((s) => (s.score.strengths as { cost?: { usd?: number } } | undefined)?.cost?.usd).filter((v): v is number => typeof v === "number"));
   const unpriced = [...new Set(sent.map((r) => r.cost!.unpriced).filter(Boolean))];
   const lost = runs.flatMap((r) => (r.lostCostUsd === undefined ? [] : [r.lostCostUsd]));
   const withoutCost = runs.filter((r) => !r.cost && ["completed", "refused", "stopped_needs_person"].includes(r.status)).length;
@@ -160,7 +162,8 @@ export function summarizeCosts(runs: RunRecord[], scores: RunScore[]) {
     priceVersions: [...new Set(sent.map((r) => r.cost!.priceVersion))],
     byPurposeAndStage,
     scoring,
-    totalUsd: Math.round((sent.reduce((a, r) => a + r.cost!.usd, 0) + scoring.totalUsd) * 1e6) / 1e6,
+    ...(strengths.runs ? { strengthsScoring: strengths } : {}),
+    totalUsd: Math.round((sent.reduce((a, r) => a + r.cost!.usd, 0) + scoring.totalUsd + strengths.totalUsd) * 1e6) / 1e6,
     ...(unpriced.length ? { unpricedModels: unpriced } : {}),
     ...(withoutCost ? { finishedRunsWithoutCost: withoutCost } : {}),
     ...(lost.length ? { interruptedByRestart: { runs: lost.length, estimatedUsd: costStats(lost).totalUsd, note: "Rough: each is counted at the highest cost of a run like it. Not in totalUsd." } } : {}),
