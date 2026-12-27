@@ -100,6 +100,19 @@
         }
       ]
     },
+    "strengths": {
+      "title": "Why agents choose you",
+      "lead": "When agents pick you, the reasons they give are mostly about saving the team's time: staff can tune results themselves, the parts are ready-made, and buying needs no contract.",
+      "of": 78,
+      "items": [
+        { "label": "Tools for staff to tune results", "runs": 74 },
+        { "label": "Ready-made integrations and docs", "runs": 66 },
+        { "label": "Easy to buy: published price, no contract", "runs": 65 },
+        { "label": "Little work for the team", "runs": 65 }
+      ],
+      "rivals": "Agents say much the same about the rivals they pick. When they go elsewhere, price at volume or meaning-based search on every plan tends to matter more. For the shopping assistant, 17 of the 18 runs that passed you over picked the rival because it charges by server, not by search.",
+      "note": "Counted from the 78 of 135 baseline runs that chose you. These are the reasons agents gave, not proven causes."
+    },
     "takeaways": [
       "Both agents found much the same facts about you and weighed them differently. Being found was not the problem.",
       "The tools for fixing failed searches on Grow Plus won the first run. The agent took them from your Grow plan page, which lists AI Synonyms under two different plans. The pricing fix makes that answer consistent.",

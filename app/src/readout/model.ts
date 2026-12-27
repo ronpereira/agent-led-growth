@@ -92,6 +92,17 @@ const Decision = z.object({
     /** One cell per run, in the order of `runs`. */
     rows: z.array(z.object({ label: z.string(), cells: z.array(z.string()) })),
   }),
+  /** The reasons agents gave when they chose the vendor. Stated reasons, not proven causes: `note` must say so. */
+  strengths: z
+    .object({
+      title: z.string(),
+      lead: z.string(),
+      of: z.number().int().positive().describe("Runs that chose the vendor."),
+      items: z.array(z.object({ label: z.string(), runs: z.number().int().nonnegative() })).min(1),
+      rivals: z.string().describe("What agents said when they chose someone else."),
+      note: z.string(),
+    })
+    .optional(),
   takeaways: z.array(z.string()),
   limits: z.string().describe("What the record can't show."),
 });
@@ -266,7 +277,8 @@ export function checkReadout(r: ReadoutFile): string[] {
     if ((c.step === "operate" || c.step === "renew") && c.status !== "stated-plan") out.push(`Step ${STEP_INFO[c.step].n} is a stated plan for this demo, not a measurement.`);
   }
   if (r.decision) {
-    const { path: steps, comparison } = r.decision;
+    const { path: steps, comparison, strengths } = r.decision;
+    for (const x of strengths?.items ?? []) if (x.runs > strengths!.of) out.push(`The strength "${x.label}" counts more runs than chose the vendor.`);
     for (const row of comparison.rows) if (row.cells.length !== comparison.runs.length) out.push(`The run comparison row "${row.label}" needs one entry per run.`);
     for (const f of r.fixes.items) if (f.pathStep && f.pathStep > steps.length) out.push(`Fix "${f.title}" points to a step that isn't on the agent's path.`);
   }

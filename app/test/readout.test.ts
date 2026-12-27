@@ -40,12 +40,19 @@ test("how an agent decides: both runs side by side, fixes point to the path, and
   for (const x of f.decision!.comparison.runs) assert.ok(html.includes(x.chose) && html.includes(x.runId.slice(0, 8)));
   assert.match(html, /Where it acts on the agent's path<\/dt><dd>4 Opens a few pages/);
 
+  assert.match(html, /Why agents choose you/);
+  assert.match(html, /not proven causes/);
+
   const bad = structuredClone(f);
+  bad.decision!.strengths!.items[0].runs = 79;
   bad.decision!.comparison.rows[0].cells.pop();
   bad.fixes.items[0].pathStep = 9;
   const problems = checkReadout(bad).join("\n");
   assert.match(problems, /one entry per run/);
   assert.match(problems, /isn't on the agent's path/);
+  assert.match(problems, /more runs than chose the vendor/);
+  const noStrengths = renderReadout(await buildReadout({ ...f, decision: { ...f.decision!, strengths: undefined } }));
+  assert.ok(!noStrengths.includes("Why agents choose you"));
 
   const without = renderReadout(await buildReadout({ ...f, decision: undefined }));
   assert.ok(!without.includes("id=\"decision\""));
