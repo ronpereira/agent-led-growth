@@ -96,7 +96,7 @@ Smaller ones: the Agent Studio blog post (6), the merchandising rules guide (5),
 - **Corrected 26 December: the 45 failed pricing reads are not evidence against Algolia's page.** An earlier version of this page said agents often can't read the main pricing page, because it failed 45 times against 36 reads. Ron had the console count the causes: all 45 were `url_not_in_prior_context`. Claude's web fetch tool [only opens addresses already seen](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool) in the request, a search result or a fetched page, so Algolia's site was never asked. This is the AI provider's rule, not our code. Agents that use the same tool meet it too; we haven't checked other AI tools.
   - **What it limits.** 45 runs were refused; 7 got the page later in the run and 38 never did (13 of those read no Algolia page at all). Another 63 never asked for it. So 101 of 135 runs judged price from Algolia's other pages, search results or other sites. We don't know how many of the cost drops this affected.
   - **By brief:** a 14, b 25, c 6. Brief b had the most refusals and still chose Algolia most, so refusals alone don't explain the losses.
-  - **What still stands.** The pricing-page fix (candidate 9) rests on the stage 3 plans, where 11 of 12 reported they couldn't read all of the page. At most 10 of the 12 opened it (see the stage 3 correction below), so at least one of the 11 was reporting a refusal. A free check of the page text on 26 December (from a stored copy) found the same: the plan comparison table carries no readable checkmarks.
+  - **What still stands.** The pricing-page fix (candidate 9) rests on the stage 3 plans, where 11 of 12 reported they couldn't read all of the page. 11 of the 12 opened a version of it (see the stage 3 correction below). What each one received isn't checked yet. Separately, our own check of the page text on 26 December (from a stored copy) found the same: the plan comparison table carries no readable checkmarks.
   - The 7 failures on the agentic commerce news page are different: `url_not_accessible`, so the page could not be reached. It was read 4 times in other runs.
 - **Caution for the test.** The what-if lane uses our own fetch tool in both arms, so it may open the pricing page where the built-in fetch refuses the address. Report refusals separately in both arms.
 - **The billing pages matter.** The Grow plan and Grow Plus pages, the Grow billing article and the "how requests are counted" article are read in up to 29 runs. They are where a fix for "cost that's hard to predict" (candidate 1) would land.
@@ -114,10 +114,10 @@ Groups: 1 agents are wrong, 2 agents can't find it or work it out, 3 a person is
 
 | Step | Finding | Runs | Group |
 |---|---|---|---|
-| 6 Approve | **The Trust Center doesn't render** for agents (JavaScript-rendered or cut off). Only 1 run read it | 11 of 12 | 2 |
+| 6 Approve | **Plans report that the Trust Center's content wouldn't load** (JavaScript-rendered or cut off). Only 1 reported reading it. The address opened without an error every time it was tried | 11 of 12 | 2 |
 | 6 Approve | Trust questions left open: SLA on Grow or Grow Plus (11), breach-notification window (9), encryption at rest (8), MFA on self-serve plans (7), pen tests or bug bounty (7), whether customer data trains AI models (7, and 4 of 4 in brief c), SOC 2 access or NDA terms (6), countersigned DPA on self-serve (4), whether Agent Studio is in the audits (3 of 4 in c) | see counts | 2, or 4 where Algolia doesn't publish it |
 | 6 Approve | SOC 2 report must be requested; DPA needs signing or legal review | 12; 6 | 3 (usual for the category) |
-| 3 to 5 | **Plans report they couldn't read all of the pricing page**: only partly rendered, or per-plan checkmarks unreadable. At most 10 opened it | 11 of 12 | 2 |
+| 3 to 5 | **Plans report they couldn't read all of the pricing page**: only partly rendered, or per-plan checkmarks unreadable. 11 opened a version of it | 11 of 12 | 2 |
 | 3 to 5 | **Unclear which plan includes a key product**: Merchandising Studio (b, 4 of 4), Agent Studio (c, 3 of 4) | 7 | 2 |
 | 4 Trial | Free plan record limit conflicts across pages | 4 | 1 or 2 |
 | 5 Integrate | **The files behind Algolia's agent doc index don't open**: 6 of the 9 `/_llms/*.txt` files were tried, and none was ever read. `/llms.txt` and `/doc/llms.txt` themselves were readable | 22 of 22 attempts | 2 |
@@ -143,8 +143,10 @@ Ron had the console count failed algolia.com reads by cause for batch fb30859c, 
 
 - **The doc index finding holds and is more precise.** The index works, but the files it links to don't open. `url_not_accessible` doesn't say why.
 - **"CLI command pages failed to load" is withdrawn.** All 4 were refusals by the AI provider's fetch tool, which only opens addresses already seen.
-- **The pricing page count needs care.** It was read 10 times, so at most 10 of 12 plans opened it. The 11 of 12 is what plans reported, not a count of incomplete reads.
-- **Not checked yet:** how many of the 12 opened the pricing page and still found it incomplete, and whether the Trust Center's 11 of 12 were pages opened without content or never opened.
+- **Pricing page.** 9 of 12 runs opened `www.algolia.com/pricing`, and 2 opened a variant (without `www`, or with a trailing slash). 5d346ca2 was refused and never opened it. The 11 of 12 is what plans reported. The transcripts back it directly in one run so far: 18ba074f wrote that "the plan column headers and search pricing are missing".
+- **Trust Center.** 10 of 12 runs opened `trust.algolia.com`. 10195c73 opened `/distributed-secure/security-compliance`, which now redirects there. 8554abe5 ran out of tool calls before trying. None was refused or failed. The 11 of 12 is again what plans reported.
+- **Our own check, separate from the runs (26 December, from a copy stored on 30 November):** `trust.algolia.com` returned a title, a short welcome and keywords, with no answers on encryption, MFA, pen tests or SOC 2.
+- **Not checked yet:** the text each run received from these two pages. `/api/batches/fb30859c/pages?match=algolia.com/pricing&match=trust.algolia.com&match=security-compliance` downloads it.
 
 ### New fix candidates from stage 3
 
@@ -174,7 +176,7 @@ Checked against Algolia's public pages on 22 December, with no paid runs. Some p
 | Whether customer data trains AI models (open in 7; 4 of 4 in brief c) | [Product-specific terms](https://www.algolia.com/policies/product-specific-terms) (15 July 2026): Algolia may train NeuralSearch models on subscriber data, not personal data, with an opt-out in the dashboard. Nothing found on Agent Studio and third-party model providers | Half published, in legal terms; the Agent Studio part not found | 2 |
 | SOC 2 or ISO, and access to the report (6) | [Security measures](https://www.algolia.com/policies/security-measures): SOC 2 and SOC 3 audits, ISO 27001 and 27017. The report itself is on request | Published; requesting the report is normal for the category | 3, usual |
 | DPA needs signing or a countersignature on self-serve (4) | The [DPA](https://www.algolia.com/policies/data-processing-addendum) "forms part of" the Terms of Service: entering the agreement enters the DPA, with no signing step | **Agents are wrong** | 1 |
-| Pen tests or bug bounty (7), MFA for customers (7), Agent Studio in audit scope (c, 3) | Not found on the pages checked. They may be in the Trust Center, which doesn't render for agents | Unknown | 2 or 4 |
+| Pen tests or bug bounty (7), MFA for customers (7), Agent Studio in audit scope (c, 3) | Not found on the pages checked. They may be in the Trust Center, whose content plans reported they couldn't load | Unknown | 2 or 4 |
 | Which plan includes Merchandising Studio (b, 4 of 4 unclear) | Not on Algolia's plan pages. A third-party tracker ([PricingSaaS](https://pricingsaas.com/companies/algolia/diffs/2025Q1)) records it moving to Elevate only in Q1 2025 | Algolia doesn't say; agents that assume Grow Plus are likely wrong | 2 (and 1) |
 | Which plan includes Agent Studio (c, 3 of 4 unclear) | Not on the plan pages or the [October 2025 pricing announcement](https://www.algolia.com/about/news/algolia-expands-pricing-plans-to-bring-ai-search-capabilities-to-every-developer) | Not published where agents look | 2 |
 | NeuralSearch only on Elevate, through sales (all 12; 7 of 10 in stage 1) | Plan pages list NeuralSearch under Elevate only | **Agents are right** | 3 or 4, advice |
@@ -186,7 +188,7 @@ Checked against Algolia's public pages on 22 December, with no paid runs. Some p
 **What this changes for the fix pick:**
 
 - **Fix 10 (doc indexes) is the clearest and cheapest.** Algolia's index for AI agents links to files that don't load. Repairing them is likely a small change.
-- **Fix 8 (trust page) is mostly about collecting answers that exist.** Encryption at rest, model training on customer data, the DPA applying without signature, and SOC 2 and ISO are all published, but spread across a support article, legal terms and a policy page, while the Trust Center doesn't render. One readable page would answer most of the open questions. It should also say plainly that the DPA needs no signature, which agents get wrong.
+- **Fix 8 (trust page) is mostly about collecting answers that exist.** Encryption at rest, model training on customer data, the DPA applying without signature, and SOC 2 and ISO are all published, but spread across a support article, legal terms and a policy page, while plans report that the Trust Center's content doesn't load. One readable page would answer most of the open questions. It should also say plainly that the DPA needs no signature, which agents get wrong.
 - **Fix 9 (pricing) should add the SLA by current plan name** and say which plan includes Merchandising Studio and Agent Studio, and fix the page's own inconsistency on AI Synonyms.
 - **Advice for leadership (group 4):** a fixed breach-notification window, an SLA for Grow and Grow Plus, and NeuralSearch outside Elevate. These are policy or product choices, not pages.
 

@@ -1,3 +1,4 @@
+import { documentText } from "./evidence.js";
 import { runDetails } from "./runDetails.js";
 import type { RunRecord } from "./types.js";
 
@@ -121,5 +122,36 @@ export function pageReadsByDomain(runs: RunRecord[], opts: { domain?: string; to
       ? { domain, runsThatReadDomain: domains[0]?.runsRead ?? 0, runsThatTriedDomain: domains[0]?.runsTried ?? 0 }
       : {}),
     domains,
+  };
+}
+
+/**
+ * One file for checking by hand what the agents received: every fetch whose address contains one of
+ * `match`, with the page text that came back, and each run's answer. A fetch that worked can still
+ * return a page with little or no text. Read from the transcripts; no model, no cost.
+ */
+export function pageTextExport(batchId: string, runs: RunRecord[], match: string[]) {
+  const wanted = match.map((m) => m.toLowerCase());
+  return {
+    batchId,
+    match,
+    runs: runs.map((run) => {
+      const asked = new Map<string, string>();
+      const pages: { asked: string; url: string; ok: boolean; error?: string; chars: number; text: string }[] = [];
+      for (const turn of run.transcript as any[]) {
+        if (turn?.role !== "assistant" || !Array.isArray(turn.content)) continue;
+        for (const b of turn.content) {
+          if (b.type === "server_tool_use" && b.name === "web_fetch") asked.set(b.id, String(b.input?.url ?? ""));
+          if (b.type !== "web_fetch_tool_result") continue;
+          const ok = b.content?.type === "web_fetch_result";
+          const from = asked.get(b.tool_use_id) ?? "";
+          const url = String(b.content?.url ?? from);
+          if (!wanted.some((m) => url.toLowerCase().includes(m) || from.toLowerCase().includes(m))) continue;
+          const text = ok ? documentText(b.content?.content) : "";
+          pages.push({ asked: from, url, ok, ...(ok ? {} : { error: String(b.content?.error_code ?? "no result returned") }), chars: text.length, text });
+        }
+      }
+      return { runId: run.id, variant: run.variantId, status: run.status, pages, answer: run.finalText };
+    }),
   };
 }

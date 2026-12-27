@@ -9,6 +9,7 @@ import { runsInBatch } from "./console/tools.js";
 import { createClaudeApiLane } from "./engine/lanes/claudeApi.js";
 import { Runner } from "./engine/runner.js";
 import { runEvidence } from "./engine/evidence.js";
+import { pageTextExport } from "./engine/pageReads.js";
 import { runDetails, runDetailsText } from "./engine/runDetails.js";
 import { strengthsExport } from "./engine/strengths.js";
 import { summarizeCosts, summarizeStage1 } from "./engine/summary.js";
@@ -99,6 +100,17 @@ app.get("/api/vendors/:id/batches/:batch/strengths", async (c) => {
   if ("error" in b) return c.json({ error: b.error }, 404);
   c.header("Content-Disposition", `attachment; filename="strengths-${b.batchId.slice(0, 8)}.json"`);
   return c.json(strengthsExport(b.batchId, b.runs, await store.listScores(b.runs.map((r) => r.id))));
+});
+
+/** Downloads the page text a batch's agents received from the addresses named in ?match= (repeat it for more). Free. */
+app.get("/api/batches/:batch/pages", async (c) => {
+  const match = (c.req.queries("match") ?? []).filter((m) => m.trim());
+  if (!match.length) return c.json({ error: "Add ?match= with part of an address, for example ?match=algolia.com/pricing" }, 400);
+  const all = (await Promise.all((await store.listVendors()).map((v) => store.listRuns({ vendorId: v.id })))).flat();
+  const b = runsInBatch(all, c.req.param("batch"));
+  if ("error" in b) return c.json({ error: b.error }, 404);
+  c.header("Content-Disposition", `attachment; filename="pages-${b.batchId.slice(0, 8)}.json"`);
+  return c.json(pageTextExport(b.batchId, b.runs, match));
 });
 
 // The readout for a vendor's leadership and its pilot offer screen (docs/strategy/demo-must-prove.md).
