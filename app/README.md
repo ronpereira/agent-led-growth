@@ -35,6 +35,10 @@ Scoring adds evidence read straight from each run's transcript, with no model (`
 
 The rubric (version 2026-12-18.2) also records every option with its status, the solution shape (single platform, assembled, build) and the prototype's seven judgment items for the vendor and the winner, scored only from what the answer states. `score_runs` with `rescore` re-scores runs scored under an older rubric.
 
+### Why agents choose the vendor
+
+The rubric sorts reasons for dropping the vendor, not reasons for choosing it. `score_strengths` reads a stage 1 batch's finished answers once more and records every strength each states for the vendor (`engine/strengths.ts`), in fixed types. It starts no new runs, keeps the existing scores and stops at a budget. Every strength needs a quote; code checks that the quote is in the answer and leaves it out of the counts if not. `strengths_summary` (free) compares runs that chose the vendor with runs that did not, because a strength that both groups praise doesn't explain the choice.
+
 ## Cost per run
 
 Every run is tagged `prospecting` (a small, cheap first look at a vendor) or `full` (the repeated runs a readout is built on). After a run, its cost is estimated at list prices from the token and web-search counts the API reports, and stored with the price-table version (`engine/cost.ts`). Scoring cost is stored with each score. What the console chat itself costs is recorded per message and shown in the console's cost report, apart from the runs. Ask the console for a cost report, or open `/api/vendors/<id>/costs`: total, mean, min and max per run, by purpose and stage, then by lane, model and variant. Before starting a batch, the console quotes the expected cost from past runs of the same stage and purpose. A batch can carry a budget: the runner stops sending runs once it is spent and records the rest as `skipped_budget` (runs already in flight finish, so it can go over by up to their cost).

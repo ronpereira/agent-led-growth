@@ -103,7 +103,7 @@ export function stringMentions(text: string, vendor: Pick<Vendor, "name" | "alia
   return leakTerms(vendor).filter((t) => lower.includes(t));
 }
 
-const SCORER_MODEL = "claude-opus-5-5";
+export const SCORER_MODEL = "claude-opus-5-5";
 
 export async function scoreRun(run: RunRecord, vendor: Vendor, client = new Anthropic()): Promise<RunScore> {
   if (!run.finalText) throw new Error(`Run ${run.id} has no final answer to score.`);
