@@ -484,7 +484,7 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "score_strengths",
-      description: "Read the finished stage 1 answers of one batch again and record every strength each states for the vendor, sorted into fixed types, each with a quote that code checks against the answer. This is how to find out why agents choose the vendor; drop reasons are already in stage1_summary. It starts no new runs and never changes a run or its score. It calls the API and costs money (estimate about $0.07 a run, the average for scoring): say how many runs it will read and the budget, and get a clear yes in the operator's latest message first. To try it on a few runs before the rest, pass run_ids. It reads at most `limit` runs per call; each is saved as it finishes. If `remaining` is above 0 and the budget allows, call again: runs already read are skipped. Then use strengths_summary.",
+      description: "Read the finished stage 1 answers of one batch again and record every strength each states for the vendor, sorted into fixed types, each with a quote that code checks against the answer. This is how to find out why agents choose the vendor; drop reasons are already in stage1_summary. It starts no new runs and never changes a run or its score. It calls the API and costs money (about $0.02 a run in the first trial): say how many runs it will read and the budget, and get a clear yes in the operator's latest message first. To try it on a few runs before the rest, pass run_ids. It reads at most `limit` runs per call; each is saved as it finishes. If `remaining` is above 0 and the budget allows, call again: runs already read are skipped. Then use strengths_summary.",
       inputSchema: z.object({
         vendor_id: z.string(),
         batch_id: z.string().describe("Full batch id or a unique prefix of it, such as ffe31663."),
@@ -542,7 +542,7 @@ export function consoleTools(ctx: ToolContext) {
 
     betaZodTool({
       name: "strengths_summary",
-      description: "Why agents choose the vendor: how many runs of one stage 1 batch state each strength for it, among runs that chose it and runs that did not, overall and per variant. Free. Needs score_strengths first. With quotes true, also lists each run's quotes by strength, including quotes not found in the answer, which are never counted. Report these as strengths the answers state, not as proof of what caused the choice.",
+      description: "Why agents choose the vendor: how many runs of one stage 1 batch state each strength for it, among runs that chose it and runs that did not, overall and per variant. Free. Needs score_strengths first. With quotes true, also lists each run's quotes by strength, and lists apart those never counted: quotes the answer doesn't use in the vendor's favour, and quotes not found in the answer. Report these as strengths the answers state, not as proof of what caused the choice.",
       inputSchema: z.object({
         vendor_id: z.string(),
         batch_id: z.string().describe("Full batch id or a unique prefix of it."),
@@ -562,7 +562,7 @@ export function consoleTools(ctx: ToolContext) {
           ...summary,
           quotes: wanted.flatMap((r) => {
             const s = strengthsOf(has.get(r.id));
-            return s ? [{ runId: r.id, variant: r.variantId, chosen: has.get(r.id)!.score.target_chosen === true, stated: s.verified, notFoundInAnswer: s.unverified }] : [];
+            return s ? [{ runId: r.id, variant: r.variantId, chosen: has.get(r.id)!.score.target_chosen === true, stated: s.verified, notInFavour: s.notInFavour, notFoundInAnswer: s.unverified }] : [];
           }),
         });
       },

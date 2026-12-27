@@ -36,9 +36,10 @@ async function setup(outcomes: boolean[]) {
   const scorerClient = { messages: { parse: async (body: any) => {
     sent.push(body.messages[0].content);
     return { model: body.model, stop_reason: "end_turn", usage, parsed_output: { strengths: [
-      { type: "easy-to-buy", quote: "No annual contract or sales process" },
-      { type: "easy-to-buy", quote: "You pay monthly" },
-      { type: "analytics", quote: "Great failed-search reports" },
+      { type: "easy-to-buy", used_as: "in-favour", quote: "No annual contract or sales process" },
+      { type: "easy-to-buy", used_as: "in-favour", quote: "You pay monthly" },
+      { type: "affordable", used_as: "against", quote: "Grow Plus is $1.75 per 1,000 searches" },
+      { type: "analytics", used_as: "in-favour", quote: "Great failed-search reports" },
     ] } };
   } } } as any;
   const tools = consoleTools({ store, runner: {} as any, casesDir: "", scorerClient }) as any[];
@@ -68,9 +69,11 @@ test("score_strengths reads each run once, keeps its score, and counts only quot
 
   const sum = await call("strengths_summary", { vendor_id: "acme", batch_id: "ffe31663", quotes: true, run_ids: ["r2"] });
   assert.deepEqual([sum.overall.runsThatChose, sum.overall.runsThatDidNot], [2, 1]);
-  assert.equal(sum.overall.strengths.length, 1, "the invented analytics quote is not counted");
+  assert.equal(sum.overall.strengths.length, 1, "an invented quote and a price used against the vendor are not counted");
   assert.equal(sum.overall.strengths[0].chose.count, 2, "two quotes of one type count once per run");
   assert.equal(sum.quotesNotFoundAndNotCounted, 3);
+  assert.equal(sum.notInFavourAndNotCounted, 3);
+  assert.equal(sum.quotes[0].notInFavour[0].used_as, "against");
   assert.deepEqual(Object.keys(sum.byVariant), ["a", "b"]);
   assert.deepEqual(sum.quotes.map((q: any) => [q.runId, q.chosen]), [["r2", false]]);
 });
@@ -87,4 +90,14 @@ test("score_strengths can read only chosen runs, refuses unknown ids and stops a
   assert.match(out.note, /Stopped at the budget/);
   const again = await many.call("score_strengths", { ...args, budget_usd: 0.2 });
   assert.equal(again.read, 0, "earlier calls count against the budget");
+});
+
+test("runs read with older instructions are read again, and are not mixed into the counts", async () => {
+  const { store, call } = await setup([true]);
+  const [old] = await store.listScores(["r0"]);
+  await store.saveScore({ ...old, score: { ...old.score, strengths: { version: "2026-12-27.1", cost: { usd: 1 }, verified: [{ type: "affordable", quote: "x" }], unverified: [] } } });
+  const args = { vendor_id: "acme", batch_id: "ffe31663" };
+  assert.equal((await call("strengths_summary", args)).runsNotReadYet, 1);
+  assert.equal((await call("score_strengths", { ...args, budget_usd: 1 })).read, 1);
+  assert.equal((await call("strengths_summary", args)).overall.strengths[0].type, "easy-to-buy");
 });

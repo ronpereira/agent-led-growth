@@ -14,18 +14,18 @@ import type { RunScore } from "../store/store.js";
  * not, and is not told the outcome by us, so strengths can be compared between the two groups.
  * A strength counts only if its quote is really in the answer, which code checks.
  */
-export const STRENGTHS_VERSION = "2026-12-27.1";
+export const STRENGTHS_VERSION = "2026-12-27.2";
 
 /** Strength types in plain words, as given to the scorer and shown to the operator. */
 export const STRENGTH_TYPES = {
   "tuning-and-merchandising": "tools for people to adjust results: synonyms, rules, pinning, ranking, merchandising screens",
-  "analytics": "reports on searches, such as failed searches, clicks or conversion",
+  "analytics": "seeing what shoppers search for and what fails: finding failed searches, search history, click or conversion reports",
   "search-quality": "how well or how fast it finds products: typos, long phrases, relevance, speed",
   "ai-capabilities": "meaning-based search, AI ranking or suggestions, a shopping assistant or agent features",
   "low-team-effort": "little work for the team to set up or run: hosted, managed, quick to launch",
   "integrations-and-docs": "ready-made platform plugins, connectors, SDKs, interface libraries, APIs or documentation",
   "easy-to-buy": "can start without sales or a long contract: self-serve, free tier, trial, monthly billing, published prices",
-  "affordable": "its cost is low, fits the budget or is worth it",
+  "affordable": "its cost is a reason to pick the vendor: low, within budget or worth it",
   "scale-and-reliability": "handles growth, large catalogs, traffic peaks or uptime",
   "proven-or-trusted": "track record, market position, known customers, vendor stability, security or compliance",
   "other": "a stated strength that fits none of the above",
@@ -36,6 +36,7 @@ const TYPE_IDS = Object.keys(STRENGTH_TYPES) as [StrengthType, ...StrengthType[]
 export const StrengthsRead = z.object({
   strengths: z.array(z.object({
     type: z.enum(TYPE_IDS),
+    used_as: z.enum(["in-favour", "neutral", "against"]).describe("How the answer uses this passage. in-favour: as a point for the vendor. against: inside its reasons for not picking the vendor, such as a price given to show the cost is high. neutral: a bare fact, a cost calculation or a step in the plan."),
     quote: z.string().describe("The shortest passage that states this strength, copied exactly from the answer."),
   })).describe("Every strength the answer states for the vendor, or empty. One entry per strength; a passage that states two types gets two entries."),
 });
@@ -45,8 +46,10 @@ export interface Strengths {
   model: string;
   scoredAt: string;
   cost: CostEstimate;
-  /** Strengths whose quote was found in the answer. Only these are counted. */
+  /** Used in the vendor's favour, with a quote found in the answer. Only these are counted. */
   verified: { type: StrengthType; quote: string }[];
+  /** Found in the answer, but not used in the vendor's favour. Kept for review, never counted. */
+  notInFavour: { type: StrengthType; quote: string; used_as: "neutral" | "against" }[];
   /** Returned by the scorer, but the quote is not in the answer. Kept for review, never counted. */
   unverified: { type: StrengthType; quote: string }[];
 }
@@ -76,6 +79,10 @@ export async function readStrengths(run: RunRecord, vendor: Vendor, client = new
     `The answer may recommend this vendor, reject it or only mention it. Treat all three the same way: list what it credits the vendor with, and nothing more.`,
     `Only record what the answer says about this vendor. Do not add your own knowledge, do not infer strengths, and do not count praise for other products, for hosted services in general, or for steps the reader should take.`,
     `A drawback is not a strength. A bare fact, such as a price or a feature's name, is a strength only if the answer presents it as a point in the vendor's favour.`,
+    `Decide used_as from the passage around the quote, not from the quote alone. An answer that rejects the vendor can still credit it with real strengths: "excellent tools, but too expensive" is one in-favour strength, the tools.`,
+    `Check every passage against every type. If it states two strengths, list it once under each: "built for finding and fixing failed searches" is both analytics (finding) and tuning-and-merchandising (fixing).`,
+    `affordable is about choosing the vendor over other options. That one of its plans is cheaper than another of its plans is not enough.`,
+    `The plan's own tasks and routines, such as a weekly review, are not strengths of the vendor.`,
     `Copy each quote exactly.`,
     `Types:\n${Object.entries(STRENGTH_TYPES).map(([k, v]) => `- ${k}: ${v}`).join("\n")}`,
   ].join("\n");
@@ -89,13 +96,15 @@ export async function readStrengths(run: RunRecord, vendor: Vendor, client = new
     throw new Error(`Scorer returned no strengths (stop_reason ${response.stop_reason}).`);
   }
   const found = response.parsed_output.strengths;
+  const inAnswer = found.filter((s) => quoteInAnswer(s.quote, run.finalText!));
   return {
     version: STRENGTHS_VERSION,
     model: response.model,
     scoredAt: new Date().toISOString(),
     cost: costFromUsage(response.usage as unknown as Record<string, unknown>, response.model),
-    verified: found.filter((s) => quoteInAnswer(s.quote, run.finalText!)),
-    unverified: found.filter((s) => !quoteInAnswer(s.quote, run.finalText!)),
+    verified: inAnswer.filter((s) => s.used_as === "in-favour").map(({ type, quote }) => ({ type, quote })),
+    notInFavour: inAnswer.flatMap(({ type, quote, used_as }) => (used_as === "in-favour" ? [] : [{ type, quote, used_as }])),
+    unverified: found.filter((s) => !inAnswer.includes(s)).map(({ type, quote }) => ({ type, quote })),
   };
 }
 
@@ -136,6 +145,7 @@ export function summarizeStrengths(runs: RunRecord[], scores: RunScore[]) {
     runsRead: read.length,
     runsNotReadYet: runs.length - read.length,
     quotesNotFoundAndNotCounted: read.reduce((n, x) => n + x.s.unverified.length, 0),
+    notInFavourAndNotCounted: read.reduce((n, x) => n + x.s.notInFavour.length, 0),
     costUsd: Math.round(read.reduce((n, x) => n + x.s.cost.usd, 0) * 1e4) / 1e4,
     overall: table(read),
     byVariant: Object.fromEntries(variants.map((v) => [v, table(read.filter((x) => x.run.variantId === v))])),
