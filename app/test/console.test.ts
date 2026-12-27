@@ -105,9 +105,10 @@ test("runs under test are cached on every request, with nothing else about the r
   for (const b of bodies) {
     const { cache_control, messages, ...rest } = b;
     assert.deepEqual(cache_control, { type: "ephemeral" });
-    // The frozen baseline's request. Changing any of this needs a new baseline.
+    // The frozen baseline's request, plus display: "summarized", which only makes the reasoning readable
+    // (docs/decisions/2026-12-27-save-reasoning-summaries.md). Changing anything else needs a new baseline.
     assert.deepEqual(rest, {
-      model: "claude-opus-5-5", max_tokens: 64000, stream: true, thinking: { type: "adaptive" }, output_config: { effort: "high" },
+      model: "claude-opus-5-5", max_tokens: 64000, stream: true, thinking: { type: "adaptive", display: "summarized" }, output_config: { effort: "high" },
       tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 20 }, { type: "web_fetch_20260318", name: "web_fetch", max_uses: 20 }],
     });
     assert.deepEqual(messages[0], { role: "user", content: "What should we use?" });

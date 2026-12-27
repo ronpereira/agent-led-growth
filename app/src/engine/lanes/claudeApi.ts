@@ -65,7 +65,9 @@ export function createClaudeApiLane(opts: ClaudeApiLaneOptions = {}): Lane {
           max_tokens: maxTokens,
           cache_control: { type: "ephemeral" },
           ...(input.system ? { system: input.system } : {}),
-          thinking: { type: "adaptive" },
+          // Ask for a readable summary of the reasoning. It changes what comes back, not what the
+          // model generates or costs (docs/decisions/2026-12-27-save-reasoning-summaries.md).
+          thinking: { type: "adaptive", display: "summarized" },
           output_config: { effort },
           tools,
           messages,
