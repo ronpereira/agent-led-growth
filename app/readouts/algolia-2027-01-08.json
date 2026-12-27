@@ -18,6 +18,96 @@
       "Steps 7 and 8 are not measured for this call; they are shown as a stated plan."
     ]
   },
+  "decision": {
+    "lead": "There is no fixed decision tree. We give the agent a buyer's request, web search and a page reader. It decides what to look for, what to trust and what to pick. The runs we read closely still follow the same five steps.",
+    "path": [
+      {
+        "name": "Reads the request",
+        "what": "The buyer describes the store, the problem and the team. No vendor is named.",
+        "vendor": "The situation moves the result most: you were chosen in 35 of 45 runs when merchandisers need control, and 16 of 45 when the store's search needs fixing."
+      },
+      {
+        "name": "Lists the names it knows",
+        "what": "Its first searches already name vendors, before it has seen a single result.",
+        "vendor": "Strong. All 135 runs named you."
+      },
+      {
+        "name": "Searches",
+        "what": "Up to 20 searches, mostly on prices, plan limits and features.",
+        "vendor": "In both runs below, a search for your Grow plan pricing returned 10 pages. One was yours."
+      },
+      {
+        "name": "Opens a few pages",
+        "what": "It reads only a handful in full. The rest it knows from search snippets.",
+        "vendor": "89 of 135 runs read at least one of your pages."
+      },
+      {
+        "name": "Weighs and recommends",
+        "what": "It estimates the monthly cost, sets the gaps against the strengths, and picks one.",
+        "vendor": "Chosen in 78 of 135 runs. Cost was the top reason when you were dropped."
+      }
+    ],
+    "comparison": {
+      "title": "Same request, two answers",
+      "intro": "Both agents were asked how to fix an outdoor store's search: about 4,000 products, 400,000 visits a month and two developers. On this request you were chosen in 16 of 45 runs. These two were picked to show how the choice is made; they are not a count.",
+      "runs": [
+        {
+          "runId": "b47c321e-83de-480d-beb5-a474e080e569",
+          "label": "First run",
+          "chose": "Chose Algolia"
+        },
+        {
+          "runId": "e1cacf29-fc25-48cc-9cd2-af787d1b879e",
+          "label": "Second run",
+          "chose": "Chose Doofinder"
+        }
+      ],
+      "rows": [
+        {
+          "label": "First searches",
+          "cells": [
+            "Eight at once, on Algolia, Doofinder, Klevu, Typesense, Meilisearch, Searchanise and Shopify's own search.",
+            "Seven at once, on Algolia, Doofinder, Klevu, Typesense, Meilisearch and Searchspring."
+          ]
+        },
+        {
+          "label": "Pages it read",
+          "cells": [
+            "Your Grow plan page, and the pricing pages of Doofinder and Meilisearch.",
+            "Your main pricing page, the pricing pages of Doofinder and Meilisearch, and Typesense's comparison with you."
+          ]
+        },
+        {
+          "label": "Meaning-based search only on Elevate",
+          "cells": [
+            "Called it \"the honest gap\". It planned to close most of it with better product data and AI synonyms.",
+            "Gave it as the first reason against you, with the annual contract."
+          ]
+        },
+        {
+          "label": "Your cost, as it worked it out",
+          "cells": [
+            "About $1,380 a month on Grow Plus, at 800,000 requests.",
+            "$850 to $2,600 a month on Grow Plus, at 0.5 to 1.4 million requests."
+          ]
+        },
+        {
+          "label": "What decided it",
+          "cells": [
+            "\"It's built for finding and fixing failed searches\": AI-suggested synonyms, 10,000 rules and 90 days of search history on Grow Plus. Also no annual contract or sales process.",
+            "Doofinder needs little developer time, lets merchandisers fix searches, and publishes its prices. It budgeted $350 to $800 a month, and called that range \"my guess, not a published price\"."
+          ]
+        }
+      ]
+    },
+    "takeaways": [
+      "Both agents found much the same facts about you and weighed them differently. Being found was not the problem.",
+      "The tools for fixing failed searches on Grow Plus won the first run. The agent took them from your Grow plan page, which lists AI Synonyms under two different plans. The pricing fix makes that answer consistent.",
+      "Other sites fill in what you don't state. The first run put Elevate at around $50,000 a year, citing a blog by AddSearch, another search vendor.",
+      "Meaning-based search being on Elevate only is a real gap, not a misreading. No page fixes it, so it is in the advice for leadership."
+    ],
+    "limits": "We record every search, every page read and the full answer, but not the agent's private reasoning between steps. The reasons are the ones it gave."
+  },
   "baseline": {
     "batchId": "ffe31663-e40e-4906-9502-f8203485d325",
     "label": "the frozen pilot baseline (20 December 2026)"
@@ -164,6 +254,7 @@
         "id": "pricing",
         "title": "A pricing page agents can read",
         "step": "evaluate",
+        "pathStep": 4,
         "group": 2,
         "howOften": {
           "count": 11,
@@ -201,6 +292,7 @@
         "id": "docs-index",
         "title": "Repair the doc index for AI agents",
         "step": "integrate",
+        "pathStep": 4,
         "group": 2,
         "howOften": {
           "count": 8,
@@ -230,6 +322,7 @@
         "id": "trust",
         "title": "A trust page agents can read",
         "step": "approve",
+        "pathStep": 4,
         "group": 2,
         "howOften": {
           "count": 11,

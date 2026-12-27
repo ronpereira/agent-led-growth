@@ -43,6 +43,8 @@ Fixes from groups 1 to 3 go into the pilot, because Algolia can ship them in day
 | 5 | **Advice for leadership** | The group 4 gaps, with evidence, owned by pricing or product |
 | 6 | **The pilot offer** | Last screen: proven lifts, fix by fix ([fresh look](pay-on-results-fresh-look.md), option C). Each fix has its own written target, and one proven fix is a pass |
 
+Between parts 1 and 2 the readout has a short section, "How an agent decides": the agent's path from request to choice, with two runs of the same request side by side (Ron, 26 December, ALG-65). It explains the results; it isn't one of the six parts that must prove something.
+
 Supporting views, if time allows: category share, the three dimensions by owner, "ask it yourself" against blind, a live question in the console.
 
 ## Evidence each part needs

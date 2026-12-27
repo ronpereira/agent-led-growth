@@ -47,10 +47,10 @@ function section(id: string, n: number, title: string, proves: string, body: str
 </section>`;
 }
 
-function frame(r: Readout) {
+function frame(r: Readout, n: number) {
   return section(
     "frame",
-    1,
+    n,
     "The frame",
     "The agent is now a member of the buying team, on every surface buyers use.",
     `<p class="lead">${esc(r.frame.headline)}</p>
@@ -61,13 +61,30 @@ function frame(r: Readout) {
   );
 }
 
-function fixCard(f: Fix, proposed = false) {
+/** How the agent gets from the request to a choice. Left out when the readout has no `decision`. */
+function decision(r: Readout, n: number) {
+  const d = r.decision!;
+  const c = d.comparison;
+  return section("decision", n, "How an agent decides", "The path from a buyer's request to a recommendation, and where you gain or lose on it.",
+    `<p class="lead">${esc(d.lead)}</p>
+  <ol class="path">${d.path.map((p, i) => `<li><h3><b>${i + 1}</b> ${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="you"><span>Where you stand</span>${esc(p.vendor)}</p></li>`).join("")}</ol>
+  <h3>${esc(c.title)}</h3>
+  <p>${esc(c.intro)}</p>
+  <table class="compare"><thead><tr><th></th>${c.runs.map((x) => `<th>${esc(x.label)}<strong>${esc(x.chose)}</strong></th>`).join("")}</tr></thead><tbody>${c.rows.map((row) => `<tr><th scope="row">${esc(row.label)}</th>${row.cells.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+  <h3>What this means for you</h3>
+  <ul>${d.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+  <p class="muted small">${esc(d.limits)} Runs shown: ${c.runs.map((x) => esc(x.runId.slice(0, 8))).join(" and ")}.</p>`);
+}
+
+function fixCard(f: Fix, r: Readout, proposed = false) {
   const g = GROUPS[f.group];
+  const on = f.pathStep ? r.decision?.path[f.pathStep - 1] : undefined;
   return `<article class="fix${proposed ? " proposed" : ""}">
   <div class="fix-head">${proposed ? `<span class="tag prop">Proposed</span>` : ""}<span class="tag step">${esc(stepLabel(f.step))}</span><span class="tag g${f.group}">Group ${f.group}: ${esc(g.name)}</span></div>
   <h3>${esc(f.title)}</h3>
   <dl>
     <dt>Where agents drop you</dt><dd>${esc(STEP_INFO[f.step].name)}, in ${frac(f.howOften)} ${esc(f.howOftenLabel ?? "runs")} (${pct(f.howOften.count, f.howOften.of)})</dd>
+    ${on ? `<dt>Where it acts on the agent's path</dt><dd>${f.pathStep} ${esc(on.name)}</dd>` : ""}
     <dt>The agent's reason</dt><dd>${esc(f.agentReason)}</dd>
     <dt>What to publish</dt><dd>${esc(f.whatToPublish)}</dd>
     <dt>Measure it should move</dt><dd>${esc(f.measure)}${f.baseline ? `, today ${frac(f.baseline)}` : ""}</dd>
@@ -78,7 +95,7 @@ function fixCard(f: Fix, proposed = false) {
 </article>`;
 }
 
-function fixes(r: Readout) {
+function fixes(r: Readout, n: number) {
   const items = r.fixes.status === "pending" ? [] : r.fixes.items;
   const proposed = r.fixes.status === "proposed";
   const map = `<div class="cycle-map">${STEPS.map((s) => {
@@ -90,22 +107,22 @@ function fixes(r: Readout) {
   }).join("")}</div>`;
   const body =
     r.fixes.status !== "pending"
-      ? `${proposed ? proposedNote("these are the leading candidates from the results so far. The final 3 to 5 are picked before the call.", r.fixes.note) : ""}${caveats(r)}<div class="fixes">${items.map((f) => fixCard(f, proposed)).join("")}</div>`
+      ? `${proposed ? proposedNote("these are the leading candidates from the results so far. The final 3 to 5 are picked before the call.", r.fixes.note) : ""}${caveats(r)}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div>`
       : `${pending("3 to 5 publish-ready fixes from groups 1 to 3, picked once the belief audit and the trial, integrate and approve runs are in.", r.fixes.note)}
   <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>Where agents drop you</dt><dd>Step, and in how many runs</dd><dt>The agent's reason</dt><dd>In its own words</dd><dt>What to publish</dt><dd>The page or path, sourced to your public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
-  return section("fixes", 2, "The fixes, on the cycle", "Fixes you can publish in days, each placed at the step where agents drop you.", map + body);
+  return section("fixes", n, "The fixes, on the cycle", "Fixes you can publish in days, each placed at the step where agents drop you.", map + body);
 }
 
-function proof(r: Readout) {
+function proof(r: Readout, n: number) {
   const p = r.proof;
   if (p.status !== "ready" || !p.with || !p.without) {
-    return section("proof", 3, "The proof", "One fix tested with and without, before you publish anything.",
+    return section("proof", n, "The proof", "One fix tested with and without, before you publish anything.",
       `${pending("the simulated with-and-without test of one fix, with the count of runs that actually read the page.", p.note)}
   <div class="ab slot"><div><span>Without the page</span><b>–</b></div><div><span>With the page</span><b>–</b></div><div><span>Runs that read the page</span><b>–</b></div></div>
   <p class="label">Simulated: the same blind questions run twice, once against today's public pages and once with the draft page in place.</p>`);
   }
   const fix = r.fixes.items.find((f) => f.id === p.fixId);
-  return section("proof", 3, "The proof", "One fix tested with and without, before you publish anything.",
+  return section("proof", n, "The proof", "One fix tested with and without, before you publish anything.",
     `<p class="lead">${esc(fix?.title ?? "")}</p>
   <div class="ab">
     <div><span>Without the page</span><b>${pct(p.without.count, p.without.of)}</b><small>${frac(p.without)} runs</small></div>
@@ -132,7 +149,7 @@ function stepRow(c: CycleStep, r: Readout) {
   return `<tr class="${c.status}"><td><b>${STEP_INFO[c.step].n}</b> ${esc(STEP_INFO[c.step].name)}<br><span class="muted">${esc(STEP_INFO[c.step].question)}</span></td><td>${result}</td><td>${drops}</td><td>${reasons || "–"}${c.source ? `<br><span class="muted small">Source: ${esc(c.source)}</span>` : ""}${c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ""}</td></tr>`;
 }
 
-function evidence(r: Readout) {
+function evidence(r: Readout, n: number) {
   const a = r.beliefAudit;
   const audit =
     a.status === "ready"
@@ -140,7 +157,7 @@ function evidence(r: Readout) {
   ${a.examples.length ? `<table class="claims"><tr><th>What agents claimed or left open</th><th>What your pages say</th><th>Verdict</th><th>Group</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td>${esc(e.finding ?? "")}${e.sources.length ? `<br><span class="small">${e.sources.map(link).join(" · ")}</span>` : ""}</td><td class="v-${e.verdict}">${esc(VERDICT_WORDS[e.verdict])}</td><td>${e.group ? `<span class="tag g${e.group}">${e.group}</span>` : "–"}</td></tr>`).join("")}</table>` : ""}`
       : pending("the belief audit: every claim agents made about you, checked against your public pages as right, wrong, stale or unverifiable.", a.note);
   const fixSteps = new Set(r.fixes.status !== "pending" ? r.fixes.items.map((f) => f.step) : []);
-  return section("evidence", 4, "The evidence behind them", "The whole cycle, with a count per step, so you can see the fixes target where you actually lose.",
+  return section("evidence", n, "The evidence behind them", "The whole cycle, with a count per step, so you can see the fixes target where you actually lose.",
     `${caveats(r)}<table class="cycle"><thead><tr><th>Step</th><th>Result</th><th>Drops</th><th>Top reasons</th></tr></thead><tbody>${r.cycle
       .slice()
       .sort((x, y) => STEP_INFO[x.step].n - STEP_INFO[y.step].n)
@@ -152,12 +169,12 @@ function evidence(r: Readout) {
   ${audit}`);
 }
 
-function advice(r: Readout) {
+function advice(r: Readout, n: number) {
   const body =
     r.advice.status !== "pending" && r.advice.items.length
       ? `${r.advice.status === "proposed" ? proposedNote("drawn from the belief audit; to be confirmed before the call.", r.advice.note) : ""}<div class="advice">${r.advice.items.map((x) => `<article><div class="fix-head"><span class="tag step">${esc(stepLabel(x.step))}</span><span class="tag g4">Owner: ${esc(x.owner)}</span></div><h3>${esc(x.title)}</h3><p><strong>Evidence:</strong> ${esc(x.evidence)}</p><p><strong>For leadership to weigh:</strong> ${esc(x.suggestion)}</p></article>`).join("")}</div>`
       : pending("the drops no page can fix, where agents are right about a real pricing or product gap.", r.advice.note);
-  return section("advice", 5, "Advice for leadership", "Where agents are right: real gaps no page can fix, for pricing or product to own.",
+  return section("advice", n, "Advice for leadership", "Where agents are right: real gaps no page can fix, for pricing or product to own.",
     `${body}<p class="muted small">This is advice only. We don't build product or pricing changes; we bring the evidence.</p>`);
 }
 
@@ -199,8 +216,8 @@ export function pilotBody(r: Readout) {
   <p class="sign">Confirmed by: <span></span> (${v}) · <span></span> (Agent Catalyst) · Date <span></span></p>`;
 }
 
-function pilot(r: Readout) {
-  return section("pilot", 6, `Pilot: proven lifts, fix by fix`, "Free to you. One proven fix is a pass.", pilotBody(r));
+function pilot(r: Readout, n: number) {
+  return section("pilot", n, `Pilot: proven lifts, fix by fix`, "Free to you. One proven fix is a pass.", pilotBody(r));
 }
 
 const CSS = `
@@ -284,6 +301,16 @@ tr.has-fix td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .outcomes tr.pass td:first-child{color:var(--ok);font-weight:600}
 .ledger{border:1px solid var(--line);border-radius:10px;padding:4px 16px 10px;margin-top:12px}
 .sign span{display:inline-block;width:160px;border-bottom:1px solid var(--fg)}
+.path{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.path li{background:var(--soft);border-radius:8px;padding:12px;font-size:13px;display:flex;flex-direction:column}
+.path h3{margin:0 0 6px;font-size:14px}
+.path p{margin:0 0 10px}
+.path .you{margin:auto 0 0;border-top:1px solid #cdd9f4;padding-top:8px}
+.path .you span{display:block;color:var(--muted);font-size:12px}
+.compare th strong{display:block;color:var(--fg);font-size:15px;font-weight:600}
+.compare tbody th{width:18%;vertical-align:top;padding:8px}
+.compare td{width:41%}
+@media screen and (max-width:900px){.path{grid-template-columns:1fr}}
 @media print{
   @page{size:A4 landscape;margin:12mm}
   body{background:#fff;font-size:12.5px}
@@ -314,15 +341,17 @@ const cover = (r: Readout) =>
   `<div class="cover"><h1>${esc(r.title)}</h1><p>For ${esc(r.vendorName)} leadership · ${esc(r.callDate)} · ${esc(r.preparedBy)}</p></div>`;
 
 export function renderReadout(r: Readout) {
-  const nav = [
-    ["frame", "Frame"],
-    ["fixes", "Fixes"],
-    ["proof", "Proof"],
-    ["evidence", "Evidence"],
-    ["advice", "Advice"],
-    ["pilot", "Pilot offer"],
-  ].map(([id, label]) => `<a href="#${id}">${label}</a>`).join("");
-  return shell(r, r.title, nav, cover(r) + frame(r) + fixes(r) + proof(r) + evidence(r) + advice(r) + pilot(r));
+  const parts: { id: string; label: string; render: (r: Readout, n: number) => string }[] = [
+    { id: "frame", label: "Frame", render: frame },
+    ...(r.decision ? [{ id: "decision", label: "How an agent decides", render: decision }] : []),
+    { id: "fixes", label: "Fixes", render: fixes },
+    { id: "proof", label: "Proof", render: proof },
+    { id: "evidence", label: "Evidence", render: evidence },
+    { id: "advice", label: "Advice", render: advice },
+    { id: "pilot", label: "Pilot offer", render: pilot },
+  ];
+  const nav = parts.map((p) => `<a href="#${p.id}">${esc(p.label)}</a>`).join("");
+  return shell(r, r.title, nav, cover(r) + parts.map((p, i) => p.render(r, i + 1)).join(""));
 }
 
 export function renderPilot(r: Readout) {

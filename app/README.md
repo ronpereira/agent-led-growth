@@ -87,6 +87,7 @@ The view shown to a vendor's leadership on the call, in the order set by [`docs/
 - Open `/readout` for the list, `/readout/<slug>/` for a readout, `/readout/<slug>/pilot` for the pilot offer on its own, `/api/readouts/<slug>` for the data. "Export to PDF" prints one section per landscape A4 page.
 - Content lives in `readouts/<slug>.json`, outside `cases/` so no lane sees a vendor's name. Each part that waits on results has `status: "pending"` and shows what it is waiting on; set it to `"ready"` and fill the fields to drop the results in. Steps 4 to 8 work the same way per step (`measured`, `pending`, `stated-plan`).
 - Steps 1 to 3 are computed live from the frozen baseline batch named in `baseline.batchId` when its scored runs are in the store, and fall back to the numbers in the file.
+- "How an agent decides" (optional `decision` in the file) sits between the frame and the fixes: the agent's path in five steps, real runs of the same request side by side, and what they mean for the vendor. A fix's `pathStep` points to the step it acts on. Copy facts from the run's details page, and say how often the vendor was chosen on that request.
 - Every view checks the readout against the demo rules (3 to 5 fixes, more than one step, every fix sourced with a baseline and target, steps 7 and 8 a stated plan, the proof says how many runs read the page) and lists any problem at the top of the screen. Problems are not printed.
 - `readouts/layout-sample.json` fills every part with invented values under a banner, to review the layout before results are in.
 
