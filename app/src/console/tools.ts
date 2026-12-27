@@ -617,7 +617,7 @@ export function consoleTools(ctx: ToolContext) {
     betaZodTool({
       name: "batch_page_reads",
       description:
-        "Which pages the runs of one batch fetched, tallied by site, read from the transcripts (no model, no cost). For each site: how many runs read a page there, how many tried (read or failed), pages read and failed, the URLs with read counts and how many runs read each, and why fetches failed (failedBy). url_not_in_prior_context means our own fetch tool refused an address the agent had not yet seen, so it is not evidence that the page is unreadable. With domain (for example algolia.com, subdomains included), counts only that domain and lists each run that fetched there with its URLs. Use this for any question about what a batch read or which runs fetched a given site.",
+        "Which pages the runs of one batch fetched, tallied by site, read from the transcripts (no model, no cost). For each site: how many runs read a page there, how many tried (read or failed), pages read and failed, the URLs with read counts and how many runs read each, and why fetches failed (failedBy). url_not_in_prior_context means the AI provider's fetch tool refused an address the agent had not yet seen, so it is not evidence that the page is unreadable. With domain (for example algolia.com, subdomains included), counts only that domain and lists each run that fetched there with its URLs. Use this for any question about what a batch read or which runs fetched a given site.",
       inputSchema: z.object({
         batch_id: z.string().describe("Full batch id or a unique prefix of it, such as ffe31663."),
         domain: z.string().optional().describe("Only this domain and its subdomains, for example algolia.com."),

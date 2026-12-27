@@ -73,7 +73,7 @@ Ron asked the console about 10 baseline runs (batch ffe31663) that dropped Algol
 
 Ron ran the console's `batch_page_reads` on the pilot baseline (batch ffe31663, 135 runs). Counts include support.algolia.com and changelog.algolia.com. The tool lists the exact URLs per run if needed.
 
-- **89 of 135 runs (66%) read at least one Algolia page.** 102 tried to fetch one, so 13 tried and read nothing, every one failing on www.algolia.com/pricing. 33 never tried.
+- **89 of 135 runs (66%) read at least one Algolia page.** 102 tried to fetch one, so 13 tried and read nothing, every one refused on www.algolia.com/pricing (see the correction below). 33 never tried.
 - **By brief:** a 22 of 45, b 37 of 45, c 30 of 45. Brief a, where Algolia loses most, reads Algolia's pages least.
 - **What they read:** briefs a and b mostly pricing and billing pages; brief c mostly Agent Studio pages (docs, changelog, blog, product page). Only a and b runs read the integration, merchandising and rules docs.
 
@@ -92,9 +92,13 @@ Smaller ones: the Agent Studio blog post (6), the merchandising rules guide (5),
 
 **Inputs for picking fixes:**
 
-- **The with-and-without test is viable.** Two thirds of runs read Algolia's pages, so a draft page can reach the agent. The main pricing page is the obvious target: 72 runs touch it, more than any other page.
-- **Agents often can't read the main pricing page.** It failed 45 times against 36 reads, and it is the only page that 13 runs tried and gave up on. That is a fix in itself (group 2, agents can't find it): a pricing page agents can fetch and read as plain text. Why it fails isn't checked yet (for example, the page is built by scripts, or it blocks automated fetches).
-- **Caution for the test.** The what-if lane uses our own fetch tool in both arms, so it may read the live pricing page where the built-in fetch fails. Then the test would understate the value of making the page readable. Report the failure rate separately.
+- **The with-and-without test is viable.** Two thirds of runs read Algolia's pages, so a draft page can reach the agent. The main pricing page is the obvious target: 72 runs ask for it, more than any other page, and 34 of them get it.
+- **Corrected 26 December: the 45 failed pricing reads are not evidence against Algolia's page.** An earlier version of this page said agents often can't read the main pricing page, because it failed 45 times against 36 reads. Ron had the console count the causes: all 45 were `url_not_in_prior_context`. Claude's web fetch tool [only opens addresses already seen](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool) in the request, a search result or a fetched page, so Algolia's site was never asked. This is the AI provider's rule, not our code. Agents that use the same tool meet it too; we haven't checked other AI tools.
+  - **What it limits.** 45 runs were refused; 7 got the page later in the run and 38 never did (13 of those read no Algolia page at all). Another 63 never asked for it. So 101 of 135 runs judged price from Algolia's other pages, search results or other sites. We don't know how many of the cost drops this affected.
+  - **By brief:** a 14, b 25, c 6. Brief b had the most refusals and still chose Algolia most, so refusals alone don't explain the losses.
+  - **What still stands.** The pricing-page fix (candidate 9) rests on the stage 3 plans, where the page was reached but came back incomplete in 11 of 12. A free check of the page text on 26 December (from a stored copy) found the same: the plan comparison table carries no readable checkmarks.
+  - The 7 failures on the agentic commerce news page are different: `url_not_accessible`, so the page could not be reached. It was read 4 times in other runs.
+- **Caution for the test.** The what-if lane uses our own fetch tool in both arms, so it may open the pricing page where the built-in fetch refuses the address. Report refusals separately in both arms.
 - **The billing pages matter.** The Grow plan and Grow Plus pages, the Grow billing article and the "how requests are counted" article are read in up to 29 runs. They are where a fix for "cost that's hard to predict" (candidate 1) would land.
 - **Brief a needs a route other than Algolia's own pages.** Fewer than half its runs read any Algolia page, so for "fix our platform search" buyers, a fix on Algolia's site reaches fewer agents. Search snippets and third-party pages may matter more there.
 
@@ -113,10 +117,10 @@ Groups: 1 agents are wrong, 2 agents can't find it or work it out, 3 a person is
 | 6 Approve | **The Trust Center doesn't render** for agents (JavaScript-rendered or cut off). Only 1 run read it | 11 of 12 | 2 |
 | 6 Approve | Trust questions left open: SLA on Grow or Grow Plus (11), breach-notification window (9), encryption at rest (8), MFA on self-serve plans (7), pen tests or bug bounty (7), whether customer data trains AI models (7, and 4 of 4 in brief c), SOC 2 access or NDA terms (6), countersigned DPA on self-serve (4), whether Agent Studio is in the audits (3 of 4 in c) | see counts | 2, or 4 where Algolia doesn't publish it |
 | 6 Approve | SOC 2 report must be requested; DPA needs signing or legal review | 12; 6 | 3 (usual for the category) |
-| 3 to 5 | **The pricing page only partly renders**, or its per-plan checkmarks are unreadable. Stage 1 showed the same (45 failed fetches against 36 reads) | 11 of 12 | 2 |
+| 3 to 5 | **The pricing page only partly renders**, or its per-plan checkmarks are unreadable. | 11 of 12 | 2 |
 | 3 to 5 | **Unclear which plan includes a key product**: Merchandising Studio (b, 4 of 4), Agent Studio (c, 3 of 4) | 7 | 2 |
 | 4 Trial | Free plan record limit conflicts across pages | 4 | 1 or 2 |
-| 5 Integrate | **Algolia's agent-facing doc indexes fail to load**: `/_llms/*.txt` (7 runs), `/doc/llms.txt` (2) | 9 failed fetches across 9 runs | 2 |
+| 5 Integrate | **Algolia's agent-facing doc indexes fail to load**: `/_llms/*.txt` (7 runs), `/doc/llms.txt` (2) | 9 failed fetches across 9 runs. Causes not counted yet: some may be refusals by the fetch tool, as with the pricing page | 2 |
 | 4 Trial | Productivity MCP server must be turned on in the dashboard | 10 | 3 |
 | 4 Trial | Free test AI model works only in the dashboard | c 4 of 4 | 3 |
 | 4 Trial | Meaning-based search (NeuralSearch) only on Elevate, through sales | 12 | 3 or 4 |
@@ -129,7 +133,7 @@ Integrate looks strong: one run counted the CLI, REST and Analytics APIs, two MC
 | # | Step | Fix | Group | Measure, with its baseline from these 12 runs |
 |---|---|---|---|---|
 | 8 | 6 Approve | **An agent-readable trust page**: plain-text answers to the open questions above (SLA by plan, breach window, encryption, MFA, pen tests, model training on customer data, DPA on self-serve, audit scope incl. Agent Studio), with links | 2 | Trust questions answered with a link to Algolia's own page; runs reading the trust content (1 of 12 today) |
-| 9 | 3 to 5 | **A pricing page agents can read**, with a plain-text table of which plan includes which product (Merchandising Studio, Agent Studio, NeuralSearch). Merges with candidates 1 and 7 | 2 | Failed or partial pricing reads (11 of 12 today); "unclear which plan" stuck points (7 of 12) |
+| 9 | 3 to 5 | **A pricing page agents can read**, with a plain-text table of which plan includes which product (Merchandising Studio, Agent Studio, NeuralSearch). Merges with candidates 1 and 7 | 2 | Pricing reads that come back incomplete (11 of 12 today); refusals by the fetch tool don't count; "unclear which plan" stuck points (7 of 12) |
 | 10 | 5 Integrate | **Fix the agent-facing doc indexes** (`/_llms/*.txt`, `/doc/llms.txt`) so they load | 2 | Failed fetches on those files (9 today) |
 | 11 | 4 Trial | Let agents turn on the Productivity MCP server and try the AI model without the dashboard | 3 | Dashboard-only steps in plans (10 and 4 of 4 today). May be a product change, so it could be advice rather than a pilot fix |
 
@@ -159,7 +163,7 @@ Checked against Algolia's public pages on 22 December, with no paid runs. Some p
 | Free plan record limit conflicts (4) | The Grow page states 100K records free. The same page lists AI Synonyms under Grow in one section and Grow Plus in another | Algolia's own page is inconsistent | 2 |
 | Sign-up "in a browser" (all 12) | [Agents can now sign up](https://www.algolia.com/blog/engineering/agents-can-now-sign-up-for-algolia) (28 July 2026): `algolia auth signup` from the CLI, but a person still verifies the email, authorizes the CLI, accepts the terms and adds billing in the dashboard | **Agents are mostly right**: the human steps are by design | 3, by design |
 | Productivity MCP server must be turned on in the dashboard (10) | [Build with AI](https://www.algolia.com/doc/guides/get-started/build-with-ai): "Enable it in your Algolia dashboard". No API route given | Agents are right | 3 |
-| `/_llms/*.txt` doc indexes fail (7 runs) | [/llms.txt](https://www.algolia.com/llms.txt) loads and links to `/doc/llms.txt`, which loads and links to about 14 `/_llms/*.txt` sub-indexes. `/_llms/guides.txt` failed when fetched on 22 December | **Algolia's own agent index has broken links** | 2 |
+| `/_llms/*.txt` doc indexes fail (7 runs) | [/llms.txt](https://www.algolia.com/llms.txt) loads and links to `/doc/llms.txt`, which loads and links to 9 `/_llms/*.txt` sub-indexes. `/_llms/guides.txt` failed when fetched on 22 and 26 December | **Algolia's own agent index has broken links** | 2 |
 
 **What this changes for the fix pick:**
 

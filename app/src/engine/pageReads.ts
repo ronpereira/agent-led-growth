@@ -31,7 +31,7 @@ interface UrlTally {
   reads: number;
   failed: number;
   runs: number;
-  /** Failed fetches by error code. url_not_in_prior_context means our fetch tool refused the address; the page was never requested. */
+  /** Failed fetches by error code. url_not_in_prior_context means the AI provider's fetch tool refused the address; the page was never requested. */
   failedBy?: Record<string, number>;
 }
 export interface DomainTally {
