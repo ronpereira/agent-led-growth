@@ -5,10 +5,12 @@ import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import { basicAuth } from "hono/basic-auth";
 import { chatTurn } from "./console/chat.js";
+import { runsInBatch } from "./console/tools.js";
 import { createClaudeApiLane } from "./engine/lanes/claudeApi.js";
 import { Runner } from "./engine/runner.js";
 import { runEvidence } from "./engine/evidence.js";
 import { runDetails, runDetailsText } from "./engine/runDetails.js";
+import { strengthsExport } from "./engine/strengths.js";
 import { summarizeCosts, summarizeStage1 } from "./engine/summary.js";
 import { storeFromEnv } from "./store/fileStore.js";
 import { buildReadout, listReadouts, loadReadoutFile } from "./readout/model.js";
@@ -89,6 +91,14 @@ app.get("/api/runs/:id/details", async (c) => {
 app.get("/api/runs/:id", async (c) => {
   const run = await store.getRun(c.req.param("id"));
   return run ? c.json(run) : c.json({ error: "not found" }, 404);
+});
+
+/** Downloads a stage 1 batch's answers, scores and strengths as one file, to check the counts by hand. Free. */
+app.get("/api/vendors/:id/batches/:batch/strengths", async (c) => {
+  const b = runsInBatch(await store.listRuns({ vendorId: c.req.param("id"), stage: 1 }), c.req.param("batch"));
+  if ("error" in b) return c.json({ error: b.error }, 404);
+  c.header("Content-Disposition", `attachment; filename="strengths-${b.batchId.slice(0, 8)}.json"`);
+  return c.json(strengthsExport(b.batchId, b.runs, await store.listScores(b.runs.map((r) => r.id))));
 });
 
 // The readout for a vendor's leadership and its pilot offer screen (docs/strategy/demo-must-prove.md).

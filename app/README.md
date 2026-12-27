@@ -37,7 +37,7 @@ The rubric (version 2026-12-18.2) also records every option with its status, the
 
 ### Why agents choose the vendor
 
-The rubric sorts reasons for dropping the vendor, not reasons for choosing it. `score_strengths` reads a stage 1 batch's finished answers once more and records every strength each states for the vendor (`engine/strengths.ts`), in fixed types. It starts no new runs, keeps the existing scores and stops at a budget. Every strength needs a quote; code checks that the quote is in the answer and leaves it out of the counts if not. A passage used against the vendor, or as a bare fact, is kept for review but not counted. `strengths_summary` (free) compares runs that chose the vendor with runs that did not, because a strength that both groups praise doesn't explain the choice.
+The rubric sorts reasons for dropping the vendor, not reasons for choosing it. `score_strengths` reads a stage 1 batch's finished answers once more and records every strength each states for the vendor (`engine/strengths.ts`), in fixed types. It starts no new runs, keeps the existing scores and stops at a budget. Every strength needs a quote; code checks that the quote is in the answer and leaves it out of the counts if not. A passage used against the vendor, or as a bare fact, is kept for review but not counted. `strengths_summary` (free) compares runs that chose the vendor with runs that did not, because a strength that both groups praise doesn't explain the choice. To check the counts by hand, `/api/vendors/<id>/batches/<batch>/strengths` downloads the batch's answers, scores and every strength read, counted or not, as one file.
 
 ## Cost per run
 
