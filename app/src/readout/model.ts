@@ -7,7 +7,7 @@ import type { RunScore, Store } from "../store/store.js";
 
 /**
  * The readout for a vendor's leadership, in the order set by docs/strategy/demo-must-prove.md:
- * frame, fixes on the cycle, proof, evidence across the cycle, advice for leadership, pilot offer.
+ * frame, how an agent decides, what happened in the runs, fixes, proof, advice for leadership, pilot offer, appendix.
  * An optional "How an agent decides" section sits between the frame and the fixes (ALG-65).
  *
  * Content lives in a JSON file per readout (app/readouts/<slug>.json), outside the case folders so
@@ -62,6 +62,8 @@ const Fix = z.object({
   whatToPublish: z.string(),
   measure: z.string(),
   baseline: Count.optional(),
+  /** The baseline in words, when one count can't carry it (for example a measure with several parts). Shown instead of the count. */
+  baselineText: z.string().optional(),
   target: z.string().optional(),
   rerunDate: z.string().optional(),
   sources: z.array(Source).default([]),

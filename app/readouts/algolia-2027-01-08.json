@@ -5,7 +5,7 @@
   "callDate": "8 January 2027",
   "preparedBy": "Agent Catalyst",
   "frame": {
-    "headline": "AI assistants are now members of the buying team. They frame the problem, find the products, compare them and plan the rollout, on every surface buyers use, and they can drop Algolia at any of those steps.",
+    "headline": "AI assistants are now members of the buying team. They frame the problem, find the products, compare them and plan the rollout. On every surface buyers use, they can drop Algolia at any one of those steps.",
     "points": [
       "We asked an AI assistant the questions mid-market retailers ask about site search, without ever naming Algolia, and followed its answer through the buying cycle.",
       "Being chosen is one step of eight. The fixes below are placed at the step where agents ran into trouble, and each comes with the measure it should move.",
@@ -284,11 +284,12 @@
         "howOftenLabel": "rollout-test plans that opened the pricing page and got a plan table with no readable checkmarks",
         "agentReason": "\"The per-plan tick marks didn't come through.\" 9 of the 11 got a short piece of the page, with no search prices either; 2 got the full page. Plans couldn't tell which plan includes Merchandising Studio (when merchandisers need control, 4 of 4) or Agent Studio (for the shopping assistant, 3 of 4).",
         "whatToPublish": "A pricing page an agent can read as plain text, not a slider: how to get from store visits to monthly search requests and what counts as a request, including that one call bundling up to 50 queries bills as one; the rate for each plan; finished monthly totals at about five volumes from 0.5 to 10 million requests; a table of which plan includes Merchandising Studio, Agent Studio and NeuralSearch; the SLA by current plan name; and one consistent answer on AI Synonyms, which the Grow page lists under two plans.",
-        "measure": "In the choice test, how far apart agents' monthly estimates for Algolia are for the same store, high end over low end across answers (today 2.1 times when the search needs fixing, 1.7 when merchandisers need control, 2.3 for the shopping assistant); in the rollout test, \"unclear which plan\" stuck points, and plans that open the pricing page and get no readable plan checkmarks (checked in the page text)",
+        "measure": "In the choice test, how far apart agents' monthly estimates for Algolia are for the same store, high end over low end across answers; in the rollout test, \"unclear which plan\" stuck points, and plans that open the pricing page and get no readable plan checkmarks (checked in the page text)",
         "baseline": {
           "count": 11,
           "of": 12
         },
+        "baselineText": "estimates 2.1 times apart when the search needs fixing, 1.7 when merchandisers need control and 2.3 for the shopping assistant; 11 of 12 plans got no readable checkmarks",
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {
@@ -322,7 +323,7 @@
         },
         "howOftenLabel": "attempts by rollout-test plans to open a file the doc index links to",
         "agentReason": "Algolia's doc index for AI agents could be read. It links to 9 more files. Agents tried 6 of them, 22 times in all, and none opened. The record says only that the files could not be reached, not why. All 6 also failed when we opened them on 26 December.",
-        "whatToPublish": "Fix the files the doc index links to so every link loads. Likely a small change. (The index is /llms.txt and /doc/llms.txt; the failing files are /_llms/*.txt.)",
+        "whatToPublish": "Fix the files the doc index links to so every link loads. Likely a small change.",
         "measure": "Attempts to open a linked file that fail",
         "baseline": {
           "count": 22,
