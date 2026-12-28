@@ -34,7 +34,7 @@
       {
         "name": "Searches",
         "what": "Up to 20 searches, mostly on prices, plan limits and features.",
-        "vendor": "In both runs below, a search for Algolia's Grow plan pricing returned 10 pages. One was Algolia's."
+        "vendor": "In both runs below, the agent searched for the price of Algolia's Grow plan. Only one of the 10 results was Algolia's own page, a help article on billing. The other nine were other companies writing about Algolia's prices: rival search vendors, software directories and blogs. Both agents did open an Algolia pricing page later."
       },
       {
         "name": "Opens a few pages",
