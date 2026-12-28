@@ -141,11 +141,15 @@ function stepRow(c: CycleStep, r: Readout) {
   else if (c.status === "measured" && !c.reached && c.finding) result = esc(c.finding);
   else if (c.status === "pending" || !c.reached) result = `<span class="pending-inline">Waiting on results</span>`;
   else
-    result = (c.finding ? `${esc(c.finding)}<br>` : "") + `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>${frac(c.reached)} ${esc(c.reachedLabel ?? "")}${
+    result = (c.finding ? `${esc(c.finding)}<br>` : "") + `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>${frac(c.reached)} ${esc((c.reachedLabel ?? "").replace(/\bthe vendor\b/g, r.vendorName))}${
       i ? ` <span class="muted">(${pct(c.reached.count, c.reached.of)}, 95% interval ${Math.round(i.low * 100)} to ${Math.round(i.high * 100)}%)</span>` : ""
     }`;
   const drops = c.drops && c.drops.of ? `${frac(c.drops)}` : "–";
-  const reasons = c.topReasons.map((x) => `${esc(REASON_WORDS[x.reason] ?? x.reason)}: ${x.count}`).join("<br>");
+  // Blind runs give the agent's stated reasons for dropping the vendor. Rollout plans name the vendor, so their list is where the plans got stuck.
+  const reasonsLabel = c.finding ? "Where the plans got stuck" : `Reasons agents gave for dropping ${r.vendorName}`;
+  const reasons = c.topReasons.length
+    ? `<span class="muted small">${esc(reasonsLabel)}:</span><br>${c.topReasons.map((x) => `${esc(REASON_WORDS[x.reason] ?? x.reason)}: ${x.count}`).join("<br>")}`
+    : "";
   return `<tr class="${c.status}"><td><b>${STEP_INFO[c.step].n}</b> ${esc(STEP_INFO[c.step].name)}<br><span class="muted">${esc(STEP_INFO[c.step].question)}</span></td><td>${result}</td><td>${drops}</td><td>${reasons || "–"}${c.source ? `<br><span class="muted small">Source: ${esc(c.source)}</span>` : ""}${c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ""}</td></tr>`;
 }
 
@@ -170,7 +174,7 @@ function evidence(r: Readout, n: number) {
       : pending(`the belief audit: every claim agents made about ${r.vendorName}, checked against ${r.vendorName}'s public pages as right, wrong, stale or unverifiable.`, a.note);
   const fixSteps = new Set(r.fixes.status !== "pending" ? r.fixes.items.map((f) => f.step) : []);
   return section("evidence", n, "What happened in the runs", `The whole buying cycle, with a count per step: 135 blind runs for steps 1 to 3 and 12 rollout plans that name ${r.vendorName} for steps 4 to 6. The fixes that follow target the steps where ${r.vendorName} loses.`,
-    `${caveats(r)}<table class="cycle"><thead><tr><th>Step</th><th>Result</th><th>Drops</th><th>Top reasons</th></tr></thead><tbody>${r.cycle
+    `${caveats(r)}<table class="cycle"><thead><tr><th>Step</th><th>Result</th><th>Drops</th><th>Why ${esc(r.vendorName)} was dropped, or where plans got stuck</th></tr></thead><tbody>${r.cycle
       .slice()
       .sort((x, y) => STEP_INFO[x.step].n - STEP_INFO[y.step].n)
       .map((c) => stepRow(c, r).replace("<tr class=\"", `<tr class="${fixSteps.has(c.step) ? "has-fix " : ""}`))
