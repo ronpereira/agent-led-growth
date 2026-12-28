@@ -24,7 +24,7 @@
       {
         "name": "Reads the request",
         "what": "The buyer describes the store, the problem and the team. No vendor is named.",
-        "vendor": "The situation moves the result most: Algolia was chosen in 35 of 45 runs when merchandisers need control, and 16 of 45 when the store's search needs fixing."
+        "vendor": "The situation moves the result most. When merchandisers need control, Algolia was chosen in 35 of 45 runs. When the store's search needs fixing, Algolia was chosen in 16 of 45."
       },
       {
         "name": "Lists the names it knows",
@@ -44,7 +44,7 @@
       {
         "name": "Weighs and chooses",
         "what": "It estimates the monthly cost, sets the gaps against the strengths, and picks one.",
-        "vendor": "Chosen in 78 of 135 runs. Cost was the top reason when Algolia was dropped."
+        "vendor": "Chosen in 78 of 135 runs. When Algolia was dropped, cost was the top reason."
       }
     ],
     "comparison": {
@@ -271,7 +271,7 @@
           "of": 12
         },
         "howOftenLabel": "stage 3 plans that opened the pricing page and got a plan table with no readable marks",
-        "agentReason": "\"The per-plan tick marks didn't come through.\" 9 of the 11 got a short piece of the page, with no search prices either; 2 got the full page. Plans couldn't tell which plan includes Merchandising Studio (4 of 4 in brief B) or Agent Studio (3 of 4 in brief C). In the blind baseline, cost was the top drop reason in every brief.",
+        "agentReason": "\"The per-plan tick marks didn't come through.\" 9 of the 11 got a short piece of the page, with no search prices either; 2 got the full page. Plans couldn't tell which plan includes Merchandising Studio (in brief B, 4 of 4) or Agent Studio (in brief C, 3 of 4). In the blind baseline, cost was the top drop reason in every brief.",
         "whatToPublish": "A pricing page an agent can fetch as plain text: worked monthly costs at mid-market volumes and what counts as a request; a table of which plan includes Merchandising Studio, Agent Studio and NeuralSearch; the SLA by current plan name; and one consistent answer on AI Synonyms, which the Grow page lists under two plans.",
         "measure": "In blind runs, the share that price Algolia correctly at the stated load; in rollout plans, \"unclear which plan\" stuck points, and plans that open the pricing page and get no readable plan marks (checked in the page text)",
         "baseline": {
@@ -421,7 +421,7 @@
         ]
       },
       {
-        "claim": "Whether customer data trains AI models (open in 7; 4 of 4 in brief C)",
+        "claim": "Whether customer data trains AI models (open in 7; in brief C, 4 of 4)",
         "finding": "NeuralSearch models may train on subscriber data, not personal data, with a dashboard opt-out, stated in legal terms. Nothing found on Agent Studio and third-party models.",
         "verdict": "unverifiable",
         "group": 2,
@@ -433,7 +433,7 @@
         ]
       },
       {
-        "claim": "Which plan includes Merchandising Studio (unclear in 4 of 4, brief B)",
+        "claim": "Which plan includes Merchandising Studio (in brief B, unclear in 4 of 4)",
         "finding": "Not on the plan pages. A third-party tracker records it moving to Elevate only in early 2025.",
         "verdict": "unverifiable",
         "group": 2,
@@ -445,7 +445,7 @@
         ]
       },
       {
-        "claim": "Which plan includes Agent Studio (unclear in 3 of 4, brief C)",
+        "claim": "Which plan includes Agent Studio (in brief C, unclear in 3 of 4)",
         "finding": "Not on the plan pages or in the October 2025 pricing announcement.",
         "verdict": "unverifiable",
         "group": 2,
@@ -469,7 +469,7 @@
         ]
       },
       {
-        "claim": "Pen tests or bug bounty, MFA for customers (open in 7 each), Agent Studio in audit scope (3 of 4, brief C)",
+        "claim": "Pen tests or bug bounty, MFA for customers (open in 7 each), Agent Studio in audit scope (in brief C, 3 of 4)",
         "finding": "The one plan that got the Trust Center's text saw a pen-test attestation and a HackerOne program listed. MFA and Agent Studio's audit scope weren't in that text or on the other pages checked.",
         "verdict": "unverifiable",
         "group": 2,
