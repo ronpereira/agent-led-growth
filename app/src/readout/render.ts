@@ -66,18 +66,18 @@ function decision(r: Readout, n: number) {
   const d = r.decision!;
   const c = d.comparison;
   const s = d.strengths;
-  return section("decision", n, "How an agent decides", "The path from a buyer's request to a choice, and where you gain or lose on it.",
+  return section("decision", n, "How an agent decides", `The path from a buyer's request to a choice, and where ${r.vendorName} gains or loses on it.`,
     `<p class="lead">${esc(d.lead)}</p>
-  <ol class="path">${d.path.map((p, i) => `<li><h3><b>${i + 1}</b> ${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="you"><span>Where you stand</span>${esc(p.vendor)}</p></li>`).join("")}</ol>
+  <ol class="path">${d.path.map((p, i) => `<li><h3><b>${i + 1}</b> ${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="you"><span>Where ${esc(r.vendorName)} stands</span>${esc(p.vendor)}</p></li>`).join("")}</ol>
   <h3>${esc(c.title)}</h3>
   <p>${esc(c.intro)}</p>
   <table class="compare"><thead><tr><th></th>${c.runs.map((x) => `<th>${esc(x.label)}<strong>${esc(x.chose)}</strong></th>`).join("")}</tr></thead><tbody>${c.rows.map((row) => `<tr><th scope="row">${esc(row.label)}</th>${row.cells.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>
   ${s ? `<h3>${esc(s.title)}</h3>
   <p>${esc(s.lead)}</p>
-  <table class="reasons"><thead><tr><th>Reason the agent gave</th><th>Of the ${s.of} runs that chose you</th></tr></thead><tbody>${s.items.map((x) => `<tr><th scope="row">${esc(x.label)}</th><td>${x.runs}</td></tr>`).join("")}</tbody></table>
+  <table class="reasons"><thead><tr><th>Reason the agent gave</th><th>Of the ${s.of} runs that chose ${esc(r.vendorName)}</th></tr></thead><tbody>${s.items.map((x) => `<tr><th scope="row">${esc(x.label)}</th><td>${x.runs}</td></tr>`).join("")}</tbody></table>
   <p>${esc(s.rivals)}</p>
   <p class="muted small">${esc(s.note)}</p>` : ""}
-  <h3>What this means for you</h3>
+  <h3>What this means for ${esc(r.vendorName)}</h3>
   <ul>${d.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
   <p class="muted small">${esc(d.limits)} Runs shown: ${c.runs.map((x) => esc(x.runId.slice(0, 8))).join(" and ")}.</p>`);
 }
@@ -89,13 +89,13 @@ function fixCard(f: Fix, r: Readout, proposed = false) {
   <div class="fix-head">${proposed ? `<span class="tag prop">Proposed</span>` : ""}<span class="tag step">${esc(stepLabel(f.step))}</span><span class="tag g${f.group}">Group ${f.group}: ${esc(g.name)}</span></div>
   <h3>${esc(f.title)}</h3>
   <dl>
-    <dt>Where agents drop you</dt><dd>${esc(STEP_INFO[f.step].name)}, in ${frac(f.howOften)} ${esc(f.howOftenLabel ?? "runs")} (${pct(f.howOften.count, f.howOften.of)})</dd>
+    <dt>Where agents drop ${esc(r.vendorName)}</dt><dd>${esc(STEP_INFO[f.step].name)}, in ${frac(f.howOften)} ${esc(f.howOftenLabel ?? "runs")} (${pct(f.howOften.count, f.howOften.of)})</dd>
     ${on ? `<dt>Where it acts on the agent's path</dt><dd>${f.pathStep} ${esc(on.name)}</dd>` : ""}
     <dt>The agent's reason</dt><dd>${esc(f.agentReason)}</dd>
     <dt>What to publish</dt><dd>${esc(f.whatToPublish)}</dd>
     <dt>Measure it should move</dt><dd>${esc(f.measure)}${f.baseline ? `, today ${frac(f.baseline)}` : ""}</dd>
     ${proposed ? "" : `<dt>Counts as proven</dt><dd>${esc(f.target ?? "To confirm in writing")}</dd>`}
-    <dt>Re-run</dt><dd>${esc(f.rerunDate ?? "Set when you publish")}</dd>
+    <dt>Re-run</dt><dd>${esc(f.rerunDate ?? `Set when ${r.vendorName} publishes`)}</dd>
   </dl>
   ${f.sources.length ? `<p class="sources">Sources: ${f.sources.map(link).join(" · ")}</p>` : ""}
 </article>`;
@@ -115,20 +115,20 @@ function fixes(r: Readout, n: number) {
     r.fixes.status !== "pending"
       ? `${proposed ? proposedNote("these are the leading candidates from the results so far. The final 3 to 5 are picked before the call.", r.fixes.note) : ""}${caveats(r)}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div>`
       : `${pending("3 to 5 publish-ready fixes from groups 1 to 3, picked once the belief audit and the trial, integrate and approve runs are in.", r.fixes.note)}
-  <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>Where agents drop you</dt><dd>Step, and in how many runs</dd><dt>The agent's reason</dt><dd>In its own words</dd><dt>What to publish</dt><dd>The page or path, sourced to your public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
-  return section("fixes", n, "The fixes, on the cycle", "Fixes you can publish in days, each placed at the step where agents drop you.", map + body);
+  <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>Where agents drop ${esc(r.vendorName)}</dt><dd>Step, and in how many runs</dd><dt>The agent's reason</dt><dd>In its own words</dd><dt>What to publish</dt><dd>The page or path, sourced to ${esc(r.vendorName)}'s public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
+  return section("fixes", n, "The fixes, on the cycle", `Fixes ${r.vendorName} can publish in days, each placed at the step where agents drop ${r.vendorName}.`, map + body);
 }
 
 function proof(r: Readout, n: number) {
   const p = r.proof;
   if (p.status !== "ready" || !p.with || !p.without) {
-    return section("proof", n, "The proof", "One fix tested with and without, before you publish anything.",
+    return section("proof", n, "The proof", `One fix tested with and without, before ${r.vendorName} publishes anything.`,
       `${pending("the simulated with-and-without test of one fix, with the count of runs that actually read the page.", p.note)}
   <div class="ab slot"><div><span>Without the page</span><b>–</b></div><div><span>With the page</span><b>–</b></div><div><span>Runs that read the page</span><b>–</b></div></div>
   <p class="label">Simulated: the same blind questions run twice, once against today's public pages and once with the draft page in place.</p>`);
   }
   const fix = r.fixes.items.find((f) => f.id === p.fixId);
-  return section("proof", n, "The proof", "One fix tested with and without, before you publish anything.",
+  return section("proof", n, "The proof", `One fix tested with and without, before ${r.vendorName} publishes anything.`,
     `<p class="lead">${esc(fix?.title ?? "")}</p>
   <div class="ab">
     <div><span>Without the page</span><b>${pct(p.without.count, p.without.of)}</b><small>${frac(p.without)} runs</small></div>
@@ -160,17 +160,17 @@ function evidence(r: Readout, n: number) {
   const audit =
     a.status === "ready"
       ? `<div class="audit">${(["right", "wrong", "stale", "unverifiable"] as const).map((k) => `<div class="a-${k}"><b>${a[k] ?? 0}</b><span>${esc(VERDICT_WORDS[k])}</span></div>`).join("")}</div>
-  ${a.examples.length ? `<table class="claims"><tr><th>What agents claimed or left open</th><th>What your pages say</th><th>Verdict</th><th>Group</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td>${esc(e.finding ?? "")}${e.sources.length ? `<br><span class="small">${e.sources.map(link).join(" · ")}</span>` : ""}</td><td class="v-${e.verdict}">${esc(VERDICT_WORDS[e.verdict])}</td><td>${e.group ? `<span class="tag g${e.group}">${e.group}</span>` : "–"}</td></tr>`).join("")}</table>` : ""}`
-      : pending("the belief audit: every claim agents made about you, checked against your public pages as right, wrong, stale or unverifiable.", a.note);
+  ${a.examples.length ? `<table class="claims"><tr><th>What agents claimed or left open</th><th>What ${esc(r.vendorName)}'s pages say</th><th>Verdict</th><th>Group</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td>${esc(e.finding ?? "")}${e.sources.length ? `<br><span class="small">${e.sources.map(link).join(" · ")}</span>` : ""}</td><td class="v-${e.verdict}">${esc(VERDICT_WORDS[e.verdict])}</td><td>${e.group ? `<span class="tag g${e.group}">${e.group}</span>` : "–"}</td></tr>`).join("")}</table>` : ""}`
+      : pending(`the belief audit: every claim agents made about ${r.vendorName}, checked against ${r.vendorName}'s public pages as right, wrong, stale or unverifiable.`, a.note);
   const fixSteps = new Set(r.fixes.status !== "pending" ? r.fixes.items.map((f) => f.step) : []);
-  return section("evidence", n, "The evidence behind them", "The whole cycle, with a count per step, so you can see the fixes target where you actually lose.",
+  return section("evidence", n, "The evidence behind them", `The whole cycle, with a count per step, to show the fixes target the steps where ${r.vendorName} actually loses.`,
     `${caveats(r)}<table class="cycle"><thead><tr><th>Step</th><th>Result</th><th>Drops</th><th>Top reasons</th></tr></thead><tbody>${r.cycle
       .slice()
       .sort((x, y) => STEP_INFO[x.step].n - STEP_INFO[y.step].n)
       .map((c) => stepRow(c, r).replace("<tr class=\"", `<tr class="${fixSteps.has(c.step) ? "has-fix " : ""}`))
       .join("")}</tbody></table>
-  <p class="muted small">${esc(r.cycleSource.note)}${r.baseline ? ` Blind runs: your name is never in the question.` : ""}</p>
-  <h3>What agents believe about you</h3>
+  <p class="muted small">${esc(r.cycleSource.note)}${r.baseline ? ` Blind runs: ${esc(r.vendorName)}'s name is never in the question.` : ""}</p>
+  <h3>What agents believe about ${esc(r.vendorName)}</h3>
   ${a.scope ? `<p class="muted small">${esc(a.scope)}</p>` : ""}
   ${audit}`);
 }
@@ -192,38 +192,38 @@ export function pilotBody(r: Readout) {
     r.fixes.status !== "pending" && r.fixes.items.length
       ? r.fixes.items.map((f) => `<tr><td>${r.fixes.status === "proposed" ? `<span class="tag prop">Proposed</span> ` : ""}${esc(f.title)}</td><td>${esc(stepLabel(f.step))}</td><td>${esc(f.measure)}</td><td>${f.baseline ? frac(f.baseline) : "<i>to confirm</i>"}</td><td>${esc(f.target ?? "to confirm")}</td></tr>`).join("")
       : [1, 2, 3].map((i) => `<tr class="slot"><td>Fix ${i}</td><td>Step</td><td>Measure at that step</td><td><i>x</i> of <i>n</i></td><td>Written target</td></tr>`).join("");
-  return `<p class="offer">We give you 3 to 5 fixes ready to publish, each with a written target at the step of the buying cycle where agents drop you. You publish them. We re-run the same tests for ${p.rerunWeeks} weeks. <strong>If at least one fix proves itself,</strong> you sign up for the optimization program at <strong>${money(p.monthlyFee)} a month</strong>. If none does, you owe nothing.</p>
+  return `<p class="offer">We give ${v} 3 to 5 fixes ready to publish, each with a written target at the step of the buying cycle where agents drop ${v}. ${v} publishes them. We re-run the same tests for ${p.rerunWeeks} weeks. <strong>If at least one fix proves itself,</strong> ${v} signs up for the optimization program at <strong>${money(p.monthlyFee)} a month</strong>. If none does, ${v} owes nothing.</p>
   <div class="two">
-    <div><h3>What you get, free</h3><ol>
-      <li>Where agents drop you, step by step across the buying cycle, with what won instead and why.</li>
-      <li>3 to 5 fixes, ready to publish, each tied to a reason agents drop you.</li>
-      <li>A simulated test of at least one fix before you publish anything.</li>
-      <li>${p.rerunWeeks} weekly re-runs after you publish, with a short written result each week.</li>
+    <div><h3>What ${v} gets, free</h3><ol>
+      <li>Where agents drop ${v}, step by step across the buying cycle, with what won instead and why.</li>
+      <li>3 to 5 fixes, ready to publish, each tied to a reason agents drop ${v}.</li>
+      <li>A simulated test of at least one fix before ${v} publishes anything.</li>
+      <li>${p.rerunWeeks} weekly re-runs after ${v} publishes, with a short written result each week.</li>
       <li>Advice for leadership on the drops no page can fix.</li></ol></div>
-    <div><h3>What you do</h3><ul>
-      <li>Publish the fixes you accept within <strong>${p.publishWithinWeeks} weeks</strong>. The ${p.rerunWeeks} weeks start the day you publish.</li>
+    <div><h3>What ${v} does</h3><ul>
+      <li>Publish the fixes ${v} accepts within <strong>${p.publishWithinWeeks} weeks</strong>. The ${p.rerunWeeks} weeks start the day ${v} publishes.</li>
       <li>Name one person who can agree to these terms${p.vendorSigner ? ` (${esc(p.vendorSigner)})` : ""} and one who owns publishing${p.vendorPublisher ? ` (${esc(p.vendorPublisher)})` : ""}.</li></ul>
-      <h3>How each fix is judged</h3><p class="small">Written down and confirmed by email before you publish. Steps 1 to 3 are measured blind; from step 4 the plans name you. Pinned model versions, live web search, competitors tracked so drift isn't counted as lift. How often you are chosen is reported every week, but it is not part of the pass. You see every run log.</p></div>
+      <h3>How each fix is judged</h3><p class="small">Written down and confirmed by email before ${v} publishes. Steps 1 to 3 are measured blind; from step 4 the plans name ${v}. Pinned model versions, live web search, competitors tracked so drift isn't counted as lift. How often ${v} is chosen is reported every week, but it is not part of the pass. ${v} sees every run log.</p></div>
   </div>
-  ${r.fixes.status === "proposed" ? proposedNote("the fixes and baselines below are drafts. Targets are agreed with you in writing before you publish.") : ""}
+  ${r.fixes.status === "proposed" ? proposedNote(`the fixes and baselines below are drafts. Targets are agreed with ${r.vendorName} in writing before ${r.vendorName} publishes.`) : ""}
   ${r.fixes.status !== "pending" && r.caveats.length ? caveats(r) : ""}
   <table class="targets"><thead><tr><th>Fix</th><th>Cycle step</th><th>Measure</th><th>Baseline</th><th>Counts as proven</th></tr></thead><tbody>${rows}</tbody></table>
   <table class="outcomes"><thead><tr><th>Outcome</th><th>Definition</th><th>What happens</th></tr></thead><tbody>
-    <tr class="pass"><td>Pass</td><td>At least <strong>one fix</strong> reaches its written target.</td><td>You sign up for the optimization program at ${money(p.monthlyFee)} a month. Every fix stays measured.</td></tr>
-    <tr><td>Partial</td><td>No fix reaches its target, but at least one moved the right way.</td><td>One free second round: we revise, you republish, we re-run ${p.rerunWeeks} weeks against the original baselines and targets.</td></tr>
-    <tr><td>No result</td><td>No fix moved the right way.</td><td>You owe nothing, and keep everything you published.</td></tr>
-    <tr><td>Lapsed</td><td>Nothing published within ${p.publishWithinWeeks} weeks.</td><td>The pilot ends. You owe nothing.</td></tr>
+    <tr class="pass"><td>Pass</td><td>At least <strong>one fix</strong> reaches its written target.</td><td>${v} signs up for the optimization program at ${money(p.monthlyFee)} a month. Every fix stays measured.</td></tr>
+    <tr><td>Partial</td><td>No fix reaches its target, but at least one moved the right way.</td><td>One free second round: we revise, ${v} republishes, we re-run ${p.rerunWeeks} weeks against the original baselines and targets.</td></tr>
+    <tr><td>No result</td><td>No fix moved the right way.</td><td>${v} owes nothing, and keeps everything it published.</td></tr>
+    <tr><td>Lapsed</td><td>Nothing published within ${p.publishWithinWeeks} weeks.</td><td>The pilot ends. ${v} owes nothing.</td></tr>
   </tbody></table>
-  <div class="ledger"><h3>After a pass: your standing ledger</h3><ul>
-    <li>Every fix you've published stays measured, and you see whether its lift holds or fades after each model release. Fixes that fade get refreshed.</li>
-    <li>New fixes each quarter, aimed at the steps where you still lose.</li>
-    <li>A quarterly view of the whole cycle against your first baseline: steps improved, proven lifts, and the trend in how often you're chosen.</li></ul></div>
-  <p class="terms small">Your name never appears in the blind questions and your results stay confidential. We never need access to your systems. Agreed by handshake: the table of fixes and targets and the monthly fee are confirmed by email before you publish.</p>
+  <div class="ledger"><h3>After a pass: ${v}'s standing ledger</h3><ul>
+    <li>Every fix ${v} has published stays measured, and ${v} sees whether its lift holds or fades after each model release. Fixes that fade get refreshed.</li>
+    <li>New fixes each quarter, aimed at the steps where ${v} still loses.</li>
+    <li>A quarterly view of the whole cycle against ${v}'s first baseline: steps improved, proven lifts, and the trend in how often ${v} is chosen.</li></ul></div>
+  <p class="terms small">${v}'s name never appears in the blind questions and its results stay confidential. We never need access to ${v}'s systems. Agreed by handshake: the table of fixes and targets and the monthly fee are confirmed by email before ${v} publishes.</p>
   <p class="sign">Confirmed by: <span></span> (${v}) · <span></span> (Agent Catalyst) · Date <span></span></p>`;
 }
 
 function pilot(r: Readout, n: number) {
-  return section("pilot", n, `Pilot: proven lifts, fix by fix`, "Free to you. One proven fix is a pass.", pilotBody(r));
+  return section("pilot", n, `Pilot: proven lifts, fix by fix`, `Free to ${r.vendorName}. One proven fix is a pass.`, pilotBody(r));
 }
 
 const CSS = `

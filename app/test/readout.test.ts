@@ -40,7 +40,7 @@ test("how an agent decides: both runs side by side, fixes point to the path, and
   for (const x of f.decision!.comparison.runs) assert.ok(html.includes(x.chose) && html.includes(x.runId.slice(0, 8)));
   assert.match(html, /Where it acts on the agent's path<\/dt><dd>4 Opens a few pages/);
 
-  assert.match(html, /Why agents choose you/);
+  assert.match(html, /Why agents choose Algolia/);
   assert.match(html, /not proven causes/);
 
   const bad = structuredClone(f);
@@ -52,7 +52,7 @@ test("how an agent decides: both runs side by side, fixes point to the path, and
   assert.match(problems, /isn't on the agent's path/);
   assert.match(problems, /more runs than chose the vendor/);
   const noStrengths = renderReadout(await buildReadout({ ...f, decision: { ...f.decision!, strengths: undefined } }));
-  assert.ok(!noStrengths.includes("Why agents choose you"));
+  assert.ok(!noStrengths.includes("Why agents choose Algolia"));
 
   const without = renderReadout(await buildReadout({ ...f, decision: undefined }));
   assert.ok(!without.includes("id=\"decision\""));
@@ -141,3 +141,17 @@ test("proposed fixes are labelled on the readout and the pilot screen, with the 
 });
 
 const esc = (x: string) => x.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+
+test("the readout and pilot screen name the vendor instead of saying you (Ron, 28 December)", async () => {
+  for (const slug of await listReadouts(DIR)) {
+    const r = await buildReadout((await loadReadoutFile(DIR, slug))!);
+    for (const html of [renderReadout(r), renderPilot(r)]) {
+      const text = html
+        .replace(/<style>[\s\S]*?<\/style>|<script>[\s\S]*?<\/script>/g, "")
+        .replace(/<[^>]+>/g, " ")
+        // Quoted words of agents or of the vendor's own pages may say "you".
+        .replace(/(&quot;|")[^"&]*?(&quot;|")/g, "");
+      assert.doesNotMatch(text, /\byou(r|rs|'ve|'re|&#39;ve|&#39;re)?\b/i, slug);
+    }
+  }
+});
