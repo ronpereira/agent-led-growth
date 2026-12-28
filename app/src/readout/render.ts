@@ -1,4 +1,4 @@
-import { GROUPS, STEPS, STEP_INFO, checkReadout, type CycleStep, type Fix, type Readout, type StepId } from "./model.js";
+import { GROUPS, STEP_INFO, checkReadout, type CycleStep, type Fix, type Readout, type StepId } from "./model.js";
 
 /**
  * HTML for the readout and the pilot offer screen. Rendered on the server, no client framework.
@@ -23,6 +23,15 @@ const caveats = (r: Readout) =>
 const proposedNote = (what: string) => `<div class="proposed-note"><strong>Proposed:</strong> ${esc(what)}</div>`;
 
 const stepLabel = (s: StepId) => STEP_INFO[s].name;
+
+/** The eight buying steps grouped by the test that covers them, for the strips in the frame and the fixes. */
+const STEP_GROUPS: { label: string; steps: StepId[] }[] = [
+  { label: "Choice test", steps: ["frame", "discover", "evaluate"] },
+  { label: "Rollout test", steps: ["trial", "integrate", "approve"] },
+  { label: "Not tested yet", steps: ["operate", "renew"] },
+];
+const grouped = (cls: string, cell: (s: StepId) => string) =>
+  `<div class="${cls} groups">${STEP_GROUPS.map((g) => `<div class="grp g-${g.steps.length}"><div class="grp-h">${esc(g.label)}</div><div class="grp-steps" style="grid-template-columns:repeat(${g.steps.length},1fr)">${g.steps.map(cell).join("")}</div></div>`).join("")}</div>`;
 
 const pending = (what: string, note?: string) =>
   `<div class="pending"><strong>Waiting on results:</strong> ${esc(what)}${note ? `<br><span>${esc(note)}</span>` : ""}</div>`;
@@ -54,7 +63,7 @@ function frame(r: Readout, n: number) {
     "The agent is now a member of the buying team, on every surface buyers use.",
     `<p class="lead">${esc(r.frame.headline)}</p>
   <ul class="points">${r.frame.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
-  <div class="cycle-strip">${STEPS.map((s) => `<div class="cs"><b>${esc(STEP_INFO[s].name)}</b><span>${esc(STEP_INFO[s].question)}</span></div>`).join("")}</div>
+  ${grouped("cycle-strip", (s) => `<div class="cs"><b>${esc(STEP_INFO[s].name)}</b><span>${esc(STEP_INFO[s].question)}</span></div>`)}
   <h3>How we measured</h3>
   <ul class="method">${r.frame.method.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`,
   );
@@ -97,13 +106,13 @@ function fixCard(f: Fix, r: Readout, proposed = false) {
 function fixes(r: Readout, n: number) {
   const items = r.fixes.status === "pending" ? [] : r.fixes.items;
   const proposed = r.fixes.status === "proposed";
-  const map = `<div class="cycle-map">${STEPS.map((s) => {
+  const map = grouped("cycle-map", (s) => {
     const here = items.filter((f) => f.step === s);
     const plan = r.cycle.find((c) => c.step === s)?.status === "stated-plan";
     return `<div class="col${here.length ? " hit" : ""}${plan ? " plan" : ""}"><div class="col-h"><b>${esc(STEP_INFO[s].name)}</b></div>${
-      here.map((f) => `<div class="pin">${esc(f.title)}</div>`).join("") || (plan ? `<div class="none">Stated plan</div>` : `<div class="none">–</div>`)
+      here.map((f) => `<div class="pin">${esc(f.title)}</div>`).join("") || `<div class="none">–</div>`
     }</div>`;
-  }).join("")}</div>`;
+  });
   const body =
     r.fixes.status !== "pending"
       ? `<p class="lead">These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. The pilot tests whether each fix moves its own measure. How often ${esc(r.vendorName)} is chosen is reported, not judged.</p>${proposed ? proposedNote("the final fixes are picked before the call.") : ""}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div>`
@@ -293,10 +302,13 @@ h3{font-size:16px;margin:18px 0 8px}
 .pending{background:var(--warn);border:1px dashed var(--warnline);border-radius:8px;padding:10px 14px;margin:10px 0 14px;font-size:14px}
 .pending span{color:var(--muted)}
 .pending-inline{color:#8a6d1d;font-style:italic}
-.cycle-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:16px 0}
+.groups{display:grid;grid-template-columns:3fr 3fr 2fr;gap:12px}
+.cycle-strip{margin:16px 0}
+.cycle-map{margin:8px 0 16px}
+.grp-h{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:2px solid var(--line);padding-bottom:4px;margin-bottom:6px}
+.grp-steps{display:grid;gap:6px}
 .cs{background:var(--soft);border-radius:8px;padding:8px;font-size:13px}
 .cs span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-.cycle-map{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0 16px}
 .col{border:1px solid var(--line);border-radius:8px;padding:8px;min-height:84px;font-size:13px}
 .col.hit{border-color:var(--accent);background:var(--soft)}
 .col.plan{background:repeating-linear-gradient(45deg,#fafaf8,#fafaf8 6px,#f1f0ec 6px,#f1f0ec 12px)}
