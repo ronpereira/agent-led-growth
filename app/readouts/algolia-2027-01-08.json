@@ -39,7 +39,7 @@
       {
         "name": "Opens a few pages",
         "what": "The agent decides mostly from the few lines each search result shows. It opened only 3 pages in the first run and 4 in the second.",
-        "vendor": "89 of 135 runs read at least one of Algolia's pages."
+        "vendor": "In 46 of 135 runs, the agent judged Algolia without reading a single Algolia page. The other 89 read at least one."
       },
       {
         "name": "Weighs and chooses",
