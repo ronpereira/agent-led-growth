@@ -39,7 +39,7 @@ const REASON_WORDS: Record<string, string> = {
   other: "other",
 };
 
-function section(id: string, n: number, title: string, proves: string, body: string) {
+function section(id: string, n: number | string, title: string, proves: string, body: string) {
   return `<section id="${id}" class="page">
   <header class="sec"><span class="num">${n}</span><div><h2>${esc(title)}</h2><p class="proves">${esc(proves)}</p></div></header>
   ${body}
@@ -180,12 +180,21 @@ function strengths(r: Readout) {
   <p class="muted small">${esc(s.note)}</p>`;
 }
 
+/** The belief audit, claim by claim: an appendix after the pilot offer, so the evidence section keeps only the counts. */
+function appendix(r: Readout, n: number | string) {
+  const a = r.beliefAudit;
+  if (a.status !== "ready" || !a.examples.length) return "";
+  return section("appendix", n, `Appendix: what agents believe about ${r.vendorName}, claim by claim`, `Each claim agents made or question they left open, checked against ${r.vendorName}'s public pages.`,
+    `${a.scope ? `<p class="muted small">${esc(a.scope)}</p>` : ""}
+  ${`<table class="claims"><tr><th>What agents claimed or left open</th><th>What ${esc(r.vendorName)}'s pages say</th><th>Verdict</th><th>Kind of fix</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td>${esc(e.finding ?? "")}${e.sources.length ? `<br><span class="small">${e.sources.map(link).join(" · ")}</span>` : ""}</td><td class="v-${e.verdict}">${esc(VERDICT_WORDS[e.verdict])}</td><td>${e.group ? `<span class="tag g${e.group}">${esc(GROUPS[e.group].name)}</span>` : "–"}</td></tr>`).join("")}</table>`}`);
+}
+
 function evidence(r: Readout, n: number) {
   const a = r.beliefAudit;
   const audit =
     a.status === "ready"
       ? `<div class="audit">${(["right", "wrong", "stale", "unverifiable"] as const).map((k) => `<div class="a-${k}"><b>${a[k] ?? 0}</b><span>${esc(VERDICT_WORDS[k])}</span></div>`).join("")}</div>
-  ${a.examples.length ? `<table class="claims"><tr><th>What agents claimed or left open</th><th>What ${esc(r.vendorName)}'s pages say</th><th>Verdict</th><th>Kind of fix</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td>${esc(e.finding ?? "")}${e.sources.length ? `<br><span class="small">${e.sources.map(link).join(" · ")}</span>` : ""}</td><td class="v-${e.verdict}">${esc(VERDICT_WORDS[e.verdict])}</td><td>${e.group ? `<span class="tag g${e.group}">${esc(GROUPS[e.group].name)}</span>` : "–"}</td></tr>`).join("")}</table>` : ""}`
+  ${a.examples.length ? `<p>The full list, claim by claim, is in the <a href="#appendix">appendix</a> after the pilot offer.</p>` : ""}`
       : pending(`the belief audit: every claim agents made about ${r.vendorName}, checked against ${r.vendorName}'s public pages as right, wrong, stale or unverifiable.`, a.note);
   const fixSteps = new Set<StepId>(r.fixes.status !== "pending" ? r.fixes.items.map((f) => f.step) : []);
   const v = esc(r.vendorName);
@@ -389,6 +398,7 @@ export function renderReadout(r: Readout) {
     { id: "proof", label: "Proof", render: proof },
     { id: "advice", label: "Advice", render: advice },
     { id: "pilot", label: "Pilot offer", render: pilot },
+    ...(r.beliefAudit.status === "ready" && r.beliefAudit.examples.length ? [{ id: "appendix", label: "Appendix", render: (x: Readout) => appendix(x, "A") }] : []),
   ];
   const nav = parts.map((p) => `<a href="#${p.id}">${esc(p.label)}</a>`).join("");
   return shell(r, r.title, nav, cover(r) + parts.map((p, i) => p.render(r, i + 1)).join(""));

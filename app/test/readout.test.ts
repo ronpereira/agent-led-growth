@@ -25,7 +25,7 @@ test("slugs can't reach outside the readouts folder", async () => {
 test("the readout follows the approved demo order, and the pilot is last", async () => {
   const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
   const html = renderReadout(r);
-  const order = ["id=\"frame\"", "id=\"decision\"", "id=\"evidence\"", "id=\"fixes\"", "id=\"proof\"", "id=\"advice\"", "id=\"pilot\""].map((x) => html.indexOf(x));
+  const order = ["id=\"frame\"", "id=\"decision\"", "id=\"evidence\"", "id=\"fixes\"", "id=\"proof\"", "id=\"advice\"", "id=\"pilot\"", "id=\"appendix\""].map((x) => html.indexOf(x));
   assert.ok(order.every((x) => x > 0));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   // Pending parts say so instead of showing numbers.

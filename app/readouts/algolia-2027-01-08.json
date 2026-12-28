@@ -609,7 +609,7 @@
     "Most choice-test runs judged Algolia's price without its main pricing page: 34 of 135 read it. 38 more were refused by the AI provider's page reader, which isn't a fault in Algolia's page.",
     "The pricing page and Trust Center counts come from the page text each plan received, which can differ from what a browser shows.",
     "The rollout test has 12 plans, 4 per buyer situation, so its counts are patterns, not rates. It names Algolia, so it says nothing about being chosen.",
-    "All 12 rollout plans used up their research limit, so an open question may be a cut-off, not a missing answer. The belief audit checks which answers exist."
+    "All 12 rollout plans used up their research limit, so an open question may be a cut-off, not a missing answer. The appendix shows which answers Algolia already publishes."
   ],
   "tests": {
     "choiceRuns": 135,
