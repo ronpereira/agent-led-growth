@@ -35,8 +35,17 @@ Every plan counts, including any "with" plan that never opened the page. How man
 
 1. "Plan the experiment s3-trust-page-whatif in outdoor-gear-search/v1 for algolia, 1 repeat."
 2. "Start it on the lane claude-whatif-algolia-trust-page, 1 repeat, budget $15."
-3. After checking the 6 runs: "Start it again with 3 repeats, budget" and what is left of $48. The console asks to confirm the repeat.
-4. "Score the trust test for both batches, budget $3", then "Show the trust test results".
+3. After checking the 6 runs: "Start the experiment s3-trust-page-whatif in outdoor-gear-search/v1 for algolia on the lane claude-whatif-algolia-trust-page, 3 repeats, budget $42." The console asks to confirm the repeat. The first 6 cost $2.12 a run, so the $35 left of the first budget would stop short of 12 plans a side.
+4. "Score the trust test for both batches, budget $4", then "Show the trust test results for both batches".
+
+## Correction to the published facts, after the first 6 runs
+
+The first scoring (batch 34bffc5b, 28 December) marked two plans without the page as wrong for saying Algolia gives 30 days' notice of sub-processor changes. They were not wrong. Algolia's [Data & Privacy FAQ](https://assets.marketplace.awsstatic.com/vendor-trust/prod/documents/prod-po7s72xz34rb4/13f5b7f3573c1753206aef6f03427b6f234b0132ef3e5f67e8db18a8f1092936.pdf) says: "Changes to the list of Sub-processors are flagged by email to our Subscribers with a 30-day's prior notice." Our facts held only the DPA's terms, which give no number of days.
+
+- **What changed:** that one fact, and the scoring version, so every plan on both sides is read again against the same facts. The page, questions, prompts, model and rule are unchanged, and the agents never see the facts.
+- **The order rule above** says the first 6 don't count if the draft or the code changes. It is there so all 24 plans are made the same way, and they still are. Counting the 6 is still an exception made after seeing their scores, so report it with the result.
+- **First scoring, for the record:** questions answered were 2, 2 and 7 without the page, and 5, 8 and 10 with it. The correction can only help the plans marked wrong, which were both on the side without the page.
+- **Also checked:** Algolia's DPA as a PDF, its SOC 3 report for 2024, its ISO 27001 certificate, its security measures and its privacy policy. None contradicts another fact.
 
 ## Open points on the page
 
@@ -45,4 +54,6 @@ Moved here from the review notes when Ron approved the page.
 - **Three gaps stay open.** Algolia hasn't published a breach-notice time in hours, an uptime commitment for Grow or Grow Plus, or whether its audits cover Agent Studio. The page says so or tells the reader to ask.
 - **One line Algolia may not like.** The page says the uptime agreement doesn't name Algolia's current plans. That is true of the public page, and Ron agreed to keep it.
 - **Check before the 8 January call.** The page says "Last checked: 28 December 2026", but the data processing, product terms, uptime and Elevate pages were read from copies stored between 19 and 27 October. Open those four links once: [Data Processing Addendum](https://www.algolia.com/policies/data-processing-addendum), [product-specific terms](https://www.algolia.com/policies/product-specific-terms), [Service Level Agreement](https://www.algolia.com/policies/sla/) and [Elevate plan](https://www.algolia.com/pricing/elevate).
+- **Notice of new sub-processors.** The page gives the DPA's terms, which are correct, but not the 30 days in Algolia's FAQ. Add it once the test is done, because changing the page now would mean starting the runs again.
+- **ISO 27001 certificate.** The [copy found](https://www.algolia.com/pdf/Algolia-ISO-27001-Certificate-Award_2-26-2025.pdf) expired on 10 March 2026. Check for a newer one before the call, because the page says Algolia is certified.
 - **Not published.** Algolia hasn't seen or approved the page. It approves every pricing and security statement before publishing.

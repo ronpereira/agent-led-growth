@@ -15,7 +15,8 @@ import { type Arm, ARMS, type WhatIf } from "./whatif.js";
  * answers it, doesn't contradict what the vendor publishes, and gives a link to the vendor's own
  * site. Code checks the quote and the link. The scorer is not told which side a plan is on.
  */
-export const TRUST_READ_VERSION = "2026-12-28.1";
+/** Change this whenever the questions, facts or instructions change, so every plan is read again the same way. */
+export const TRUST_READ_VERSION = "2026-12-28.2";
 
 const Item = z.object({
   question: z.string().describe("The question's id."),
