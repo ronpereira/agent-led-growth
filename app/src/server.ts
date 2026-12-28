@@ -8,7 +8,7 @@ import { chatTurn } from "./console/chat.js";
 import { runsInBatch } from "./console/tools.js";
 import { createClaudeApiLane } from "./engine/lanes/claudeApi.js";
 import { createWhatIfLane } from "./engine/lanes/whatIf.js";
-import { loadWhatIf } from "./engine/whatif.js";
+import { loadWhatIfs, whatIfLaneName } from "./engine/whatif.js";
 import { Runner } from "./engine/runner.js";
 import { runEvidence } from "./engine/evidence.js";
 import { pageTextExport } from "./engine/pageReads.js";
@@ -26,10 +26,10 @@ const store = await storeFromEnv();
 await store.init();
 
 const model = process.env.RUN_MODEL ?? "claude-opus-5-5";
-const trustPage = loadWhatIf(path.join(appRoot, "whatif"), "algolia-trust-page");
+const whatIfs = loadWhatIfs(path.join(appRoot, "whatif"));
 const lanes = {
   "claude-api-web": createClaudeApiLane({ model }),
-  "claude-whatif-trust": createWhatIfLane({ whatIf: trustPage, model }),
+  ...Object.fromEntries(whatIfs.map((whatIf) => [whatIfLaneName(whatIf.id), createWhatIfLane({ whatIf, model })])),
 };
 const runner = new Runner(store, lanes, Number(process.env.RUN_CONCURRENCY ?? 3));
 
@@ -49,7 +49,7 @@ void resume();
 setInterval(resume, 60_000).unref();
 
 const readoutsDir = process.env.READOUTS_DIR ?? path.join(appRoot, "readouts");
-const ctx = { store, runner, casesDir: process.env.CASES_DIR ?? path.join(appRoot, "cases"), trustPage };
+const ctx = { store, runner, casesDir: process.env.CASES_DIR ?? path.join(appRoot, "cases"), whatIfs };
 
 const app = new Hono();
 app.get("/healthz", (c) => c.text("ok"));

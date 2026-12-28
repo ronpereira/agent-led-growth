@@ -134,6 +134,9 @@ export class Runner {
     const variants = brief.variants.filter((v) => !req.variantIds || req.variantIds.includes(v.id));
     if (variants.length === 0) throw new Error("No matching variants.");
 
+    if (lane.whatIf && lane.whatIf.vendorId !== vendor.id) {
+      throw new Error(`${resolved} serves a draft page for ${lane.whatIf.vendorId}, so it can't run questions about ${vendor.id}.`);
+    }
     // On an ordinary lane both sides would get the live page and be reported as a comparison.
     for (const v of variants) {
       const arm = v.factors?.[WHATIF_FACTOR];

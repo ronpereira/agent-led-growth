@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { addUsage } from "../cost.js";
 import type { Lane, LaneConfig, LaneResult, RunInput } from "../types.js";
-import { ARMS, servesDraft, type WhatIf } from "../whatif.js";
+import { ARMS, servesDraft, type WhatIf, whatIfLaneName } from "../whatif.js";
 
 /**
  * The with-and-without lane: the chat-assistant lane with one change. Pages are opened through our
@@ -58,7 +58,7 @@ export function createWhatIfLane(opts: WhatIfLaneOptions): Lane {
   const tools: Anthropic.ToolUnion[] = [search, fetchPage];
 
   const config: LaneConfig = {
-    lane: "claude-whatif-trust",
+    lane: whatIfLaneName(whatIf.id),
     model,
     settings: {
       effort, maxTokens, maxRequests,
@@ -117,9 +117,9 @@ export function createWhatIfLane(opts: WhatIfLaneOptions): Lane {
 
   return {
     config,
-    whatIf: true,
-    description: `Simulated what-if: ${model} with web search and our own page reader, effort ${effort}. Runs marked "with" get our draft "${whatIf.title}" page in place of the live one; runs marked "without" get the live page. Only for with-and-without experiments.`,
-    aliases: ["what-if", "whatif", "trust page test"],
+    whatIf: { id: whatIf.id, vendorId: whatIf.vendorId },
+    description: `Simulated what-if: ${model} with web search and our own page reader, effort ${effort}. Runs marked "with" get our draft "${whatIf.title}" page in place of the live one; runs marked "without" get the live page. Only for with-and-without experiments on the vendor ${whatIf.vendorId}.`,
+    aliases: [whatIf.id],
     toolsForLog: () => tools,
     async run(input: RunInput): Promise<LaneResult> {
       const arm = input.simulated?.arm;

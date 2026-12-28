@@ -10,7 +10,7 @@ The readout has no proof yet that a fix changes what agents answer. In the Decem
 
 Run the same rollout questions with and without our draft trust page: 3 buyer situations, 4 runs each, 24 runs in total. On the "with" side, the draft replaces the page at `trust.algolia.com` and the old address that redirects to it. Everything else is read live on both sides. The agent isn't told.
 
-**Measure.** For each plan, how many of 12 fixed reviewer questions it answers with a link to Algolia's own site, without contradicting what Algolia publishes. The questions are in `app/whatif/algolia-trust-page/whatif.json`. Code checks each quote and link, and the scorer isn't told which side a plan is on.
+**Measure.** For each plan, how many of 12 fixed reviewer questions it answers with a link to Algolia's own site, without contradicting what Algolia publishes. 11 of the questions are shared by every vendor (`app/whatif/trust-questions.json`); the twelfth, on Agent Studio, and Algolia's published facts are in `app/whatif/algolia-trust-page/whatif.json`. Code checks each quote and link, and the scorer isn't told which side a plan is on.
 
 **Rule.** The page changed the answers if all three hold:
 
@@ -34,6 +34,6 @@ Every plan counts, including any "with" plan that never opened the page. How man
 ## How to run it (Ron, from the console)
 
 1. "Plan the experiment s3-trust-page-whatif in outdoor-gear-search/v1 for algolia, 1 repeat."
-2. "Start it on the lane claude-whatif-trust, 1 repeat, budget $15."
+2. "Start it on the lane claude-whatif-algolia-trust-page, 1 repeat, budget $15."
 3. After checking the 6 runs: "Start it again with 3 repeats, budget" and what is left of $48. The console asks to confirm the repeat.
 4. "Score the trust test for both batches, budget $3", then "Show the trust test results".

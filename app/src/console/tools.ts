@@ -28,7 +28,8 @@ export interface ToolContext {
   runner: Runner;
   casesDir: string;
   /** The draft page of the simulated with-and-without test. */
-  trustPage?: WhatIf;
+  /** The pages under whatif/, one test each. */
+  whatIfs?: WhatIf[];
   /** Replaced in tests, so scoring can run without the API. */
   scorerClient?: Anthropic;
 }
@@ -73,10 +74,11 @@ export function runsInBatch(all: RunRecord[], batchId: string): { runs: RunRecor
 
 /**
  * The runs of the with-and-without test in the given batches. The batches must share one brief and
- * one lane setup, so runs on different drafts or settings are never counted together.
+ * one lane setup, so runs on different drafts or settings are never counted together. The runs say
+ * which page they tested.
  */
-async function trustTestRuns(store: Store, whatIf: WhatIf, batchIds: string[]): Promise<{ runs: RunRecord[]; batches: string[] } | { error: string }> {
-  const all = (await store.listRuns({ vendorId: whatIf.vendorId, stage: 3 })).filter((r) => r.input.simulated);
+async function trustTestRuns(store: Store, whatIfs: WhatIf[], batchIds: string[]): Promise<{ whatIf: WhatIf; runs: RunRecord[]; batches: string[] } | { error: string }> {
+  const all = (await runsFor(store, undefined, 3)).filter((r) => r.input.simulated);
   const picked = new Map<string, RunRecord[]>();
   for (const id of batchIds) {
     const b = runsInBatch(all, id);
@@ -87,7 +89,10 @@ async function trustTestRuns(store: Store, whatIf: WhatIf, batchIds: string[]): 
   if (new Set(runs.map((r) => r.briefHash)).size > 1 || new Set(runs.map((r) => canonicalJson(r.lane))).size > 1) {
     return { error: "Those batches used different questions, drafts or settings, so they can't be counted together." };
   }
-  return { runs, batches: [...picked.keys()] };
+  const tested = (runs[0]?.lane.settings.simulated as { whatIf?: string } | undefined)?.whatIf;
+  const whatIf = whatIfs.find((w) => w.id === tested);
+  if (!whatIf) return { error: `There is no test page ${tested ?? "for those batches"} set up.` };
+  return { whatIf, runs, batches: [...picked.keys()] };
 }
 
 /** A vendor's runs, or every vendor's when no vendor is given. */
@@ -601,12 +606,11 @@ export function consoleTools(ctx: ToolContext) {
         budget_usd: z.number().positive().describe("Stop sending once these batches' reads, earlier calls included, have cost this much."),
       }),
       run: async ({ batch_ids, budget_usd }) => {
-        const whatIf = ctx.trustPage;
-        if (!whatIf) return "No what-if page is set up.";
+        const picked = await trustTestRuns(store, ctx.whatIfs ?? [], batch_ids);
+        if ("error" in picked) return picked.error;
+        const { whatIf } = picked;
         const vendor = await store.getVendor(whatIf.vendorId);
         if (!vendor) return `No vendor ${whatIf.vendorId}.`;
-        const picked = await trustTestRuns(store, whatIf, batch_ids);
-        if ("error" in picked) return picked.error;
         const done = picked.runs.filter((r) => r.status === "completed" && r.finalText);
         const scores = new Map((await store.listScores(done.map((r) => r.id))).map((s) => [s.runId, s]));
         const todo = done.filter((r) => !trustReadOf(scores.get(r.id)));
@@ -640,11 +644,10 @@ export function consoleTools(ctx: ToolContext) {
       description: "Results of the simulated with-and-without trust page test. Free. For each side: questions answered per plan, how many plans received the draft, plans with a wrong claim and the quotes; then by buyer situation and by question, an exact p-value, and a verdict from a rule fixed before any run. Needs score_trust first. Always say the test is simulated and that nothing is published. Report the verdict as given, also when nothing changed.",
       inputSchema: z.object({ batch_ids: z.array(z.string()).min(1).describe("Every batch of the test, as full ids or unique prefixes. Never leave one out because of its result.") }),
       run: async ({ batch_ids }) => {
-        const whatIf = ctx.trustPage;
-        if (!whatIf) return "No what-if page is set up.";
-        const picked = await trustTestRuns(store, whatIf, batch_ids);
+        const picked = await trustTestRuns(store, ctx.whatIfs ?? [], batch_ids);
         if ("error" in picked) return picked.error;
-        return json({ batches: picked.batches, ...trustTestResults(picked.runs, await store.listScores(picked.runs.map((r) => r.id)), whatIf) });
+        const { whatIf } = picked;
+        return json({ whatIf: whatIf.id, vendor: whatIf.vendorId, batches: picked.batches, ...trustTestResults(picked.runs, await store.listScores(picked.runs.map((r) => r.id)), whatIf) });
       },
     }),
 

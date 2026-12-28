@@ -178,8 +178,8 @@ export interface LaneResult {
 
 export interface Lane {
   config: LaneConfig;
-  /** Serves our draft in place of a live page. Runs only with-and-without experiments, and they run only here. */
-  whatIf?: boolean;
+  /** Serves our draft in place of a live page. Runs only with-and-without experiments, and they run only here. Refused for any other vendor. */
+  whatIf?: { id: string; vendorId: string };
   /** What the lane is, in plain words, for the operator. */
   description?: string;
   /** Other names the operator may use for this lane, such as "chat". */

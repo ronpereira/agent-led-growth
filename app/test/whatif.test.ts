@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
@@ -13,10 +13,12 @@ import { runDetails, runDetailsText } from "../src/engine/runDetails.ts";
 import { Runner } from "../src/engine/runner.ts";
 import { checkTrustItems, draftReads, stratifiedPermutation, TRUST_READ_VERSION, trustTestResults } from "../src/engine/trustRead.ts";
 import type { Lane, RunRecord } from "../src/engine/types.ts";
-import { loadWhatIf, servesDraft } from "../src/engine/whatif.ts";
+import { loadWhatIf, loadWhatIfs, servesDraft } from "../src/engine/whatif.ts";
 import { FileStore } from "../src/store/fileStore.ts";
 
-const whatIf = loadWhatIf(new URL("../whatif", import.meta.url).pathname, "algolia-trust-page");
+const whatIfDir = new URL("../whatif", import.meta.url).pathname;
+const whatIf = loadWhatIf(whatIfDir, "algolia-trust-page");
+const LANE = "claude-whatif-algolia-trust-page";
 const casesDir = new URL("../cases", import.meta.url).pathname;
 const exp = await loadExperiment(casesDir, "outdoor-gear-search/v1", "s3-trust-page-whatif");
 const brief = makeBrief(experimentBriefContent(exp, "algolia", ""));
@@ -149,7 +151,7 @@ async function setup(run: Lane["run"]) {
   await store.registerBrief(brief);
   const whatif: Lane = { ...createWhatIfLane({ whatIf }), run };
   const plain: Lane = { config: { lane: "plain", model: "m", settings: {} }, toolsForLog: () => [], run };
-  return { store, runner: new Runner(store, { "claude-whatif-trust": whatif, plain }, 3) };
+  return { store, runner: new Runner(store, { [LANE]: whatif, plain }, 3) };
 }
 
 test("the test runs only on its own lane, and each run is logged with its side", async () => {
@@ -158,9 +160,9 @@ test("the test runs only on its own lane, and each run is logged with its side",
   await assert.rejects(runner.startBatch(req, "plain"), /needs the what-if lane/);
   const other = makeBrief({ vendorId: "algolia", stage: 3, title: "t", outcome: "o", variants: [{ id: "a", prompt: "{vendor}" }] });
   await store.registerBrief(other);
-  await assert.rejects(runner.startBatch({ ...req, briefHash: other.hash }, "claude-whatif-trust"), /only runs with-and-without/);
+  await assert.rejects(runner.startBatch({ ...req, briefHash: other.hash }, LANE), /only runs with-and-without/);
 
-  const runs = await (await runner.startBatch(req, "claude-whatif-trust")).done;
+  const runs = await (await runner.startBatch(req, LANE)).done;
   assert.equal(runs.length, 6);
   for (const r of runs) {
     assert.equal(r.input.simulated!.arm, r.factors!.whatif);
@@ -219,7 +221,7 @@ test("the verdict follows the rule fixed in advance", () => {
 
 test("console: score_trust reads finished plans once, trust_test_results reports them, and other batches are refused", async () => {
   const { store, runner } = await setup(async () => ({ finalText: "Data is encrypted at rest (https://trust.algolia.com/).", transcript: [], servedModel: "claude-opus-5-5", stopReason: "end_turn", usage: {} }));
-  const { batchId, done } = await runner.startBatch({ vendorId: "algolia", briefHash: brief.hash, purpose: "full", repeats: 1 }, "claude-whatif-trust");
+  const { batchId, done } = await runner.startBatch({ vendorId: "algolia", briefHash: brief.hash, purpose: "full", repeats: 1 }, LANE);
   await done;
   let calls = 0;
   const scorerClient = new Anthropic({ apiKey: "test", fetch: (async (_u: unknown, init: RequestInit) => {
@@ -229,7 +231,7 @@ test("console: score_trust reads finished plans once, trust_test_results reports
     const items = whatIf.questions.map((q) => (q.id === "encryption" ? item(q.id) : item(q.id, { status: "not-mentioned", quote: "", link: "" })));
     return Response.json({ id: "s", type: "message", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 1000, output_tokens: 100 }, content: [{ type: "text", text: JSON.stringify({ items }) }] });
   }) as never });
-  const tools = consoleTools({ store, runner, casesDir, trustPage: whatIf, scorerClient });
+  const tools = consoleTools({ store, runner, casesDir, whatIfs: [whatIf], scorerClient });
   const call = async (name: string, input: object) => (tools.find((t) => t.name === name) as any).run(input) as Promise<string>;
 
   const first = JSON.parse(await call("score_trust", { batch_ids: [batchId.slice(0, 8)], budget_usd: 5 }));
@@ -241,4 +243,44 @@ test("console: score_trust reads finished plans once, trust_test_results reports
   assert.equal(results.bySide.with.meanQuestionsAnswered, 1);
   assert.match(results.verdict, /not finished/);
   assert.match(await call("trust_test_results", { batch_ids: ["nope"] }), /No runs in a batch/);
+});
+
+/** A copy of the test pages with a second vendor's added, from files alone. */
+async function withSecondVendor(change: (meta: any) => void = () => {}) {
+  const dir = path.join(await mkdtemp(path.join(os.tmpdir(), "alg-whatif-dir-")), "whatif");
+  await cp(whatIfDir, dir, { recursive: true });
+  const meta = JSON.parse(await readFile(path.join(dir, "algolia-trust-page", "whatif.json"), "utf8"));
+  Object.assign(meta, { id: "acme-trust-page", vendorId: "acme", vendorSite: "acme.com", title: "Acme Trust", serveAt: ["https://acme.com/trust"] });
+  delete meta.extraQuestions;
+  change(meta);
+  await mkdir(path.join(dir, "acme-trust-page"));
+  await writeFile(path.join(dir, "acme-trust-page", "whatif.json"), JSON.stringify(meta));
+  await writeFile(path.join(dir, "acme-trust-page", "page.md"), "# Acme Trust");
+  return dir;
+}
+
+test("a second vendor needs only files: it gets its own lane and the shared questions", async () => {
+  const all = loadWhatIfs(await withSecondVendor());
+  assert.deepEqual(all.map((w) => [w.id, w.vendorId, w.questions.length]), [["acme-trust-page", "acme", 11], ["algolia-trust-page", "algolia", 12]]);
+  assert.deepEqual(all.map((w) => createWhatIfLane({ whatIf: w }).config.lane), ["claude-whatif-acme-trust-page", LANE]);
+  assert.ok(servesDraft(all[0], "https://www.acme.com/trust/") && !servesDraft(all[0], "https://trust.algolia.com"));
+  // The shared list is used for every vendor, so it can't name one.
+  assert.doesNotMatch(await readFile(path.join(whatIfDir, "trust-questions.json"), "utf8"), /algolia|snaplogic/i);
+});
+
+test("a test page with missing or stray facts, or the wrong id, is refused", async () => {
+  const load = async (change: (m: any) => void) => loadWhatIfs(await withSecondVendor(change));
+  await assert.rejects(load((m) => { delete m.facts.dpa; }), /no facts for: dpa/);
+  await assert.rejects(load((m) => { m.facts.dpaa = "x"; }), /don't exist: dpaa/);
+  await assert.rejects(load((m) => { m.id = "other"; }), /must match the folder name/);
+  await assert.rejects(load((m) => { m.extraQuestions = [{ id: "dpa", ask: "", answered: "", facts: "" }]; }), /same question id twice/);
+});
+
+test("a test page can't be used for another vendor's questions", async () => {
+  const { store, runner } = await setup(async () => { throw new Error("must not run"); });
+  await store.upsertVendor({ id: "acme", name: "Acme", aliases: [], category: "search", createdAt: "" });
+  const acme = makeBrief(experimentBriefContent(exp, "acme", ""));
+  await store.registerBrief(acme);
+  await assert.rejects(runner.startBatch({ vendorId: "acme", briefHash: acme.hash, purpose: "full", repeats: 1 }, LANE), /draft page for algolia, so it can't run questions about acme/);
+  assert.equal((await store.listRuns({ vendorId: "acme" })).length, 0);
 });
