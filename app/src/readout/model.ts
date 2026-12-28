@@ -133,6 +133,8 @@ export const ReadoutFile = z.object({
     status: Status,
     note: z.string().optional(),
     fixId: z.string().optional(),
+    /** Which test's questions are run twice: the choice test (vendor never named) or the rollout test (vendor named). */
+    test: z.enum(["choice", "rollout"]).default("choice"),
     cells: z.string().optional(),
     without: Count.optional(),
     with: Count.optional(),

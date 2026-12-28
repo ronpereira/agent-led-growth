@@ -125,7 +125,7 @@ function proof(r: Readout, n: number) {
     return section("proof", n, "The proof", `One fix tested with and without, before ${r.vendorName} publishes anything.`,
       `${pending("the simulated with-and-without test of one fix, with the count of runs that actually read the page.", p.note)}
   <div class="ab slot"><div><span>Without the page</span><b>–</b></div><div><span>With the page</span><b>–</b></div><div><span>Runs that read the page</span><b>–</b></div></div>
-  <p class="label">Simulated: the same choice-test questions run twice, once against today's public pages and once with the draft page in place.</p>`);
+  <p class="label">Simulated: the same ${p.test}-test questions run twice, once against today's public pages and once with the draft page in place.</p>`);
   }
   const fix = r.fixes.items.find((f) => f.id === p.fixId);
   return section("proof", n, "The proof", `One fix tested with and without, before ${r.vendorName} publishes anything.`,
@@ -137,7 +137,7 @@ function proof(r: Readout, n: number) {
   </div>
   ${p.measure ? `<p><strong>Measure:</strong> ${esc(p.measure)}${p.cells ? `. <strong>Questions:</strong> ${esc(p.cells)}` : ""}</p>` : ""}
   ${p.reading ? `<p>${esc(p.reading)}</p>` : ""}
-  <p class="label">Simulated: the same choice-test questions run twice, once against today's public pages and once with the draft page in place. It shows the fix can work; the pilot's re-runs on live pages are what count.</p>`);
+  <p class="label">Simulated: the same ${p.test}-test questions run twice, once against today's public pages and once with the draft page in place. It shows the fix can work; the pilot's re-runs on live pages are what count.</p>`);
 }
 
 const CHOICE_STEPS: StepId[] = ["frame", "discover", "evaluate"];
