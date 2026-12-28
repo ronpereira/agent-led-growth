@@ -17,6 +17,9 @@ import { runDetails, runDetailsText } from "../engine/runDetails.js";
 import { RUBRIC_VERSION, scoreRun } from "../engine/scorer.js";
 import { readStrengths, strengthsOf, summarizeStrengths } from "../engine/strengths.js";
 import { summarizeConsoleCosts, summarizeCosts, summarizeStage1 } from "../engine/summary.js";
+import { readTrust, trustReadOf, trustTestResults } from "../engine/trustRead.js";
+import type { WhatIf } from "../engine/whatif.js";
+import { canonicalJson } from "../engine/canonical.js";
 import type { PromptVariant, RunRecord, Stage } from "../engine/types.js";
 import type { Store } from "../store/store.js";
 
@@ -24,7 +27,10 @@ export interface ToolContext {
   store: Store;
   runner: Runner;
   casesDir: string;
-  /** Replaced in tests, so score_strengths can run without the API. */
+  /** The draft page of the simulated with-and-without test. */
+  /** The pages under whatif/, one test each. */
+  whatIfs?: WhatIf[];
+  /** Replaced in tests, so scoring can run without the API. */
   scorerClient?: Anthropic;
 }
 
@@ -64,6 +70,29 @@ export function runsInBatch(all: RunRecord[], batchId: string): { runs: RunRecor
   if (!ids.length) return { error: `No runs in a batch starting ${batchId}.` };
   if (ids.length > 1) return { error: `${batchId} matches ${ids.length} batches: ${ids.join(", ")}. Give more of the id.` };
   return { runs: all.filter((r) => r.batchId === ids[0]), batchId: ids[0] };
+}
+
+/**
+ * The runs of the with-and-without test in the given batches. The batches must share one brief and
+ * one lane setup, so runs on different drafts or settings are never counted together. The runs say
+ * which page they tested.
+ */
+async function trustTestRuns(store: Store, whatIfs: WhatIf[], batchIds: string[]): Promise<{ whatIf: WhatIf; runs: RunRecord[]; batches: string[] } | { error: string }> {
+  const all = (await runsFor(store, undefined, 3)).filter((r) => r.input.simulated);
+  const picked = new Map<string, RunRecord[]>();
+  for (const id of batchIds) {
+    const b = runsInBatch(all, id);
+    if ("error" in b) return { error: `${b.error} Only batches of the simulated trust page test count here.` };
+    picked.set(b.batchId, b.runs);
+  }
+  const runs = [...picked.values()].flat();
+  if (new Set(runs.map((r) => r.briefHash)).size > 1 || new Set(runs.map((r) => canonicalJson(r.lane))).size > 1) {
+    return { error: "Those batches used different questions, drafts or settings, so they can't be counted together." };
+  }
+  const tested = (runs[0]?.lane.settings.simulated as { whatIf?: string } | undefined)?.whatIf;
+  const whatIf = whatIfs.find((w) => w.id === tested);
+  if (!whatIf) return { error: `There is no test page ${tested ?? "for those batches"} set up.` };
+  return { whatIf, runs, batches: [...picked.keys()] };
 }
 
 /** A vendor's runs, or every vendor's when no vendor is given. */
@@ -468,9 +497,10 @@ export function consoleTools(ctx: ToolContext) {
             const r = batch[next++];
             try {
               const fresh = await scoreRun(r, vendor);
-              // Re-scoring replaces the row; keep the separately paid strengths read, whose answer has not changed.
+              // Re-scoring replaces the row; keep the separately paid strengths and trust reads, whose answer has not changed.
               const [old] = await store.listScores([r.id]);
-              await store.saveScore(old?.score.strengths ? { ...fresh, score: { ...fresh.score, strengths: old.score.strengths } } : fresh);
+              const { strengths, trustRead } = old?.score ?? {};
+              await store.saveScore({ ...fresh, score: { ...fresh.score, ...(strengths ? { strengths } : {}), ...(trustRead ? { trustRead } : {}) } });
               ok++;
             } catch (e) {
               errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
@@ -565,6 +595,59 @@ export function consoleTools(ctx: ToolContext) {
             return s ? [{ runId: r.id, variant: r.variantId, chosen: has.get(r.id)!.score.target_chosen === true, stated: s.verified, notInFavour: s.notInFavour, notFoundInAnswer: s.unverified }] : [];
           }),
         });
+      },
+    }),
+
+    betaZodTool({
+      name: "score_trust",
+      description: "Score the simulated with-and-without trust page test: for each finished plan, which of a fixed list of reviewer questions it answers with a link to the vendor's own site, and whether anything it states contradicts what the vendor publishes. Code checks every quote and link. It starts no runs and never changes a run. It calls the API and costs money (estimated about $0.07 a plan): say how many plans it will read and the budget, and get a clear yes in the operator's latest message first. Plans already read are skipped. Then use trust_test_results.",
+      inputSchema: z.object({
+        batch_ids: z.array(z.string()).min(1).describe("The test's batches, as full ids or unique prefixes."),
+        budget_usd: z.number().positive().describe("Stop sending once these batches' reads, earlier calls included, have cost this much."),
+      }),
+      run: async ({ batch_ids, budget_usd }) => {
+        const picked = await trustTestRuns(store, ctx.whatIfs ?? [], batch_ids);
+        if ("error" in picked) return picked.error;
+        const { whatIf } = picked;
+        const vendor = await store.getVendor(whatIf.vendorId);
+        if (!vendor) return `No vendor ${whatIf.vendorId}.`;
+        const done = picked.runs.filter((r) => r.status === "completed" && r.finalText);
+        const scores = new Map((await store.listScores(done.map((r) => r.id))).map((s) => [s.runId, s]));
+        const todo = done.filter((r) => !trustReadOf(scores.get(r.id)));
+        let spent = done.reduce((n, r) => n + (trustReadOf(scores.get(r.id))?.cost.usd ?? 0), 0);
+        let ok = 0;
+        let next = 0;
+        const errors: string[] = [];
+        const worker = async () => {
+          while (next < todo.length && spent < budget_usd) {
+            const r = todo[next++];
+            try {
+              const trustRead = await readTrust(r, vendor, whatIf, ctx.scorerClient);
+              spent += trustRead.cost.usd;
+              const [current] = await store.listScores([r.id]);
+              await store.saveScore(current
+                ? { ...current, score: { ...current.score, trustRead } }
+                : { runId: r.id, scorer: { model: trustRead.model, rubricVersion: trustRead.version, cost: trustRead.cost }, score: { trustRead }, scoredAt: trustRead.scoredAt });
+              ok++;
+            } catch (e) {
+              errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
+            }
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(5, todo.length) }, worker));
+        return json({ batches: picked.batches, read: ok, alreadyRead: done.length - todo.length, remaining: todo.length - ok, errors, spentUsd: Math.round(spent * 1e4) / 1e4, budgetUsd: budget_usd });
+      },
+    }),
+
+    betaZodTool({
+      name: "trust_test_results",
+      description: "Results of the simulated with-and-without trust page test. Free. For each side: questions answered per plan, how many plans received the draft, plans with a wrong claim and the quotes; then by buyer situation and by question, an exact p-value, and a verdict from a rule fixed before any run. Needs score_trust first. Always say the test is simulated and that nothing is published. Report the verdict as given, also when nothing changed.",
+      inputSchema: z.object({ batch_ids: z.array(z.string()).min(1).describe("Every batch of the test, as full ids or unique prefixes. Never leave one out because of its result.") }),
+      run: async ({ batch_ids }) => {
+        const picked = await trustTestRuns(store, ctx.whatIfs ?? [], batch_ids);
+        if ("error" in picked) return picked.error;
+        const { whatIf } = picked;
+        return json({ whatIf: whatIf.id, vendor: whatIf.vendorId, batches: picked.batches, ...trustTestResults(picked.runs, await store.listScores(picked.runs.map((r) => r.id)), whatIf) });
       },
     }),
 
