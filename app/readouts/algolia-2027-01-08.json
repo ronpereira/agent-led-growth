@@ -19,7 +19,7 @@
     ]
   },
   "decision": {
-    "lead": "There is no fixed decision tree. We give the agent a buyer's request, web search and a page reader. It decides what to look for, what to trust and what to pick. The runs we read closely still follow the same five steps.",
+    "lead": "Agents create their own decision tree. We give the agent a buyer's request, web search and a page reader. It decides what to look for, what to trust and what to pick. The runs we read closely still follow the same five steps. The choice goes deeper than being mentioned: all 135 runs named you, and 57 still chose something else.",
     "path": [
       {
         "name": "Reads the request",
@@ -42,7 +42,7 @@
         "vendor": "89 of 135 runs read at least one of your pages."
       },
       {
-        "name": "Weighs and recommends",
+        "name": "Weighs and chooses",
         "what": "It estimates the monthly cost, sets the gaps against the strengths, and picks one.",
         "vendor": "Chosen in 78 of 135 runs. Cost was the top reason when you were dropped."
       }
