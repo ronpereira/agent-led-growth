@@ -65,18 +65,12 @@ function frame(r: Readout, n: number) {
 function decision(r: Readout, n: number) {
   const d = r.decision!;
   const c = d.comparison;
-  const s = d.strengths;
   return section("decision", n, "How an agent decides", `The path from a buyer's request to a choice, and where ${r.vendorName} gains or loses on it.`,
     `<p class="lead">${esc(d.lead)}</p>
   <ol class="path">${d.path.map((p, i) => `<li><h3><b>${i + 1}</b> ${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="you"><span>Where ${esc(r.vendorName)} stands</span>${esc(p.vendor)}</p></li>`).join("")}</ol>
   <h3>${esc(c.title)}</h3>
   <p>${esc(c.intro)}</p>
   <table class="compare"><thead><tr><th></th>${c.runs.map((x) => `<th>${esc(x.label)}<strong>${esc(x.chose)}</strong></th>`).join("")}</tr></thead><tbody>${c.rows.map((row) => `<tr><th scope="row">${esc(row.label)}</th>${row.cells.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>
-  ${s ? `<h3>${esc(s.title)}</h3>
-  <p>${esc(s.lead)}</p>
-  <table class="reasons"><thead><tr><th>Reason the agent gave</th><th>Of the ${s.of} runs that chose ${esc(r.vendorName)}</th></tr></thead><tbody>${s.items.map((x) => `<tr><th scope="row">${esc(x.label)}</th><td>${x.runs}</td></tr>`).join("")}</tbody></table>
-  <p>${esc(s.rivals)}</p>
-  <p class="muted small">${esc(s.note)}</p>` : ""}
   <h3>What this means for ${esc(r.vendorName)}</h3>
   <ul>${d.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
   <p class="muted small">${esc(d.limits)} Runs shown: ${c.runs.map((x) => esc(x.runId.slice(0, 8))).join(" and ")}.</p>`);
@@ -113,7 +107,7 @@ function fixes(r: Readout, n: number) {
   }).join("")}</div>`;
   const body =
     r.fixes.status !== "pending"
-      ? `${proposed ? proposedNote("these are the leading candidates from the results so far. The final 3 to 5 are picked before the call.", r.fixes.note) : ""}${caveats(r)}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div>`
+      ? `<p class="lead">These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. The pilot tests whether each fix moves its own measure. How often ${esc(r.vendorName)} is chosen is reported, not judged.</p>${proposed ? proposedNote("these are the leading candidates from the results so far. The final 3 to 5 are picked before the call.", r.fixes.note) : ""}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div>`
       : `${pending("3 to 5 publish-ready fixes from groups 1 to 3, picked once the belief audit and the trial, integrate and approve runs are in.", r.fixes.note)}
   <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>Where agents drop ${esc(r.vendorName)}</dt><dd>Step, and in how many runs</dd><dt>The agent's reason</dt><dd>In its own words</dd><dt>What to publish</dt><dd>The page or path, sourced to ${esc(r.vendorName)}'s public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
   return section("fixes", n, "The fixes, on the cycle", `Fixes ${r.vendorName} can publish in days, each placed at the step where agents drop ${r.vendorName}.`, map + body);
@@ -155,6 +149,18 @@ function stepRow(c: CycleStep, r: Readout) {
   return `<tr class="${c.status}"><td><b>${STEP_INFO[c.step].n}</b> ${esc(STEP_INFO[c.step].name)}<br><span class="muted">${esc(STEP_INFO[c.step].question)}</span></td><td>${result}</td><td>${drops}</td><td>${reasons || "–"}${c.source ? `<br><span class="muted small">Source: ${esc(c.source)}</span>` : ""}${c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ""}</td></tr>`;
 }
 
+/** The agents' own reasons for choosing the vendor. Shown with the evidence, labelled as what agents said, not what we observed. */
+function strengths(r: Readout) {
+  const s = r.decision?.strengths;
+  if (!s) return "";
+  return `<h3>${esc(s.title)}</h3>
+  <p class="label">The agents' own account: the reasons they gave, not what we observed. The fixes don't rest on these.</p>
+  <p>${esc(s.lead)}</p>
+  <table class="reasons"><thead><tr><th>Reason the agent gave</th><th>Of the ${s.of} runs that chose ${esc(r.vendorName)}</th></tr></thead><tbody>${s.items.map((x) => `<tr><th scope="row">${esc(x.label)}</th><td>${x.runs}</td></tr>`).join("")}</tbody></table>
+  <p>${esc(s.rivals)}</p>
+  <p class="muted small">${esc(s.note)}</p>`;
+}
+
 function evidence(r: Readout, n: number) {
   const a = r.beliefAudit;
   const audit =
@@ -163,13 +169,14 @@ function evidence(r: Readout, n: number) {
   ${a.examples.length ? `<table class="claims"><tr><th>What agents claimed or left open</th><th>What ${esc(r.vendorName)}'s pages say</th><th>Verdict</th><th>Group</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td>${esc(e.finding ?? "")}${e.sources.length ? `<br><span class="small">${e.sources.map(link).join(" · ")}</span>` : ""}</td><td class="v-${e.verdict}">${esc(VERDICT_WORDS[e.verdict])}</td><td>${e.group ? `<span class="tag g${e.group}">${e.group}</span>` : "–"}</td></tr>`).join("")}</table>` : ""}`
       : pending(`the belief audit: every claim agents made about ${r.vendorName}, checked against ${r.vendorName}'s public pages as right, wrong, stale or unverifiable.`, a.note);
   const fixSteps = new Set(r.fixes.status !== "pending" ? r.fixes.items.map((f) => f.step) : []);
-  return section("evidence", n, "The evidence behind them", `The whole cycle, with a count per step, to show the fixes target the steps where ${r.vendorName} actually loses.`,
+  return section("evidence", n, "What happened in the runs", `The whole buying cycle, with a count per step: 135 blind runs for steps 1 to 3 and 12 rollout plans that name ${r.vendorName} for steps 4 to 6. The fixes that follow target the steps where ${r.vendorName} loses.`,
     `${caveats(r)}<table class="cycle"><thead><tr><th>Step</th><th>Result</th><th>Drops</th><th>Top reasons</th></tr></thead><tbody>${r.cycle
       .slice()
       .sort((x, y) => STEP_INFO[x.step].n - STEP_INFO[y.step].n)
       .map((c) => stepRow(c, r).replace("<tr class=\"", `<tr class="${fixSteps.has(c.step) ? "has-fix " : ""}`))
       .join("")}</tbody></table>
   <p class="muted small">${esc(r.cycleSource.note)}${r.baseline ? ` Blind runs: ${esc(r.vendorName)}'s name is never in the question.` : ""}</p>
+  ${strengths(r)}
   <h3>What agents believe about ${esc(r.vendorName)}</h3>
   ${a.scope ? `<p class="muted small">${esc(a.scope)}</p>` : ""}
   ${audit}`);
@@ -353,9 +360,9 @@ export function renderReadout(r: Readout) {
   const parts: { id: string; label: string; render: (r: Readout, n: number) => string }[] = [
     { id: "frame", label: "Frame", render: frame },
     ...(r.decision ? [{ id: "decision", label: "How an agent decides", render: decision }] : []),
+    { id: "evidence", label: "What happened", render: evidence },
     { id: "fixes", label: "Fixes", render: fixes },
     { id: "proof", label: "Proof", render: proof },
-    { id: "evidence", label: "Evidence", render: evidence },
     { id: "advice", label: "Advice", render: advice },
     { id: "pilot", label: "Pilot offer", render: pilot },
   ];

@@ -25,7 +25,7 @@ test("slugs can't reach outside the readouts folder", async () => {
 test("the readout follows the approved demo order, and the pilot is last", async () => {
   const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
   const html = renderReadout(r);
-  const order = ["id=\"frame\"", "id=\"decision\"", "id=\"fixes\"", "id=\"proof\"", "id=\"evidence\"", "id=\"advice\"", "id=\"pilot\""].map((x) => html.indexOf(x));
+  const order = ["id=\"frame\"", "id=\"decision\"", "id=\"evidence\"", "id=\"fixes\"", "id=\"proof\"", "id=\"advice\"", "id=\"pilot\""].map((x) => html.indexOf(x));
   assert.ok(order.every((x) => x > 0));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   // Pending parts say so instead of showing numbers.
@@ -40,7 +40,7 @@ test("how an agent decides: both runs side by side, fixes point to the path, and
   for (const x of f.decision!.comparison.runs) assert.ok(html.includes(x.chose) && html.includes(x.runId.slice(0, 8)));
   assert.match(html, /Where it acts on the agent's path<\/dt><dd>4 Opens a few pages/);
 
-  assert.match(html, /Why agents choose Algolia/);
+  assert.match(html, /Why agents say they choose Algolia/);
   assert.match(html, /not proven causes/);
 
   const bad = structuredClone(f);
@@ -52,11 +52,11 @@ test("how an agent decides: both runs side by side, fixes point to the path, and
   assert.match(problems, /isn't on the agent's path/);
   assert.match(problems, /more runs than chose the vendor/);
   const noStrengths = renderReadout(await buildReadout({ ...f, decision: { ...f.decision!, strengths: undefined } }));
-  assert.ok(!noStrengths.includes("Why agents choose Algolia"));
+  assert.ok(!noStrengths.includes("Why agents say they choose Algolia"));
 
   const without = renderReadout(await buildReadout({ ...f, decision: undefined }));
   assert.ok(!without.includes("id=\"decision\""));
-  assert.match(without, /id="fixes" class="page">\s*<header class="sec"><span class="num">2</);
+  assert.match(without, /id="evidence" class="page">\s*<header class="sec"><span class="num">2</);
 });
 
 test("checks catch a readout that breaks the demo rules", async () => {

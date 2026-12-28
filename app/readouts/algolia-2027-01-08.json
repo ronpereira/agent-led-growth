@@ -101,7 +101,7 @@
       ]
     },
     "strengths": {
-      "title": "Why agents choose Algolia",
+      "title": "Why agents say they choose Algolia",
       "lead": "When agents pick Algolia, the reasons they give are mostly about saving the team's time: staff can tune results themselves, the parts are ready-made, and buying needs no contract.",
       "of": 78,
       "items": [
@@ -271,7 +271,7 @@
           "of": 12
         },
         "howOftenLabel": "stage 3 plans that opened the pricing page and got a plan table with no readable marks",
-        "agentReason": "\"The per-plan tick marks didn't come through.\" 9 of the 11 got a short piece of the page, with no search prices either; 2 got the full page. Plans couldn't tell which plan includes Merchandising Studio (in brief B, 4 of 4) or Agent Studio (in brief C, 3 of 4). In the blind baseline, cost was the top drop reason in every brief.",
+        "agentReason": "\"The per-plan tick marks didn't come through.\" 9 of the 11 got a short piece of the page, with no search prices either; 2 got the full page. Plans couldn't tell which plan includes Merchandising Studio (in brief B, 4 of 4) or Agent Studio (in brief C, 3 of 4).",
         "whatToPublish": "A pricing page an agent can fetch as plain text: worked monthly costs at mid-market volumes and what counts as a request; a table of which plan includes Merchandising Studio, Agent Studio and NeuralSearch; the SLA by current plan name; and one consistent answer on AI Synonyms, which the Grow page lists under two plans.",
         "measure": "In blind runs, the share that price Algolia correctly at the stated load; in rollout plans, \"unclear which plan\" stuck points, and plans that open the pricing page and get no readable plan marks (checked in the page text)",
         "baseline": {
@@ -595,7 +595,7 @@
     "Most blind runs judged Algolia's price without its main pricing page: 34 of 135 read it. Another 38 asked for it and were refused by the AI provider's page reader, which opens only addresses the agent has already come across. That is not a fault in Algolia's page. These runs relied on Algolia's other pages, search results or other sites.",
     "The pricing page (11 of 12) and Trust Center (10 of 12) counts come from the page text each rollout plan received, not from what it reported. They show what one AI provider's page reader got, which can differ from what a browser shows.",
     "Steps 4 to 6 rest on 12 plans, 4 per brief. Treat the counts as patterns, not rates.",
-    "All 12 plans used up their research limit (20 searches or 20 fetches). A question left unanswered may mean the agent ran out of research, not that the answer isn't published. The belief audit below checks which answers exist.",
+    "All 12 plans used up their research limit (20 searches or 20 fetches). A question left unanswered may mean the agent ran out of research, not that the answer isn't published. The belief audit checks which answers exist.",
     "Steps 4 to 6 come from plans that name Algolia, so they are build-path findings, not evidence about being chosen."
   ]
 }
