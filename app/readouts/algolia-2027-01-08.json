@@ -38,7 +38,7 @@
       },
       {
         "name": "Opens a few pages",
-        "what": "The agent decides mostly from the few lines each search result shows. It opened only 3 pages in the first run and 4 in the second.",
+        "what": "Each search returns a list of pages with short extracts. Much of what the agent believes comes from a few lines, sometimes from someone else's site, rather than from Algolia's own full page.",
         "vendor": "In 46 of 135 runs, the agent judged Algolia without reading a single Algolia page. The other 89 read at least one."
       },
       {
