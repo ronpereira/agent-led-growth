@@ -3,6 +3,7 @@ import { checkForLeaks } from "./leakCheck.js";
 import { buildRunInput, shuffled } from "./inputs.js";
 import { canonicalJson } from "./canonical.js";
 import { costFromUsage } from "./cost.js";
+import { type Arm, ARMS, WHATIF_FACTOR } from "./whatif.js";
 import type { Lane, RunPurpose, RunRecord } from "./types.js";
 import { STAGE_BLINDNESS } from "./types.js";
 import type { Store } from "../store/store.js";
@@ -133,11 +134,21 @@ export class Runner {
     const variants = brief.variants.filter((v) => !req.variantIds || req.variantIds.includes(v.id));
     if (variants.length === 0) throw new Error("No matching variants.");
 
+    // On an ordinary lane both sides would get the live page and be reported as a comparison.
+    for (const v of variants) {
+      const arm = v.factors?.[WHATIF_FACTOR];
+      if (Boolean(arm) !== Boolean(lane.whatIf)) {
+        throw new Error(arm ? `Variant ${v.id} is part of a simulated what-if, so it needs the what-if lane, not ${resolved}.` : `${resolved} only runs with-and-without experiments.`);
+      }
+      if (arm && !ARMS.includes(arm as Arm)) throw new Error(`Variant ${v.id}: ${arm} is not one of ${ARMS.join(", ")}.`);
+    }
+
     const records: RunRecord[] = [];
     for (const variant of variants) {
       const repeats = req.repeatsByVariant?.[variant.id] ?? req.repeats;
       for (let i = 0; i < repeats; i++) {
         const input = buildRunInput(brief, variant, vendor, lane.toolsForLog());
+        if (lane.whatIf) input.simulated = { arm: variant.factors![WHATIF_FACTOR] as Arm };
         const record: RunRecord = {
           id: randomUUID(),
           purpose: req.purpose,

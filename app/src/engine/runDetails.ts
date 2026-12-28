@@ -20,6 +20,8 @@ export interface RunDetails {
   status: string;
   model: string | null;
   cost: number | null;
+  /** Set on runs of a simulated what-if: whether our draft page was served. */
+  simulated?: "with" | "without";
   /** The exact message the agent received. */
   prompt: string;
   /** What the agent did from the prompt to the answer, in order. */
@@ -160,6 +162,7 @@ export function runDetails(run: RunRecord): RunDetails {
     status: run.status,
     model: run.servedModel,
     cost: run.cost?.usd ?? null,
+    ...(run.input.simulated ? { simulated: run.input.simulated.arm } : {}),
     prompt: run.input.userPrompt,
     steps,
     hasReasoning: steps.some((s) => s.kind === "reasoning"),
@@ -189,6 +192,7 @@ export function runDetailsText(d: RunDetails, evidence?: RunEvidence): string {
     for (const a of evidence.agentAddressedPages) lines.push(`- Page addresses AI agents: ${a.url} | "${a.excerpt}"`);
     lines.push("");
   }
+  if (d.simulated) lines.push(d.simulated === "with" ? "SIMULATED: our draft page replaced the vendor's live page in this run. The agent was not told." : "SIMULATED TEST, comparison side: this run got the vendor's live page.", "");
   lines.push("PROMPT SENT", d.prompt, "");
   lines.push(`WHAT THE AGENT DID, IN ORDER (${d.steps.length} steps)`);
   if (!d.hasReasoning) lines.push("The model's reasoning was not saved for this run. What it said, searched and read is below, in order.");

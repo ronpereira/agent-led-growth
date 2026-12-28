@@ -102,6 +102,8 @@ export interface RunInput {
   tools: unknown[];
   /** Stage 2: the order the shortlist was shown in (randomized per run). */
   shortlistOrder?: string[];
+  /** With-and-without experiments only: which side this run is on. Logged and read by the lane; never sent to the agent. */
+  simulated?: { arm: import("./whatif.js").Arm };
 }
 
 export interface LeakCheckResult {
@@ -176,6 +178,8 @@ export interface LaneResult {
 
 export interface Lane {
   config: LaneConfig;
+  /** Serves our draft in place of a live page. Runs only with-and-without experiments, and they run only here. */
+  whatIf?: boolean;
   /** What the lane is, in plain words, for the operator. */
   description?: string;
   /** Other names the operator may use for this lane, such as "chat". */
