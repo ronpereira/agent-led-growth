@@ -170,6 +170,8 @@ export const ReadoutFile = z.object({
     rerunWeeks: z.number().int(),
     /** A fall in the share of runs choosing the vendor, in points, that both sides review before a pass counts. */
     choiceFallReviewPoints: z.number().default(12),
+    /** The program is month to month; the vendor can cancel with this many days' notice. */
+    cancelNoticeDays: z.number().int().default(30),
     vendorSigner: z.string().optional(),
     vendorPublisher: z.string().optional(),
   }),
