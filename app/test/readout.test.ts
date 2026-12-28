@@ -76,10 +76,13 @@ test("checks catch a readout that breaks the demo rules", async () => {
 test("pilot screen states option C: one proven fix is a pass, fee, standing ledger", async () => {
   const r = await buildReadout((await loadReadoutFile(DIR, "layout-sample"))!);
   const html = renderPilot(r);
-  assert.match(html, /At least <strong>one fix<\/strong> reaches its written target/);
+  assert.match(html, /At least <strong>one fix<\/strong> changes what agents answer, by its written target/);
+  assert.match(html, /falls by more than 12 points, both sides review why before the pass counts/);
+  assert.match(html, /can cancel with 30 days' notice/);
+  assert.match(html, /Approve every pricing and security statement before publishing it/);
   assert.match(html, /\$6,000 a month/);
   assert.match(html, /standing ledger/);
-  assert.match(html, /not part of the pass/);
+  assert.match(html, /It is not a target, but a fall of more than 12 points is reviewed before a pass counts/);
   for (const f of r.fixes.items) assert.ok(html.includes(f.title));
 });
 

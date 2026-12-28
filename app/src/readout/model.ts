@@ -133,6 +133,8 @@ export const ReadoutFile = z.object({
     status: Status,
     note: z.string().optional(),
     fixId: z.string().optional(),
+    /** Which test's questions are run twice: the choice test (vendor never named) or the rollout test (vendor named). */
+    test: z.enum(["choice", "rollout"]).default("choice"),
     cells: z.string().optional(),
     without: Count.optional(),
     with: Count.optional(),
@@ -168,6 +170,10 @@ export const ReadoutFile = z.object({
     monthlyFee: z.number(),
     publishWithinWeeks: z.number().int(),
     rerunWeeks: z.number().int(),
+    /** A fall in the share of runs choosing the vendor, in points, that both sides review before a pass counts. */
+    choiceFallReviewPoints: z.number().default(12),
+    /** The program is month to month; the vendor can cancel with this many days' notice. */
+    cancelNoticeDays: z.number().int().default(30),
     vendorSigner: z.string().optional(),
     vendorPublisher: z.string().optional(),
   }),
