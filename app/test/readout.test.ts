@@ -30,14 +30,15 @@ test("the readout follows the approved demo order, and the pilot is last", async
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   // Pending parts say so instead of showing numbers.
   assert.match(html, /Waiting on results/);
-  // Steps 7 and 8 are a stated plan, not a measurement.
-  assert.match(html, /stated plan/);
+  // Operate and Renew are named as not tested yet; no run codes, file paths or "on the cycle" shorthand.
+  assert.match(html, /Operate and Renew: not tested yet\./);
+  assert.doesNotMatch(html, /stated plan|on the cycle|Runs shown/);
 });
 
 test("how an agent decides: both runs side by side, fixes point to the path, and it is optional", async () => {
   const f = (await loadReadoutFile(DIR, "algolia-2027-01-08"))!;
   const html = renderReadout(await buildReadout(f));
-  for (const x of f.decision!.comparison.runs) assert.ok(html.includes(x.chose) && html.includes(x.runId.slice(0, 8)));
+  for (const x of f.decision!.comparison.runs) assert.ok(html.includes(x.chose) && !html.includes(x.runId.slice(0, 8)));
   assert.ok(!html.includes("Where it acts on the agent's path"));
 
   assert.match(html, /Why agents say they choose Algolia/);

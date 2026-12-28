@@ -50,7 +50,7 @@ const REASON_WORDS: Record<string, string> = {
 
 function section(id: string, n: number | string, title: string, proves: string, body: string) {
   return `<section id="${id}" class="page">
-  <header class="sec"><span class="num">${n}</span><div><h2>${esc(title)}</h2><p class="proves">${esc(proves)}</p></div></header>
+  <header class="sec"><span class="num">${n}</span><div><h2>${esc(title)}</h2>${proves ? `<p class="proves">${esc(proves)}</p>` : ""}</div></header>
   ${body}
 </section>`;
 }
@@ -60,7 +60,7 @@ function frame(r: Readout, n: number) {
     "frame",
     n,
     "The frame",
-    "The agent is now a member of the buying team, on every surface buyers use.",
+    "", // The headline below says it; a subtitle would repeat it.
     `<p class="lead">${esc(r.frame.headline)}</p>
   <ul class="points">${r.frame.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
   ${grouped("cycle-strip", (s) => `<div class="cs"><b>${esc(STEP_INFO[s].name)}</b><span>${esc(STEP_INFO[s].question)}</span></div>`)}
@@ -81,7 +81,7 @@ function decision(r: Readout, n: number) {
   <table class="compare"><thead><tr><th></th>${c.runs.map((x) => `<th>${esc(x.label)}<strong>${esc(x.chose)}</strong></th>`).join("")}</tr></thead><tbody>${c.rows.map((row) => `<tr><th scope="row">${esc(row.label)}</th>${row.cells.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>
   <h3>What this means for ${esc(r.vendorName)}</h3>
   <ul>${d.takeaways.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-  <p class="muted small">${esc(d.limits)} Runs shown: ${c.runs.map((x) => esc(x.runId.slice(0, 8))).join(" and ")}.</p>`);
+  <p class="muted small">${esc(d.limits)}</p>`);
 }
 
 function fixCard(f: Fix, r: Readout, proposed = false) {
@@ -93,7 +93,7 @@ function fixCard(f: Fix, r: Readout, proposed = false) {
     <dt>What happened</dt><dd>${f.happened ? esc(f.happened) : `In ${frac(f.howOften)} ${esc(f.howOftenLabel ?? "runs")} (${pct(f.howOften.count, f.howOften.of)})`}</dd>
     <dt>What went wrong</dt><dd>${esc(f.agentReason)}</dd>
     <dt>What to publish</dt><dd>${esc(f.whatToPublish)}</dd>
-    <dt>Measure it should move</dt><dd>${esc(f.measure)}${f.baseline ? `, today ${frac(f.baseline)}` : ""}</dd>
+    <dt>Measure it should move</dt><dd>${esc(f.measure)}${f.baselineText ? `. Today: ${esc(f.baselineText)}` : f.baseline ? `, today ${frac(f.baseline)}` : ""}</dd>
     ${proposed ? "" : `<dt>Counts as proven</dt><dd>${esc(f.target ?? "To confirm in writing")}</dd>`}
     <dt>Re-run</dt><dd>${esc(f.rerunDate ?? `Set when ${r.vendorName} publishes`)}</dd>
   </dl>
@@ -116,7 +116,7 @@ function fixes(r: Readout, n: number) {
       ? `<p class="lead">These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. The pilot tests whether each fix moves its own measure. How often ${esc(r.vendorName)} is chosen is reported, not judged.</p>${proposed ? proposedNote("the final fixes are picked before the call.") : ""}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div>`
       : `${pending("3 to 5 publish-ready fixes from groups 1 to 3, picked once the belief audit and the trial, integrate and approve runs are in.", r.fixes.note)}
   <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>What happened</dt><dd>At which step, and in how many runs</dd><dt>What went wrong</dt><dd>What the agent ran into</dd><dt>What to publish</dt><dd>The page or path, sourced to ${esc(r.vendorName)}'s public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
-  return section("fixes", n, "The fixes, on the cycle", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, map + body);
+  return section("fixes", n, "The fixes", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, map + body);
 }
 
 function proof(r: Readout, n: number) {
@@ -214,7 +214,7 @@ function evidence(r: Readout, n: number) {
   <h3>Can the agent roll ${v} out?</h3>
   ${r.tests ? `<p class="muted small">The rollout test: ${r.tests.rolloutPlans} plans, ${v} named.</p>` : ""}
   ${testTable(r, ROLLOUT_STEPS, "rollout", fixSteps)}
-  ${later.length ? `<p class="muted">${esc(later.join(" and "))}: not tested yet. Shown as a stated plan.</p>` : ""}
+  ${later.length ? `<p class="muted">${esc(later.join(" and "))}: not tested yet.</p>` : ""}
   ${caveats(r)}
   ${strengths(r)}
   <h3>What agents believe about ${esc(r.vendorName)}</h3>
@@ -237,7 +237,7 @@ export function pilotBody(r: Readout) {
   const p = r.pilot;
   const rows =
     r.fixes.status !== "pending" && r.fixes.items.length
-      ? r.fixes.items.map((f) => `<tr><td>${r.fixes.status === "proposed" ? `<span class="tag prop">Proposed</span> ` : ""}${esc(f.title)}</td><td>${esc(stepLabel(f.step))}</td><td>${esc(f.measure)}</td><td>${f.baseline ? frac(f.baseline) : "<i>to confirm</i>"}</td><td>${esc(f.target ?? "to confirm")}</td></tr>`).join("")
+      ? r.fixes.items.map((f) => `<tr><td>${r.fixes.status === "proposed" ? `<span class="tag prop">Proposed</span> ` : ""}${esc(f.title)}</td><td>${esc(stepLabel(f.step))}</td><td>${esc(f.measure)}</td><td>${f.baselineText ? esc(f.baselineText) : f.baseline ? frac(f.baseline) : "<i>to confirm</i>"}</td><td>${esc(f.target ?? "to confirm")}</td></tr>`).join("")
       : [1, 2, 3].map((i) => `<tr class="slot"><td>Fix ${i}</td><td>Step</td><td>Measure at that step</td><td><i>x</i> of <i>n</i></td><td>Written target</td></tr>`).join("");
   return `<p class="offer">We give ${v} 3 to 5 fixes ready to publish, each with a written target at the buying step where agents ran into trouble. ${v} publishes them. We re-run the same tests for ${p.rerunWeeks} weeks. <strong>If at least one fix proves itself,</strong> ${v} signs up for the optimization program at <strong>${money(p.monthlyFee)} a month</strong>. If none does, ${v} owes nothing.</p>
   <div class="two">
