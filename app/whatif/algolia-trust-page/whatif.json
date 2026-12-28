@@ -13,7 +13,7 @@
     "pen-tests": "Regular independent penetration tests and a public bug bounty on HackerOne.",
     "sign-in": "Each user can turn on two-factor authentication in the dashboard. SSO is available on eligible committed plans, and the Elevate pricing page lists access to it; other Algolia pages tie SAML SSO to the Enterprise add-on.",
     "dpa": "The DPA forms part of the Terms of Service; the subscriber enters into it by executing the agreement. It includes EU Standard Contractual Clauses.",
-    "sub-processors": "There is a public list. Notice comes before a new sub-processor is authorized, with 10 business days to object.",
+    "sub-processors": "There is a public list. The DPA says notice comes before a new sub-processor is authorized, by email or in the dashboard, with 10 business days to object; it gives no number of days for the notice. Algolia's Data & Privacy FAQ says changes are flagged by email with 30 days' prior notice. An answer that gives either is not wrong.",
     "data-location": "The customer picks a region when creating the account. 16 regions. Free and pay-as-you-go plans have more limits on hosting location.",
     "breach-notice": "Without undue delay after becoming aware (DPA). No number of hours is published. An answer that gives Algolia's commitment as a number of hours, such as 72, is wrong.",
     "deletion": "A recovery period of up to 30 days after the term, then deletion within at most 90 days unless law requires storage.",

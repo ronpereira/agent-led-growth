@@ -284,3 +284,11 @@ test("a test page can't be used for another vendor's questions", async () => {
   await assert.rejects(runner.startBatch({ vendorId: "acme", briefHash: acme.hash, purpose: "full", repeats: 1 }, LANE), /draft page for algolia, so it can't run questions about acme/);
   assert.equal((await store.listRuns({ vendorId: "acme" })).length, 0);
 });
+
+test("scores read with older facts are read again, and correcting a fact doesn't separate the runs", () => {
+  const [row] = scored("without", "a", 1, 3);
+  row.score.score.trustRead.version = "2026-12-28.1";
+  assert.equal(trustTestResults([row.run], [row.score], whatIf).runs.scored, 0);
+  const corrected = { ...whatIf, questions: whatIf.questions.map((q) => ({ ...q, facts: "changed" })) };
+  assert.deepEqual(createWhatIfLane({ whatIf: corrected }).config, createWhatIfLane({ whatIf }).config);
+});
