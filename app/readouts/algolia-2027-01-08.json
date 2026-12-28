@@ -308,7 +308,7 @@
             "url": "https://www.algolia.com/policies/sla/"
           }
         ],
-        "happened": "Seen in the rollout test: 11 of 12 plans opened the pricing page and got a plan table with no readable checkmarks. It sits under Evaluate because that is where agents compare cost, and in the choice test only 34 of 135 runs read the main pricing page."
+        "happened": "Seen in the rollout test: 11 of 12 plans opened the pricing page and got a plan table with no readable checkmarks. It sits under Evaluate because that is where agents compare cost."
       },
       {
         "id": "docs-index",
