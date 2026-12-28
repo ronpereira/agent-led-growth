@@ -27,7 +27,7 @@ Source: [Is my data encrypted and secured?](https://support.algolia.com/hc/en-us
 
 ## Signing in: two-factor and single sign-on
 
-- **Two-factor authentication:** each user can turn it on in the Algolia dashboard, under Settings, with an authenticator app. There is no account-wide setting that requires every user to turn it on.
+- **Two-factor authentication:** each user can turn it on in the Algolia dashboard, under Settings, with an authenticator app.
 - **Single sign-on (SSO):** available on eligible committed plans.
 
 Sources: [Two-factor authentication](https://support.algolia.com/hc/en-us/articles/4406975255697-Do-you-support-two-factor-2FA-authentication), [Single sign-on](https://support.algolia.com/hc/en-us/articles/4406975258641)
