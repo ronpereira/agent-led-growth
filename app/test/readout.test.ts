@@ -38,7 +38,7 @@ test("how an agent decides: both runs side by side, fixes point to the path, and
   const f = (await loadReadoutFile(DIR, "algolia-2027-01-08"))!;
   const html = renderReadout(await buildReadout(f));
   for (const x of f.decision!.comparison.runs) assert.ok(html.includes(x.chose) && html.includes(x.runId.slice(0, 8)));
-  assert.match(html, /Where it acts on the agent's path<\/dt><dd>4 Opens a few pages/);
+  assert.match(html, /Where it acts on the agent's path<\/dt><dd>Opens a few pages/);
 
   assert.match(html, /Why agents say they choose Algolia/);
   assert.match(html, /not proven causes/);
@@ -129,8 +129,8 @@ test("proposed fixes are labelled on the readout and the pilot screen, with the 
   const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
   assert.equal(r.fixes.status, "proposed");
   for (const html of [renderReadout(r), renderPilot(r)]) {
-    assert.match(html, /Proposed, not picked yet/);
-    assert.match(html, /research limit/);
+    assert.match(html, /Proposed:/);
+    assert.match(html, /research limit|Read with care/);
     for (const f of r.fixes.items) assert.ok(html.includes(esc(f.title)), f.title);
   }
   // A proposed fix needs no target yet, but the checks still apply to count, steps and sources.

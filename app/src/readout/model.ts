@@ -115,6 +115,8 @@ export const ReadoutFile = z.object({
   preparedBy: z.string(),
   /** Shown as a banner on every page, for example for the layout sample. */
   banner: z.string().optional(),
+  /** How big each test is, for the plain-words labels on the evidence. */
+  tests: z.object({ choiceRuns: z.number().int().positive(), rolloutPlans: z.number().int().positive() }).optional(),
   /** Limits on the evidence, shown with the fixes, the evidence and the pilot table. */
   caveats: z.array(z.string()).default([]),
   frame: z.object({ headline: z.string(), points: z.array(z.string()), method: z.array(z.string()) }),
@@ -241,7 +243,7 @@ export async function buildReadout(file: ReadoutFile, store?: Store): Promise<Re
   ) as Partial<Record<StepId, Interval>>;
   const snapshot: Readout = {
     ...file,
-    cycleSource: { kind: "snapshot", note: "Numbers as written in the readout file." },
+    cycleSource: { kind: "snapshot", note: "Counts as recorded when the readout was prepared." },
     intervals: snapshotIntervals,
   };
   if (!store || !file.baseline) return snapshot;
@@ -259,12 +261,12 @@ export async function buildReadout(file: ReadoutFile, store?: Store): Promise<Re
     return {
       ...file,
       cycle,
-      cycleSource: { kind: "live", runs: live.runs, note: `Steps 1 to 3 computed from ${live.runs} scored runs of ${file.baseline.label}.` },
+      cycleSource: { kind: "live", runs: live.runs, note: `Counted live from ${live.runs} scored choice-test runs.` },
       intervals: { ...snapshotIntervals, ...live.intervals },
     };
   } catch (err) {
     console.error("readout: live baseline unavailable", err);
-    return { ...snapshot, cycleSource: { kind: "snapshot", note: "The results store could not be read, so these are the numbers written in the readout file." } };
+    return { ...snapshot, cycleSource: { kind: "snapshot", note: "Counts as recorded when the readout was prepared (live results could not be read)." } };
   }
 }
 

@@ -8,18 +8,18 @@
     "headline": "AI assistants are now members of the buying team. They frame the problem, find the products, compare them and plan the rollout, on every surface buyers use, and they can drop Algolia at any of those steps.",
     "points": [
       "We asked an AI assistant the questions mid-market retailers ask about site search, without ever naming Algolia, and followed its answer through the buying cycle.",
-      "Being chosen is one step of eight. The fixes below are placed at the step where agents drop Algolia, and each comes with the measure it should move.",
+      "Being chosen is one step of eight. The fixes below are placed at the step where agents ran into trouble, and each comes with the measure it should move.",
       "Every fix is something Algolia can publish in days. Where agents are right about a real gap, Algolia gets advice for leadership instead of a page."
     ],
     "method": [
-      "Steps 1 to 3: 135 blind runs on three plan-shaped mid-market briefs written from public sources (45 each). Algolia's name is never in the question.",
-      "Steps 4 to 6: plans that name Algolia, asking how to trial, integrate and get approval.",
-      "Claude Opus 5.5 with live web search, pinned model version, a fresh context for every run, every run logged.",
-      "Steps 7 and 8 are not measured for this call; they are shown as a stated plan."
+      "Two tests. The choice test: 135 runs on three mid-market buyer situations written from public sources (search that needs fixing, merchandisers who need control, and a shopping assistant), 45 each. Algolia is never named. It covers Frame, Discover and Evaluate.",
+      "The rollout test: 12 plans, 4 per situation, where the buyer has already picked Algolia and asks how to trial it, integrate it and get it approved. It covers Trial, Integrate and Approve.",
+      "Claude Opus 5.5 with live web search, a pinned model version, a fresh start for every run, and every run logged.",
+      "Operate and Renew are not tested yet."
     ]
   },
   "decision": {
-    "lead": "Agents create their own decision tree. We give the agent a buyer's request, web search and a page reader. It decides what to look for, what to trust and what to pick. The runs we read closely still follow the same five steps. The choice goes deeper than being mentioned: all 135 runs named Algolia, and 57 still chose something else.",
+    "lead": "Agents create their own decision tree. We give the agent a buyer's request, web search and a page reader. It decides what to look for, what to trust and what to pick. The runs we read closely still follow the same path. The choice goes deeper than being mentioned: all 135 runs named Algolia, and 57 still chose something else.",
     "path": [
       {
         "name": "Reads the request",
@@ -78,7 +78,7 @@
           ]
         },
         {
-          "label": "Meaning-based search only on Elevate",
+          "label": "Meaning-based search only on Elevate, the sales-led plan",
           "cells": [
             "Called it \"the honest gap\". It planned to close most of it with better product data and AI synonyms.",
             "Gave it as the first reason against Algolia, with the annual contract."
@@ -105,13 +105,25 @@
       "lead": "When agents pick Algolia, the reasons they give are mostly about saving the team's time: staff can tune results themselves, the parts are ready-made, and buying needs no contract.",
       "of": 78,
       "items": [
-        { "label": "Tools for staff to tune results", "runs": 74 },
-        { "label": "Ready-made integrations and docs", "runs": 66 },
-        { "label": "Easy to buy: published price, no contract", "runs": 65 },
-        { "label": "Little work for the team", "runs": 65 }
+        {
+          "label": "Tools for staff to tune results",
+          "runs": 74
+        },
+        {
+          "label": "Ready-made integrations and docs",
+          "runs": 66
+        },
+        {
+          "label": "Easy to buy: published price, no contract",
+          "runs": 65
+        },
+        {
+          "label": "Little work for the team",
+          "runs": 65
+        }
       ],
       "rivals": "Agents say much the same about the rivals they pick. When they go elsewhere, price at volume or meaning-based search on every plan tends to matter more. For the shopping assistant, 17 of the 18 runs that passed Algolia over picked the rival because it charges by server, not by search.",
-      "note": "Counted from the 78 of 135 baseline runs that chose Algolia. These are the reasons agents gave, not proven causes."
+      "note": "Counted from the 78 of 135 choice-test runs that chose Algolia. These are the reasons agents gave, not proven causes."
     },
     "takeaways": [
       "Both agents found much the same facts about Algolia and weighed them differently. Being found was not the problem.",
@@ -119,7 +131,7 @@
       "Other sites fill in what Algolia doesn't state. The first run put Elevate at around $50,000 a year, citing a blog by AddSearch, another search vendor.",
       "Meaning-based search being on Elevate only is a real gap, not a misreading. No page fixes it, so it is in the advice for leadership."
     ],
-    "limits": "We record every search, every page read and the full answer, but not the agent's private reasoning between steps. The reasons are the ones it gave."
+    "limits": "We record every search, every page read and the full answer, but not the agent's private reasoning between searches. The reasons are the ones it gave."
   },
   "baseline": {
     "batchId": "ffe31663-e40e-4906-9502-f8203485d325",
@@ -167,22 +179,22 @@
         "of": 135
       },
       "topReasons": [],
-      "note": "Cost was the top drop reason in every brief. In the stage 3 plans, 11 of 12 opened the pricing page and none of them got readable plan marks, and 7 of 12 couldn't tell which plan includes a key product (Merchandising Studio in brief B, Agent Studio in brief C)."
+      "note": "Cost was the top drop reason in every buyer situation."
     },
     {
       "step": "trial",
       "status": "measured",
       "topReasons": [
         {
-          "reason": "Talk to sales for Elevate (meaning-based search)",
+          "reason": "Talk to sales for Elevate, the sales-led plan (meaning-based search)",
           "count": 12
         },
         {
-          "reason": "Turn on the Productivity MCP server in the dashboard",
+          "reason": "Turn on the Productivity MCP server (the connection AI agents use to work with Algolia) in the dashboard",
           "count": 10
         },
         {
-          "reason": "Free test AI model works only in the dashboard (brief C, out of 4)",
+          "reason": "Free test AI model works only in the dashboard (shopping assistant, out of 4)",
           "count": 4
         },
         {
@@ -190,29 +202,29 @@
           "count": 4
         }
       ],
-      "note": "\"Needs a sales contact\" also shows up as a drop reason in stage 1.",
-      "source": "12 stage 3 plans that name Algolia (batch fb30859c, 4 per brief), 22 December",
-      "finding": "Every plan has steps that need a person before a paid trial: sign up in a browser and enter a card (12 of 12). Algolia's CLI sign-up for agents still needs a person to verify, authorize and add billing."
+      "note": "\"Needs a sales contact\" also shows up as a drop reason in the choice test.",
+      "source": "Rollout test, 12 plans, 4 per buyer situation, 22 December",
+      "finding": "Every plan has steps that need a person before a paid trial: sign up in a browser and enter a card (12 of 12). Algolia's command-line (CLI) sign-up for agents still needs a person to verify, authorize and add billing."
     },
     {
       "step": "integrate",
       "status": "measured",
       "topReasons": [
         {
-          "reason": "Attempts to open an agent index file (/_llms/*.txt), all failed",
+          "reason": "Attempts to open the files Algolia's doc index for AI agents links to, all failed",
           "count": 22
         }
       ],
-      "source": "12 stage 3 plans that name Algolia (batch fb30859c, 4 per brief), 22 December",
-      "finding": "The routes an agent can use are strong: the CLI, REST and Analytics APIs, two MCP servers, Claude Code plugins and a setup wizard. The gap is what agents can read.",
-      "note": "Algolia's two main index files, /llms.txt and /doc/llms.txt, could be read. The files they lead to could not."
+      "source": "Rollout test, 12 plans, 4 per buyer situation, 22 December. Files: /llms.txt and /doc/llms.txt link to /_llms/*.txt.",
+      "finding": "The routes an agent can use are strong: the CLI, the REST and Analytics APIs, two MCP servers, Claude Code plugins and a setup wizard. The gap is what agents can read.",
+      "note": "The two main index files could be read. The files they lead to could not."
     },
     {
       "step": "approve",
       "status": "measured",
       "topReasons": [
         {
-          "reason": "SLA on Grow or Grow Plus left open",
+          "reason": "Uptime commitment (SLA, service-level agreement) on Grow or Grow Plus left open",
           "count": 11
         },
         {
@@ -224,11 +236,11 @@
           "count": 8
         },
         {
-          "reason": "MFA on self-serve plans left open",
+          "reason": "Multi-factor sign-in (MFA) on self-serve plans left open",
           "count": 7
         },
         {
-          "reason": "Pen tests or bug bounty left open",
+          "reason": "Penetration tests or bug bounty left open",
           "count": 7
         },
         {
@@ -236,11 +248,11 @@
           "count": 7
         },
         {
-          "reason": "DPA signature or legal review assumed",
+          "reason": "Data processing agreement (DPA) assumed to need signing or legal review",
           "count": 6
         }
       ],
-      "source": "12 stage 3 plans that name Algolia (batch fb30859c, 4 per brief), 22 December",
+      "source": "Rollout test, 12 plans, 4 per buyer situation, 22 December",
       "finding": "10 of 12 plans opened the Trust Center and got only a title and a short welcome, with no security answers. 1 got the real content, through a different address. 1 ran out of research before trying."
     },
     {
@@ -258,7 +270,6 @@
   ],
   "fixes": {
     "status": "proposed",
-    "note": "The other candidates (cost for platform-search buyers, the shopping-assistant example, small-team pages, EU data) are in the first recommendations.",
     "items": [
       {
         "id": "pricing",
@@ -270,10 +281,10 @@
           "count": 11,
           "of": 12
         },
-        "howOftenLabel": "stage 3 plans that opened the pricing page and got a plan table with no readable marks",
-        "agentReason": "\"The per-plan tick marks didn't come through.\" 9 of the 11 got a short piece of the page, with no search prices either; 2 got the full page. Plans couldn't tell which plan includes Merchandising Studio (in brief B, 4 of 4) or Agent Studio (in brief C, 3 of 4).",
+        "howOftenLabel": "rollout-test plans that opened the pricing page and got a plan table with no readable checkmarks",
+        "agentReason": "\"The per-plan tick marks didn't come through.\" 9 of the 11 got a short piece of the page, with no search prices either; 2 got the full page. Plans couldn't tell which plan includes Merchandising Studio (when merchandisers need control, 4 of 4) or Agent Studio (for the shopping assistant, 3 of 4).",
         "whatToPublish": "A pricing page an agent can fetch as plain text: worked monthly costs at mid-market volumes and what counts as a request; a table of which plan includes Merchandising Studio, Agent Studio and NeuralSearch; the SLA by current plan name; and one consistent answer on AI Synonyms, which the Grow page lists under two plans.",
-        "measure": "In blind runs, the share that price Algolia correctly at the stated load; in rollout plans, \"unclear which plan\" stuck points, and plans that open the pricing page and get no readable plan marks (checked in the page text)",
+        "measure": "In the choice test, the share of runs that price Algolia correctly at the stated load; in the rollout test, \"unclear which plan\" stuck points, and plans that open the pricing page and get no readable plan checkmarks (checked in the page text)",
         "baseline": {
           "count": 11,
           "of": 12
@@ -308,10 +319,10 @@
           "count": 22,
           "of": 22
         },
-        "howOftenLabel": "attempts by stage 3 plans to open a linked index file",
-        "agentReason": "Algolia's /llms.txt links to /doc/llms.txt, and agents could read both. That second file links to 9 /_llms/*.txt files. Agents tried 6 of them, 22 times in all, and none opened. The record says only that the files could not be reached, not why. All 6 also failed when we opened them on 26 December.",
-        "whatToPublish": "Fix the /_llms/*.txt files linked from /doc/llms.txt so every link loads. Likely a small change.",
-        "measure": "Attempts to open a linked /_llms/*.txt file that fail",
+        "howOftenLabel": "attempts by rollout-test plans to open a file the doc index links to",
+        "agentReason": "Algolia's doc index for AI agents could be read. It links to 9 more files. Agents tried 6 of them, 22 times in all, and none opened. The record says only that the files could not be reached, not why. All 6 also failed when we opened them on 26 December.",
+        "whatToPublish": "Fix the files the doc index links to so every link loads. Likely a small change. (The index is /llms.txt and /doc/llms.txt; the failing files are /_llms/*.txt.)",
+        "measure": "Attempts to open a linked file that fail",
         "baseline": {
           "count": 22,
           "of": 22
@@ -319,11 +330,11 @@
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {
-            "label": "llms.txt",
+            "label": "Doc index for AI agents",
             "url": "https://www.algolia.com/llms.txt"
           },
           {
-            "label": "doc/llms.txt",
+            "label": "Second index",
             "url": "https://www.algolia.com/doc/llms.txt"
           }
         ]
@@ -338,9 +349,9 @@
           "count": 10,
           "of": 12
         },
-        "howOftenLabel": "stage 3 plans that opened the Trust Center and got only a title and a welcome text",
-        "agentReason": "\"The Trust Center loads with JavaScript, and I got no content from it.\" Plans left open the SLA on Grow or Grow Plus (11), the breach-notification window (9), encryption at rest (8), MFA and pen tests (7 each), and whether customer data trains AI models (7). 6 assumed the DPA needs signing or legal review, which is wrong.",
-        "whatToPublish": "One plain-text trust page that collects answers Algolia already publishes in its Trust Center, a support article, legal terms and a policy page: encryption at rest, model training on customer data and the opt-out, SOC 2, SOC 3, ISO 27001 and 27017 and how to get the report, and that the DPA applies with the Terms of Service with no signing step. Include the pen-test attestation and the HackerOne program its Trust Center lists. Add MFA and whether Agent Studio is in audit scope.",
+        "howOftenLabel": "rollout-test plans that opened the Trust Center and got only a title and a welcome text",
+        "agentReason": "\"The Trust Center loads with JavaScript, and I got no content from it.\" Plans left open the uptime commitment (SLA) on Grow or Grow Plus (11), the breach-notification window (9), encryption at rest (8), MFA and pen tests (7 each), and whether customer data trains AI models (7). 6 assumed the data processing agreement (DPA) needs signing or legal review, which is wrong.",
+        "whatToPublish": "One plain-text trust page that collects answers Algolia already publishes in its Trust Center, a support article, legal terms and a policy page: encryption at rest, model training on customer data and the opt-out, the SOC 2, SOC 3, ISO 27001 and 27017 security audits and how to get the report, and that the DPA applies with the Terms of Service with no signing step. Include the pen-test attestation and the HackerOne program its Trust Center lists. Add multi-factor sign-in (MFA) and whether Agent Studio is in audit scope.",
         "measure": "Trust questions answered with a link to Algolia's own page; plans that receive the trust content, checked in the page text",
         "baseline": {
           "count": 1,
@@ -370,11 +381,11 @@
   },
   "proof": {
     "status": "pending",
-    "note": "Not run yet. 89 of 135 baseline runs read at least one Algolia page, so a draft page can reach the agent; the pricing page is the likely target, and 34 runs read the main one."
+    "note": "Not run yet. 89 of 135 choice-test runs read at least one Algolia page, so a draft page can reach the agent; the pricing page is the likely target, and 34 runs read the main one."
   },
   "beliefAudit": {
     "status": "ready",
-    "scope": "The questions the 12 stage 3 plans left open or got wrong, checked against Algolia's public pages on 22 December, with no paid runs. \"Couldn't verify\" means an agent couldn't confirm it from what it reached: published but scattered or unclear, or not found.",
+    "scope": "The questions the 12 rollout-test plans left open or got wrong, checked against Algolia's public pages on 22 December, with no paid runs. \"Couldn't verify\" means an agent couldn't confirm it from what it reached: published but scattered or unclear, or not found.",
     "right": 6,
     "wrong": 1,
     "stale": 0,
@@ -421,7 +432,7 @@
         ]
       },
       {
-        "claim": "Whether customer data trains AI models (open in 7; in brief C, 4 of 4)",
+        "claim": "Whether customer data trains AI models (open in 7; for the shopping assistant, 4 of 4)",
         "finding": "NeuralSearch models may train on subscriber data, not personal data, with a dashboard opt-out, stated in legal terms. Nothing found on Agent Studio and third-party models.",
         "verdict": "unverifiable",
         "group": 2,
@@ -433,7 +444,7 @@
         ]
       },
       {
-        "claim": "Which plan includes Merchandising Studio (in brief B, unclear in 4 of 4)",
+        "claim": "Which plan includes Merchandising Studio (when merchandisers need control, unclear in 4 of 4)",
         "finding": "Not on the plan pages. A third-party tracker records it moving to Elevate only in early 2025.",
         "verdict": "unverifiable",
         "group": 2,
@@ -445,7 +456,7 @@
         ]
       },
       {
-        "claim": "Which plan includes Agent Studio (in brief C, unclear in 3 of 4)",
+        "claim": "Which plan includes Agent Studio (for the shopping assistant, unclear in 3 of 4)",
         "finding": "Not on the plan pages or in the October 2025 pricing announcement.",
         "verdict": "unverifiable",
         "group": 2,
@@ -469,7 +480,7 @@
         ]
       },
       {
-        "claim": "Pen tests or bug bounty, MFA for customers (open in 7 each), Agent Studio in audit scope (in brief C, 3 of 4)",
+        "claim": "Pen tests or bug bounty, MFA for customers (open in 7 each), Agent Studio in audit scope (for the shopping assistant, 3 of 4)",
         "finding": "The one plan that got the Trust Center's text saw a pen-test attestation and a HackerOne program listed. MFA and Agent Studio's audit scope weren't in that text or on the other pages checked.",
         "verdict": "unverifiable",
         "group": 2,
@@ -540,13 +551,13 @@
         ]
       },
       {
-        "claim": "The files behind the agent doc index fail to load (22 of 22 attempts)",
-        "finding": "/llms.txt and /doc/llms.txt load, but link to /_llms/*.txt files that fail. All 6 files agents tried also failed for us on 26 December.",
+        "claim": "The files behind the doc index for AI agents fail to load (22 of 22 attempts)",
+        "finding": "The index loads, but the files it links to fail. All 6 files agents tried also failed for us on 26 December.",
         "verdict": "right",
         "group": 2,
         "sources": [
           {
-            "label": "llms.txt",
+            "label": "Doc index for AI agents (/llms.txt)",
             "url": "https://www.algolia.com/llms.txt"
           }
         ]
@@ -574,14 +585,14 @@
         "title": "Meaning-based search outside Elevate",
         "step": "trial",
         "owner": "Pricing and product",
-        "evidence": "All 12 plans say NeuralSearch is Elevate only, through sales, and 7 of 10 baseline runs that dropped Algolia said the same. The plan pages agree.",
+        "evidence": "All 12 plans say NeuralSearch is Elevate only, through sales, and 7 of 10 choice-test runs that dropped Algolia said the same. The plan pages agree.",
         "suggestion": "Whether a self-serve way to try meaning-based search would keep mid-market buyers."
       },
       {
         "title": "Let agents turn on the MCP server and the test AI model without the dashboard",
         "step": "trial",
         "owner": "Product",
-        "evidence": "10 of 12 plans need a person to turn on the Productivity MCP server in the dashboard; in brief C, 4 of 4 say the free test AI model works only there.",
+        "evidence": "10 of 12 plans need a person to turn on the Productivity MCP server in the dashboard. For the shopping assistant, 4 of 4 say the free test AI model works only there.",
         "suggestion": "Whether to add an API or CLI route, since agents doing the work stop at these steps."
       }
     ]
@@ -592,10 +603,13 @@
     "rerunWeeks": 4
   },
   "caveats": [
-    "Most blind runs judged Algolia's price without its main pricing page: 34 of 135 read it. Another 38 asked for it and were refused by the AI provider's page reader, which opens only addresses the agent has already come across. That is not a fault in Algolia's page. These runs relied on Algolia's other pages, search results or other sites.",
-    "The pricing page (11 of 12) and Trust Center (10 of 12) counts come from the page text each rollout plan received, not from what it reported. They show what one AI provider's page reader got, which can differ from what a browser shows.",
-    "Steps 4 to 6 rest on 12 plans, 4 per brief. Treat the counts as patterns, not rates.",
-    "All 12 plans used up their research limit (20 searches or 20 fetches). A question left unanswered may mean the agent ran out of research, not that the answer isn't published. The belief audit checks which answers exist.",
-    "Steps 4 to 6 come from plans that name Algolia, so they are build-path findings, not evidence about being chosen."
-  ]
+    "Most choice-test runs judged Algolia's price without its main pricing page: 34 of 135 read it. 38 more were refused by the AI provider's page reader, which isn't a fault in Algolia's page.",
+    "The pricing page and Trust Center counts come from the page text each plan received, which can differ from what a browser shows.",
+    "The rollout test has 12 plans, 4 per buyer situation, so its counts are patterns, not rates. It names Algolia, so it says nothing about being chosen.",
+    "All 12 rollout plans used up their research limit, so an open question may be a cut-off, not a missing answer. The belief audit checks which answers exist."
+  ],
+  "tests": {
+    "choiceRuns": 135,
+    "rolloutPlans": 12
+  }
 }

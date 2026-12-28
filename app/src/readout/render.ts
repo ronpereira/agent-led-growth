@@ -20,10 +20,9 @@ const VERDICT_WORDS: Record<string, string> = { right: "right", wrong: "wrong", 
 const caveats = (r: Readout) =>
   r.caveats.length ? `<div class="caveat"><strong>Read with care:</strong><ul>${r.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : "";
 
-const proposedNote = (what: string, note?: string) =>
-  `<div class="proposed-note"><strong>Proposed, not picked yet:</strong> ${esc(what)}${note ? ` ${esc(note)}` : ""}</div>`;
+const proposedNote = (what: string) => `<div class="proposed-note"><strong>Proposed:</strong> ${esc(what)}</div>`;
 
-const stepLabel = (s: StepId) => `${STEP_INFO[s].n} ${STEP_INFO[s].name}`;
+const stepLabel = (s: StepId) => STEP_INFO[s].name;
 
 const pending = (what: string, note?: string) =>
   `<div class="pending"><strong>Waiting on results:</strong> ${esc(what)}${note ? `<br><span>${esc(note)}</span>` : ""}</div>`;
@@ -55,7 +54,7 @@ function frame(r: Readout, n: number) {
     "The agent is now a member of the buying team, on every surface buyers use.",
     `<p class="lead">${esc(r.frame.headline)}</p>
   <ul class="points">${r.frame.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
-  <div class="cycle-strip">${STEPS.map((s) => `<div class="cs"><b>${STEP_INFO[s].n}</b> ${esc(STEP_INFO[s].name)}<span>${esc(STEP_INFO[s].question)}</span></div>`).join("")}</div>
+  <div class="cycle-strip">${STEPS.map((s) => `<div class="cs"><b>${esc(STEP_INFO[s].name)}</b><span>${esc(STEP_INFO[s].question)}</span></div>`).join("")}</div>
   <h3>How we measured</h3>
   <ul class="method">${r.frame.method.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`,
   );
@@ -67,7 +66,7 @@ function decision(r: Readout, n: number) {
   const c = d.comparison;
   return section("decision", n, "How an agent decides", `The path from a buyer's request to a choice, and where ${r.vendorName} gains or loses on it.`,
     `<p class="lead">${esc(d.lead)}</p>
-  <ol class="path">${d.path.map((p, i) => `<li><h3><b>${i + 1}</b> ${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="you"><span>Where ${esc(r.vendorName)} stands</span>${esc(p.vendor)}</p></li>`).join("")}</ol>
+  <ol class="path">${d.path.map((p) => `<li><h3>${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="you"><span>Where ${esc(r.vendorName)} stands</span>${esc(p.vendor)}</p></li>`).join("")}</ol>
   <h3>${esc(c.title)}</h3>
   <p>${esc(c.intro)}</p>
   <table class="compare"><thead><tr><th></th>${c.runs.map((x) => `<th>${esc(x.label)}<strong>${esc(x.chose)}</strong></th>`).join("")}</tr></thead><tbody>${c.rows.map((row) => `<tr><th scope="row">${esc(row.label)}</th>${row.cells.map((x) => `<td>${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>
@@ -80,12 +79,12 @@ function fixCard(f: Fix, r: Readout, proposed = false) {
   const g = GROUPS[f.group];
   const on = f.pathStep ? r.decision?.path[f.pathStep - 1] : undefined;
   return `<article class="fix${proposed ? " proposed" : ""}">
-  <div class="fix-head">${proposed ? `<span class="tag prop">Proposed</span>` : ""}<span class="tag step">${esc(stepLabel(f.step))}</span><span class="tag g${f.group}">Group ${f.group}: ${esc(g.name)}</span></div>
+  <div class="fix-head">${proposed ? `<span class="tag prop">Proposed</span>` : ""}<span class="tag step">${esc(stepLabel(f.step))}</span><span class="tag g${f.group}">${esc(g.name)}</span></div>
   <h3>${esc(f.title)}</h3>
   <dl>
-    <dt>Where agents drop ${esc(r.vendorName)}</dt><dd>${esc(STEP_INFO[f.step].name)}, in ${frac(f.howOften)} ${esc(f.howOftenLabel ?? "runs")} (${pct(f.howOften.count, f.howOften.of)})</dd>
-    ${on ? `<dt>Where it acts on the agent's path</dt><dd>${f.pathStep} ${esc(on.name)}</dd>` : ""}
-    <dt>The agent's reason</dt><dd>${esc(f.agentReason)}</dd>
+    <dt>What happened</dt><dd>In ${frac(f.howOften)} ${esc(f.howOftenLabel ?? "runs")} (${pct(f.howOften.count, f.howOften.of)})</dd>
+    ${on ? `<dt>Where it acts on the agent's path</dt><dd>${esc(on.name)}</dd>` : ""}
+    <dt>What went wrong</dt><dd>${esc(f.agentReason)}</dd>
     <dt>What to publish</dt><dd>${esc(f.whatToPublish)}</dd>
     <dt>Measure it should move</dt><dd>${esc(f.measure)}${f.baseline ? `, today ${frac(f.baseline)}` : ""}</dd>
     ${proposed ? "" : `<dt>Counts as proven</dt><dd>${esc(f.target ?? "To confirm in writing")}</dd>`}
@@ -101,16 +100,16 @@ function fixes(r: Readout, n: number) {
   const map = `<div class="cycle-map">${STEPS.map((s) => {
     const here = items.filter((f) => f.step === s);
     const plan = r.cycle.find((c) => c.step === s)?.status === "stated-plan";
-    return `<div class="col${here.length ? " hit" : ""}${plan ? " plan" : ""}"><div class="col-h"><b>${STEP_INFO[s].n}</b> ${esc(STEP_INFO[s].name)}</div>${
+    return `<div class="col${here.length ? " hit" : ""}${plan ? " plan" : ""}"><div class="col-h"><b>${esc(STEP_INFO[s].name)}</b></div>${
       here.map((f) => `<div class="pin">${esc(f.title)}</div>`).join("") || (plan ? `<div class="none">Stated plan</div>` : `<div class="none">–</div>`)
     }</div>`;
   }).join("")}</div>`;
   const body =
     r.fixes.status !== "pending"
-      ? `<p class="lead">These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. The pilot tests whether each fix moves its own measure. How often ${esc(r.vendorName)} is chosen is reported, not judged.</p>${proposed ? proposedNote("these are the leading candidates from the results so far. The final 3 to 5 are picked before the call.", r.fixes.note) : ""}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div>`
+      ? `<p class="lead">These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. The pilot tests whether each fix moves its own measure. How often ${esc(r.vendorName)} is chosen is reported, not judged.</p>${proposed ? proposedNote("the final fixes are picked before the call.") : ""}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div>`
       : `${pending("3 to 5 publish-ready fixes from groups 1 to 3, picked once the belief audit and the trial, integrate and approve runs are in.", r.fixes.note)}
-  <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>Where agents drop ${esc(r.vendorName)}</dt><dd>Step, and in how many runs</dd><dt>The agent's reason</dt><dd>In its own words</dd><dt>What to publish</dt><dd>The page or path, sourced to ${esc(r.vendorName)}'s public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
-  return section("fixes", n, "The fixes, on the cycle", `Fixes ${r.vendorName} can publish in days, each placed at the step where agents drop ${r.vendorName}.`, map + body);
+  <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>What happened</dt><dd>At which step, and in how many runs</dd><dt>What went wrong</dt><dd>What the agent ran into</dd><dt>What to publish</dt><dd>The page or path, sourced to ${esc(r.vendorName)}'s public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
+  return section("fixes", n, "The fixes, on the cycle", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, map + body);
 }
 
 function proof(r: Readout, n: number) {
@@ -119,7 +118,7 @@ function proof(r: Readout, n: number) {
     return section("proof", n, "The proof", `One fix tested with and without, before ${r.vendorName} publishes anything.`,
       `${pending("the simulated with-and-without test of one fix, with the count of runs that actually read the page.", p.note)}
   <div class="ab slot"><div><span>Without the page</span><b>–</b></div><div><span>With the page</span><b>–</b></div><div><span>Runs that read the page</span><b>–</b></div></div>
-  <p class="label">Simulated: the same blind questions run twice, once against today's public pages and once with the draft page in place.</p>`);
+  <p class="label">Simulated: the same choice-test questions run twice, once against today's public pages and once with the draft page in place.</p>`);
   }
   const fix = r.fixes.items.find((f) => f.id === p.fixId);
   return section("proof", n, "The proof", `One fix tested with and without, before ${r.vendorName} publishes anything.`,
@@ -131,26 +130,39 @@ function proof(r: Readout, n: number) {
   </div>
   ${p.measure ? `<p><strong>Measure:</strong> ${esc(p.measure)}${p.cells ? `. <strong>Questions:</strong> ${esc(p.cells)}` : ""}</p>` : ""}
   ${p.reading ? `<p>${esc(p.reading)}</p>` : ""}
-  <p class="label">Simulated: the same blind questions run twice, once against today's public pages and once with the draft page in place. It shows the fix can work; the pilot's re-runs on live pages are what count.</p>`);
+  <p class="label">Simulated: the same choice-test questions run twice, once against today's public pages and once with the draft page in place. It shows the fix can work; the pilot's re-runs on live pages are what count.</p>`);
 }
 
-function stepRow(c: CycleStep, r: Readout) {
+const CHOICE_STEPS: StepId[] = ["frame", "discover", "evaluate"];
+const ROLLOUT_STEPS: StepId[] = ["trial", "integrate", "approve"];
+
+function resultCell(c: CycleStep, r: Readout) {
   const i = r.intervals[c.step];
-  let result: string;
-  if (c.status === "stated-plan") result = `<span class="muted">Not measured for this demo: stated plan</span>`;
-  else if (c.status === "measured" && !c.reached && c.finding) result = esc(c.finding);
-  else if (c.status === "pending" || !c.reached) result = `<span class="pending-inline">Waiting on results</span>`;
-  else
-    result = (c.finding ? `${esc(c.finding)}<br>` : "") + `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>${frac(c.reached)} ${esc((c.reachedLabel ?? "").replace(/\bthe vendor\b/g, r.vendorName))}${
-      i ? ` <span class="muted">(${pct(c.reached.count, c.reached.of)}, 95% interval ${Math.round(i.low * 100)} to ${Math.round(i.high * 100)}%)</span>` : ""
-    }`;
-  const drops = c.drops && c.drops.of ? `${frac(c.drops)}` : "–";
-  // Blind runs give the agent's stated reasons for dropping the vendor. Rollout plans name the vendor, so their list is where the plans got stuck.
-  const reasonsLabel = c.finding ? "Where the plans got stuck" : `Reasons agents gave for dropping ${r.vendorName}`;
-  const reasons = c.topReasons.length
-    ? `<span class="muted small">${esc(reasonsLabel)}:</span><br>${c.topReasons.map((x) => `${esc(REASON_WORDS[x.reason] ?? x.reason)}: ${x.count}`).join("<br>")}`
-    : "";
-  return `<tr class="${c.status}"><td><b>${STEP_INFO[c.step].n}</b> ${esc(STEP_INFO[c.step].name)}<br><span class="muted">${esc(STEP_INFO[c.step].question)}</span></td><td>${result}</td><td>${drops}</td><td>${reasons || "–"}${c.source ? `<br><span class="muted small">Source: ${esc(c.source)}</span>` : ""}${c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ""}</td></tr>`;
+  if (c.status === "stated-plan") return `<span class="muted">Not tested yet</span>`;
+  if (c.status === "measured" && !c.reached && c.finding) return esc(c.finding);
+  if (c.status === "pending" || !c.reached) return `<span class="pending-inline">Waiting on results</span>`;
+  return (c.finding ? `${esc(c.finding)}<br>` : "") + `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>${frac(c.reached)} ${esc((c.reachedLabel ?? "").replace(/\bthe vendor\b/g, r.vendorName))}${
+    i ? ` <span class="muted">(${pct(c.reached.count, c.reached.of)}, 95% interval ${Math.round(i.low * 100)} to ${Math.round(i.high * 100)}%)</span>` : ""
+  }`;
+}
+
+function notes(c: CycleStep) {
+  const list = c.topReasons.map((x) => `${esc(REASON_WORDS[x.reason] ?? x.reason)}: ${x.count}`).join("<br>");
+  return `${list || "–"}${c.note ? `<br><span class="muted">${esc(c.note)}</span>` : ""}${c.source ? `<br><span class="muted small">Source: ${esc(c.source)}</span>` : ""}`;
+}
+
+/** One table per test, each headed by its question. Choice test rows have drops and the reasons agents gave; rollout rows have where the plans got stuck. */
+function testTable(r: Readout, steps: StepId[], kind: "choice" | "rollout", fixSteps: Set<StepId>) {
+  const rows = steps.map((s) => r.cycle.find((c) => c.step === s)).filter((c): c is CycleStep => !!c);
+  const v = esc(r.vendorName);
+  const head = kind === "choice"
+    ? `<tr><th>Step</th><th>Result</th><th>Dropped</th><th>Reasons agents gave for dropping ${v}</th></tr>`
+    : `<tr><th>Step</th><th>What the plans found</th><th>Where the plans got stuck</th></tr>`;
+  return `<table class="cycle"><thead>${head}</thead><tbody>${rows.map((c) => {
+    const step = `<td><b>${esc(STEP_INFO[c.step].name)}</b><br><span class="muted">${esc(STEP_INFO[c.step].question)}</span></td>`;
+    const drops = kind === "choice" ? `<td>${c.drops && c.drops.of ? frac(c.drops) : "–"}</td>` : "";
+    return `<tr class="${fixSteps.has(c.step) ? "has-fix " : ""}${c.status}">${step}<td>${resultCell(c, r)}</td>${drops}<td>${notes(c)}</td></tr>`;
+  }).join("")}</tbody></table>`;
 }
 
 /** The agents' own reasons for choosing the vendor. Shown with the evidence, labelled as what agents said, not what we observed. */
@@ -170,16 +182,21 @@ function evidence(r: Readout, n: number) {
   const audit =
     a.status === "ready"
       ? `<div class="audit">${(["right", "wrong", "stale", "unverifiable"] as const).map((k) => `<div class="a-${k}"><b>${a[k] ?? 0}</b><span>${esc(VERDICT_WORDS[k])}</span></div>`).join("")}</div>
-  ${a.examples.length ? `<table class="claims"><tr><th>What agents claimed or left open</th><th>What ${esc(r.vendorName)}'s pages say</th><th>Verdict</th><th>Group</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td>${esc(e.finding ?? "")}${e.sources.length ? `<br><span class="small">${e.sources.map(link).join(" · ")}</span>` : ""}</td><td class="v-${e.verdict}">${esc(VERDICT_WORDS[e.verdict])}</td><td>${e.group ? `<span class="tag g${e.group}">${e.group}</span>` : "–"}</td></tr>`).join("")}</table>` : ""}`
+  ${a.examples.length ? `<table class="claims"><tr><th>What agents claimed or left open</th><th>What ${esc(r.vendorName)}'s pages say</th><th>Verdict</th><th>Kind of fix</th></tr>${a.examples.map((e) => `<tr><td>${esc(e.claim)}</td><td>${esc(e.finding ?? "")}${e.sources.length ? `<br><span class="small">${e.sources.map(link).join(" · ")}</span>` : ""}</td><td class="v-${e.verdict}">${esc(VERDICT_WORDS[e.verdict])}</td><td>${e.group ? `<span class="tag g${e.group}">${esc(GROUPS[e.group].name)}</span>` : "–"}</td></tr>`).join("")}</table>` : ""}`
       : pending(`the belief audit: every claim agents made about ${r.vendorName}, checked against ${r.vendorName}'s public pages as right, wrong, stale or unverifiable.`, a.note);
-  const fixSteps = new Set(r.fixes.status !== "pending" ? r.fixes.items.map((f) => f.step) : []);
-  return section("evidence", n, "What happened in the runs", `The whole buying cycle, with a count per step: 135 blind runs for steps 1 to 3 and 12 rollout plans that name ${r.vendorName} for steps 4 to 6. The fixes that follow target the steps where ${r.vendorName} loses.`,
-    `${caveats(r)}<table class="cycle"><thead><tr><th>Step</th><th>Result</th><th>Drops</th><th>Why ${esc(r.vendorName)} was dropped, or where plans got stuck</th></tr></thead><tbody>${r.cycle
-      .slice()
-      .sort((x, y) => STEP_INFO[x.step].n - STEP_INFO[y.step].n)
-      .map((c) => stepRow(c, r).replace("<tr class=\"", `<tr class="${fixSteps.has(c.step) ? "has-fix " : ""}`))
-      .join("")}</tbody></table>
-  <p class="muted small">${esc(r.cycleSource.note)}${r.baseline ? ` Blind runs: ${esc(r.vendorName)}'s name is never in the question.` : ""}</p>
+  const fixSteps = new Set<StepId>(r.fixes.status !== "pending" ? r.fixes.items.map((f) => f.step) : []);
+  const v = esc(r.vendorName);
+  const later = r.cycle.filter((c) => c.status === "stated-plan").map((c) => STEP_INFO[c.step].name);
+  return section("evidence", n, "What happened in the runs", `Two tests, each answering one question. The fixes that follow target the steps where ${r.vendorName} ran into trouble.`,
+    `<h3>Does the agent choose ${v}?</h3>
+  ${r.tests ? `<p class="muted small">The choice test: ${r.tests.choiceRuns} runs, ${v} never named.</p>` : ""}
+  ${testTable(r, CHOICE_STEPS, "choice", fixSteps)}
+  <p class="muted small">${esc(r.cycleSource.note)}</p>
+  <h3>Can the agent roll ${v} out?</h3>
+  ${r.tests ? `<p class="muted small">The rollout test: ${r.tests.rolloutPlans} plans, ${v} named.</p>` : ""}
+  ${testTable(r, ROLLOUT_STEPS, "rollout", fixSteps)}
+  ${later.length ? `<p class="muted">${esc(later.join(" and "))}: not tested yet. Shown as a stated plan.</p>` : ""}
+  ${caveats(r)}
   ${strengths(r)}
   <h3>What agents believe about ${esc(r.vendorName)}</h3>
   ${a.scope ? `<p class="muted small">${esc(a.scope)}</p>` : ""}
@@ -189,7 +206,7 @@ function evidence(r: Readout, n: number) {
 function advice(r: Readout, n: number) {
   const body =
     r.advice.status !== "pending" && r.advice.items.length
-      ? `${r.advice.status === "proposed" ? proposedNote("drawn from the belief audit; to be confirmed before the call.", r.advice.note) : ""}<div class="advice">${r.advice.items.map((x) => `<article><div class="fix-head"><span class="tag step">${esc(stepLabel(x.step))}</span><span class="tag g4">Owner: ${esc(x.owner)}</span></div><h3>${esc(x.title)}</h3><p><strong>Evidence:</strong> ${esc(x.evidence)}</p><p><strong>For leadership to weigh:</strong> ${esc(x.suggestion)}</p></article>`).join("")}</div>`
+      ? `${r.advice.status === "proposed" ? proposedNote("the final advice is agreed before the call.") : ""}<div class="advice">${r.advice.items.map((x) => `<article><div class="fix-head"><span class="tag step">${esc(stepLabel(x.step))}</span><span class="tag g4">Owner: ${esc(x.owner)}</span></div><h3>${esc(x.title)}</h3><p><strong>Evidence:</strong> ${esc(x.evidence)}</p><p><strong>For leadership to weigh:</strong> ${esc(x.suggestion)}</p></article>`).join("")}</div>`
       : pending("the drops no page can fix, where agents are right about a real pricing or product gap.", r.advice.note);
   return section("advice", n, "Advice for leadership", "Where agents are right: real gaps no page can fix, for pricing or product to own.",
     `${body}<p class="muted small">This is advice only. We don't build product or pricing changes; we bring the evidence.</p>`);
@@ -203,22 +220,22 @@ export function pilotBody(r: Readout) {
     r.fixes.status !== "pending" && r.fixes.items.length
       ? r.fixes.items.map((f) => `<tr><td>${r.fixes.status === "proposed" ? `<span class="tag prop">Proposed</span> ` : ""}${esc(f.title)}</td><td>${esc(stepLabel(f.step))}</td><td>${esc(f.measure)}</td><td>${f.baseline ? frac(f.baseline) : "<i>to confirm</i>"}</td><td>${esc(f.target ?? "to confirm")}</td></tr>`).join("")
       : [1, 2, 3].map((i) => `<tr class="slot"><td>Fix ${i}</td><td>Step</td><td>Measure at that step</td><td><i>x</i> of <i>n</i></td><td>Written target</td></tr>`).join("");
-  return `<p class="offer">We give ${v} 3 to 5 fixes ready to publish, each with a written target at the step of the buying cycle where agents drop ${v}. ${v} publishes them. We re-run the same tests for ${p.rerunWeeks} weeks. <strong>If at least one fix proves itself,</strong> ${v} signs up for the optimization program at <strong>${money(p.monthlyFee)} a month</strong>. If none does, ${v} owes nothing.</p>
+  return `<p class="offer">We give ${v} 3 to 5 fixes ready to publish, each with a written target at the buying step where agents ran into trouble. ${v} publishes them. We re-run the same tests for ${p.rerunWeeks} weeks. <strong>If at least one fix proves itself,</strong> ${v} signs up for the optimization program at <strong>${money(p.monthlyFee)} a month</strong>. If none does, ${v} owes nothing.</p>
   <div class="two">
     <div><h3>What ${v} gets, free</h3><ol>
-      <li>Where agents drop ${v}, step by step across the buying cycle, with what won instead and why.</li>
-      <li>3 to 5 fixes, ready to publish, each tied to a reason agents drop ${v}.</li>
+      <li>What happens at each buying step, with what won instead and why.</li>
+      <li>3 to 5 fixes, ready to publish, each tied to a problem agents ran into.</li>
       <li>A simulated test of at least one fix before ${v} publishes anything.</li>
       <li>${p.rerunWeeks} weekly re-runs after ${v} publishes, with a short written result each week.</li>
-      <li>Advice for leadership on the drops no page can fix.</li></ol></div>
+      <li>Advice for leadership on the problems no page can fix.</li></ol></div>
     <div><h3>What ${v} does</h3><ul>
       <li>Publish the fixes ${v} accepts within <strong>${p.publishWithinWeeks} weeks</strong>. The ${p.rerunWeeks} weeks start the day ${v} publishes.</li>
       <li>Name one person who can agree to these terms${p.vendorSigner ? ` (${esc(p.vendorSigner)})` : ""} and one who owns publishing${p.vendorPublisher ? ` (${esc(p.vendorPublisher)})` : ""}.</li></ul>
-      <h3>How each fix is judged</h3><p class="small">Written down and confirmed by email before ${v} publishes. Steps 1 to 3 are measured blind; from step 4 the plans name ${v}. Pinned model versions, live web search, competitors tracked so drift isn't counted as lift. How often ${v} is chosen is reported every week, but it is not part of the pass. ${v} sees every run log.</p></div>
+      <h3>How each fix is judged</h3><p class="small">Written down and confirmed by email before ${v} publishes. Frame, Discover and Evaluate are measured in the choice test, where ${v} is never named; Trial, Integrate and Approve in the rollout test, where it is. Pinned model versions, live web search, competitors tracked so drift isn't counted as lift. How often ${v} is chosen is reported every week, but it is not part of the pass. ${v} sees every run log.</p></div>
   </div>
-  ${r.fixes.status === "proposed" ? proposedNote(`the fixes and baselines below are drafts. Targets are agreed with ${r.vendorName} in writing before ${r.vendorName} publishes.`) : ""}
-  ${r.fixes.status !== "pending" && r.caveats.length ? caveats(r) : ""}
-  <table class="targets"><thead><tr><th>Fix</th><th>Cycle step</th><th>Measure</th><th>Baseline</th><th>Counts as proven</th></tr></thead><tbody>${rows}</tbody></table>
+  ${r.fixes.status === "proposed" ? proposedNote(`the final fixes and their targets are agreed with ${r.vendorName} in writing before it publishes.`) : ""}
+  ${r.fixes.status !== "pending" && r.caveats.length ? `<p class="muted small">The baselines come from small samples. The readout's "Read with care" notes apply.</p>` : ""}
+  <table class="targets"><thead><tr><th>Fix</th><th>Buying step</th><th>Measure</th><th>Baseline</th><th>Counts as proven</th></tr></thead><tbody>${rows}</tbody></table>
   <table class="outcomes"><thead><tr><th>Outcome</th><th>Definition</th><th>What happens</th></tr></thead><tbody>
     <tr class="pass"><td>Pass</td><td>At least <strong>one fix</strong> reaches its written target.</td><td>${v} signs up for the optimization program at ${money(p.monthlyFee)} a month. Every fix stays measured.</td></tr>
     <tr><td>Partial</td><td>No fix reaches its target, but at least one moved the right way.</td><td>One free second round: we revise, ${v} republishes, we re-run ${p.rerunWeeks} weeks against the original baselines and targets.</td></tr>
@@ -229,7 +246,7 @@ export function pilotBody(r: Readout) {
     <li>Every fix ${v} has published stays measured, and ${v} sees whether its lift holds or fades after each model release. Fixes that fade get refreshed.</li>
     <li>New fixes each quarter, aimed at the steps where ${v} still loses.</li>
     <li>A quarterly view of the whole cycle against ${v}'s first baseline: steps improved, proven lifts, and the trend in how often ${v} is chosen.</li></ul></div>
-  <p class="terms small">${v}'s name never appears in the blind questions and its results stay confidential. We never need access to ${v}'s systems. Agreed by handshake: the table of fixes and targets and the monthly fee are confirmed by email before ${v} publishes.</p>
+  <p class="terms small">${v}'s name never appears in the choice-test questions and its results stay confidential. We never need access to ${v}'s systems. Agreed by handshake: the table of fixes and targets and the monthly fee are confirmed by email before ${v} publishes.</p>
   <p class="sign">Confirmed by: <span></span> (${v}) · <span></span> (Agent Catalyst) · Date <span></span></p>`;
 }
 
