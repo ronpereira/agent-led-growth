@@ -56,6 +56,8 @@ const Fix = z.object({
   howOften: Count,
   /** What the count is out of, when it isn't the blind baseline runs, for example "stage 3 plans that couldn't read the Trust Center". */
   howOftenLabel: z.string().optional(),
+  /** The same count as one plain sentence, shown in place of the count and label when given. */
+  happened: z.string().optional(),
   agentReason: z.string().describe("The agent's reason, in its own words where possible."),
   whatToPublish: z.string(),
   measure: z.string(),

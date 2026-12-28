@@ -179,7 +179,7 @@
         "of": 135
       },
       "topReasons": [],
-      "note": "Cost was the top drop reason in every buyer situation."
+      "note": "In every buyer situation, cost was the top reason agents gave for dropping Algolia."
     },
     {
       "step": "trial",
@@ -307,7 +307,8 @@
             "label": "SLA",
             "url": "https://www.algolia.com/policies/sla/"
           }
-        ]
+        ],
+        "happened": "11 of 12 rollout plans opened the pricing page and got a plan table with no readable checkmarks."
       },
       {
         "id": "docs-index",
@@ -337,7 +338,8 @@
             "label": "Second index",
             "url": "https://www.algolia.com/doc/llms.txt"
           }
-        ]
+        ],
+        "happened": "All 22 attempts to open a file the doc index links to failed."
       },
       {
         "id": "trust",
@@ -375,7 +377,8 @@
             "label": "Product-specific terms",
             "url": "https://www.algolia.com/policies/product-specific-terms"
           }
-        ]
+        ],
+        "happened": "10 of 12 rollout plans opened the Trust Center and got only a title and a welcome text."
       }
     ]
   },

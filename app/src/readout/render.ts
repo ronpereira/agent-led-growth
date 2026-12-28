@@ -82,7 +82,7 @@ function fixCard(f: Fix, r: Readout, proposed = false) {
   <div class="fix-head">${proposed ? `<span class="tag prop">Proposed</span>` : ""}<span class="tag step">${esc(stepLabel(f.step))}</span><span class="tag g${f.group}">${esc(g.name)}</span></div>
   <h3>${esc(f.title)}</h3>
   <dl>
-    <dt>What happened</dt><dd>In ${frac(f.howOften)} ${esc(f.howOftenLabel ?? "runs")} (${pct(f.howOften.count, f.howOften.of)})</dd>
+    <dt>What happened</dt><dd>${f.happened ? esc(f.happened) : `In ${frac(f.howOften)} ${esc(f.howOftenLabel ?? "runs")} (${pct(f.howOften.count, f.howOften.of)})`}</dd>
     ${on ? `<dt>Where it acts on the agent's path</dt><dd>${esc(on.name)}</dd>` : ""}
     <dt>What went wrong</dt><dd>${esc(f.agentReason)}</dd>
     <dt>What to publish</dt><dd>${esc(f.whatToPublish)}</dd>
@@ -156,12 +156,15 @@ function testTable(r: Readout, steps: StepId[], kind: "choice" | "rollout", fixS
   const rows = steps.map((s) => r.cycle.find((c) => c.step === s)).filter((c): c is CycleStep => !!c);
   const v = esc(r.vendorName);
   const head = kind === "choice"
-    ? `<tr><th>Step</th><th>Result</th><th>Dropped</th><th>Reasons agents gave for dropping ${v}</th></tr>`
+    ? `<tr><th>Step</th><th>Result</th></tr>`
     : `<tr><th>Step</th><th>What the plans found</th><th>Where the plans got stuck</th></tr>`;
   return `<table class="cycle"><thead>${head}</thead><tbody>${rows.map((c) => {
     const step = `<td><b>${esc(STEP_INFO[c.step].name)}</b><br><span class="muted">${esc(STEP_INFO[c.step].question)}</span></td>`;
-    const drops = kind === "choice" ? `<td>${c.drops && c.drops.of ? frac(c.drops) : "–"}</td>` : "";
-    return `<tr class="${fixSteps.has(c.step) ? "has-fix " : ""}${c.status}">${step}<td>${resultCell(c, r)}</td>${drops}<td>${notes(c)}</td></tr>`;
+    // Choice rows: one result cell, with the reasons agents gave for dropping the vendor (if any) and the note under it.
+    const last = kind === "choice"
+      ? `<td>${resultCell(c, r)}${c.topReasons.length ? `<br><span class="muted small">Top reasons agents gave for dropping ${v}:</span> ${c.topReasons.map((x) => `${esc(REASON_WORDS[x.reason] ?? x.reason)} ${x.count}`).join(", ")}` : ""}${c.note ? `<br>${esc(c.note)}` : ""}</td>`
+      : `<td>${resultCell(c, r)}</td><td>${notes(c)}</td>`;
+    return `<tr class="${fixSteps.has(c.step) ? "has-fix " : ""}${c.status}">${step}${last}</tr>`;
   }).join("")}</tbody></table>`;
 }
 
