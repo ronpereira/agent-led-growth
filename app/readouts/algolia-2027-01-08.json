@@ -34,11 +34,11 @@
       {
         "name": "Searches",
         "what": "Up to 20 searches, mostly on prices, plan limits and features.",
-        "vendor": "In both runs below, the agent searched for the price of Algolia's Grow plan. Only one of the 10 results was Algolia's own page, a help article on billing. The other nine were other companies writing about Algolia's prices: rival search vendors, software directories and blogs. Both agents did open an Algolia pricing page later."
+        "vendor": "In both runs below, the agent searched for Algolia's Grow plan price. One of the 10 results was Algolia's own billing help article. The other nine were rival vendors, software directories and blogs writing about Algolia's prices. Both agents opened an Algolia pricing page later."
       },
       {
         "name": "Opens a few pages",
-        "what": "Each search returns a list of pages with a short extract from each. The agent works mostly from those extracts and opens few pages itself: 3 in the first run below and 4 in the second. So much of what it believes about Algolia comes from a few lines of search results, some of them from other sites, rather than from Algolia's full pages.",
+        "what": "The agent decides mostly from the few lines each search result shows. It opened only 3 pages in the first run and 4 in the second.",
         "vendor": "89 of 135 runs read at least one of Algolia's pages."
       },
       {
