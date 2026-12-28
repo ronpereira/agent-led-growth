@@ -1,6 +1,6 @@
 # Pay-on-results pilot: one-page offer (draft)
 
-Status: draft for Ron. Rewritten 2026-12-20 to follow his decisions in the [fresh look at pay on results](pay-on-results-fresh-look.md) (option C: proven lifts, fix by fix; one proven fix is a pass for now) and the [demo page](demo-must-prove.md). Terms unchanged from 2026-12-19: the pilot is free, with a handshake on the program at $6,000 a month after a pass, and a partial result gets one free second round. Jira: ALG-27. This is a template, shown with Algolia as the example, to hand to a vendor at the end of the readout.
+Status: draft for Ron. Rewritten 2026-12-20 to follow his decisions in the [fresh look at pay on results](pay-on-results-fresh-look.md) (option C: proven lifts, fix by fix; one proven fix is a pass for now) and the [demo page](demo-must-prove.md). The pass was tightened on 2026-12-28: [agents' answers must change](../decisions/2026-12-28-pilot-pass-rule.md). Other terms unchanged from 2026-12-19: the pilot is free, with a handshake on the program at $6,000 a month after a pass, and a partial result gets one free second round. Jira: ALG-27. This is a template, shown with Algolia as the example, to hand to a vendor at the end of the readout.
 
 ---
 
@@ -34,14 +34,15 @@ Each fix has one line like this, confirmed by email before it goes live:
 - **Runs:** steps 1 to 3 are measured blind (your name is never in the brief). From step 4 on, the buyer has already chosen, so the plans name you. Runs per side are set for each measure: a clear fact tends to flip once it can be found, so most need fewer runs than a change in choice would.
 - **Models and surfaces:** pinned model versions and lanes that search the web live, the only kind that can pick up a new page within weeks. If a new model ships, the result is judged on the pinned versions and the new one is reported separately.
 - **Controls:** runs that read the changed page are compared with runs that did not, and competitors are tracked, so drift isn't counted as lift.
-- **How often you are chosen** is reported every week, but it is not part of the pass.
+- **What counts:** a change in what agents answer. Repairs that only make a page or file load are free extras: we report them, but they don't count toward the pass.
+- **How often you are chosen** is reported every week. It is not a target, but a fall of more than 12 points is reviewed before a pass counts.
 - **Evidence:** you can see every run log behind every result.
 
 ### The result and what follows
 
 | Outcome | Definition | What happens |
 |---|---|---|
-| **Pass** | At least **one fix** reaches its written target. | You sign up for the optimization program at **$6,000 a month**, as agreed on the handshake. Every fix stays measured in the program (see below). |
+| **Pass** | At least **one fix** changes what agents answer, by its written target. No answer repeats a new wrong claim about you. If the share of runs choosing you falls by more than 12 points, we both review why before the pass counts. | You sign up for the optimization program at **$6,000 a month**, as agreed on the handshake. Every fix stays measured in the program (see below). |
 | **Partial** | No fix reaches its target, but at least one moved the right way. | **Second round, free.** We revise the fixes using what the reruns showed, you publish the changes, and we rerun for another 4 weeks against the original baselines and targets. A pass then means you sign up at $6,000 a month. One second round at most. |
 | **No result** | No fix moved the right way. | You owe nothing. You keep everything you published. |
 | **Lapsed** | Nothing published within 2 weeks. | The pilot ends. You owe nothing. |
