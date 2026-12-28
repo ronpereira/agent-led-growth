@@ -284,12 +284,12 @@
         "howOftenLabel": "rollout-test plans that opened the pricing page and got a plan table with no readable checkmarks",
         "agentReason": "\"The per-plan tick marks didn't come through.\" 9 of the 11 got a short piece of the page, with no search prices either; 2 got the full page. Plans couldn't tell which plan includes Merchandising Studio (when merchandisers need control, 4 of 4) or Agent Studio (for the shopping assistant, 3 of 4).",
         "whatToPublish": "A pricing page an agent can read as plain text, not a slider: how to get from store visits to monthly search requests and what counts as a request, including that one call bundling up to 50 queries bills as one; the rate for each plan; finished monthly totals at about five volumes from 0.5 to 10 million requests; a table of which plan includes Merchandising Studio, Agent Studio and NeuralSearch; the SLA by current plan name; and one consistent answer on AI Synonyms, which the Grow page lists under two plans.",
-        "measure": "In the choice test, how far apart agents' monthly estimates for Algolia are for the same store, high end over low end across answers; in the rollout test, \"unclear which plan\" stuck points, and plans that open the pricing page and get no readable plan checkmarks (checked in the page text)",
+        "measure": "In the choice test, how far apart agents' monthly estimates for Algolia are for the same store, high end over low end across answers; in the rollout test, \"unclear which plan\" stuck points. Supporting check, not a target: rollout plans that open the pricing page and get no readable plan checkmarks (checked in the page text)",
         "baseline": {
           "count": 11,
           "of": 12
         },
-        "baselineText": "estimates 2.1 times apart when the search needs fixing, 1.7 when merchandisers need control and 2.3 for the shopping assistant; 11 of 12 plans got no readable checkmarks",
+        "baselineText": "estimates 2.1 times apart when the search needs fixing, 1.7 when merchandisers need control and 2.3 for the shopping assistant; supporting check: 11 of 12 plans got no readable checkmarks",
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {
@@ -329,6 +329,7 @@
           "count": 22,
           "of": 22
         },
+        "target": "Free repair: reported, doesn't count toward the pass",
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {
@@ -355,11 +356,12 @@
         "howOftenLabel": "rollout-test plans that opened the Trust Center and got only a title and a welcome text",
         "agentReason": "\"The Trust Center loads with JavaScript, and I got no content from it.\" Plans left open the uptime commitment (SLA) on Grow or Grow Plus (11), the breach-notification window (9), encryption at rest (8), MFA and pen tests (7 each), and whether customer data trains AI models (7). 6 assumed the data processing agreement (DPA) needs signing or legal review, which is wrong.",
         "whatToPublish": "One plain-text trust page that collects answers Algolia already publishes in its Trust Center, a support article, legal terms and a policy page: encryption at rest, model training on customer data and the opt-out, the SOC 2, SOC 3, ISO 27001 and 27017 security audits and how to get the report, and that the DPA applies with the Terms of Service, with nothing to sign. Include the pen-test attestation and the HackerOne program its Trust Center lists. Add multi-factor sign-in (MFA) and whether Agent Studio is in audit scope.",
-        "measure": "Trust questions answered with a link to Algolia's own page; plans that receive the trust content, checked in the page text",
+        "measure": "Trust questions answered with a link to Algolia's own page. Supporting check, not a target: plans that receive the trust content, checked in the page text",
         "baseline": {
           "count": 1,
           "of": 12
         },
+        "baselineText": "trust questions answered: to confirm; supporting check: 1 of 12 plans received the trust content",
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {

@@ -168,6 +168,8 @@ export const ReadoutFile = z.object({
     monthlyFee: z.number(),
     publishWithinWeeks: z.number().int(),
     rerunWeeks: z.number().int(),
+    /** A fall in the share of runs choosing the vendor, in points, that both sides review before a pass counts. */
+    choiceFallReviewPoints: z.number().default(12),
     vendorSigner: z.string().optional(),
     vendorPublisher: z.string().optional(),
   }),
