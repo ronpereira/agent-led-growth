@@ -9,3 +9,4 @@ This repo holds the strategy, research and (later) code for Agent Led Growth Opt
 - Record any non-obvious decision as `docs/decisions/YYYY-MM-DD-<slug>.md`: context, decision, consequences.
 - Keep `README.md` layout table current when you add a top-level folder.
 - Open a pull request for every change; do not push to `main` directly.
+- Before building any new type of test, write down how a second vendor would use it and what stays manual. If it only works for one vendor, don't build it ([why](docs/decisions/2026-12-28-second-vendor-rule.md)).

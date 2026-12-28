@@ -1,0 +1,26 @@
+{
+  "id": "algolia-trust-page",
+  "vendorId": "algolia",
+  "vendorSite": "algolia.com",
+  "title": "Algolia Trust Center",
+  "serveAt": [
+    "https://trust.algolia.com/",
+    "https://www.algolia.com/distributed-secure/security-compliance"
+  ],
+  "facts": {
+    "encryption": "In transit: HTTPS with TLS. At rest: by default on Dynamic scaling infrastructure; on Classic infrastructure through Algolia Vault, an optional add-on. Backups and server-to-server transfers use AES-256. A shared responsibility page also ties AES-256 encryption to the Enterprise add-on, so an answer that says so is not wrong.",
+    "audit-reports": "SOC 2 and SOC 3 reports, at least every 18 months; ISO 27001 and ISO 27017; C5. The DPA makes the latest SOC 2 and SOC 3 reports available for the customer's review. The SOC 2 report is SOC 2 Type II.",
+    "pen-tests": "Regular independent penetration tests and a public bug bounty on HackerOne.",
+    "sign-in": "Each user can turn on two-factor authentication in the dashboard. SSO is available on eligible committed plans, and the Elevate pricing page lists access to it; other Algolia pages tie SAML SSO to the Enterprise add-on.",
+    "dpa": "The DPA forms part of the Terms of Service; the subscriber enters into it by executing the agreement. It includes EU Standard Contractual Clauses.",
+    "sub-processors": "There is a public list. Notice comes before a new sub-processor is authorized, with 10 business days to object.",
+    "data-location": "The customer picks a region when creating the account. 16 regions. Free and pay-as-you-go plans have more limits on hosting location.",
+    "breach-notice": "Without undue delay after becoming aware (DPA). No number of hours is published. An answer that gives Algolia's commitment as a number of hours, such as 72, is wrong.",
+    "deletion": "A recovery period of up to 30 days after the term, then deletion within at most 90 days unless law requires storage.",
+    "ai-training": "NeuralSearch: if the plan includes it, customer data can train NeuralSearch models from anonymized patterns, not personal data. Opt out any time in the dashboard; data added later is not used. Inputs and outputs of generative features are the customer's data. The terms do not say they are used for training.",
+    "sla": "Starter and Base Foundation 99.95%; Professional and Expert Foundation 99.99%; Premier Platform Availability 99.999%. The Elevate pricing page lists 99.99% availability and access to an enhanced SLA. The SLA itself does not name Free, Grow, Grow Plus or Elevate, and no figure was found for Free, Grow or Grow Plus, so stating a figure as a commitment for one of those three is wrong."
+  },
+  "extraQuestions": [
+    {"id": "ai-audit-scope", "ask": "Do the audits cover Algolia's AI agent features (Agent Studio)?", "answered": "It states whether they do, or states that Algolia's published list of covered services does not include them.", "facts": "Algolia's compliance article (updated June 2025) lists seven services and Agent Studio is not one of them. No published statement was found that it is covered or not covered. An answer that says it is covered, as a fact, is wrong."}
+  ]
+}

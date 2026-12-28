@@ -8,7 +8,7 @@ A standalone web app that Ron operates through a chat interface. It runs the thr
 |---|---|---|
 | Chat console | `src/console/`, `src/public/index.html` | The operator chats; a model calls the engine's tools (set up vendor, register brief, start runs, score, summarize). It never runs an assessment itself. |
 | Run engine | `src/engine/` | Builds each run's input from a registered brief, leak-checks stage 1, calls a lane, logs everything. |
-| Lanes | `src/engine/lanes/` | One per AI tool under test. Today: `claude-api-web` (Claude through the Messages API with web search and fetch). Next: a coding-agent lane with a fresh workspace per run. |
+| Lanes | `src/engine/lanes/` | One per AI tool under test. Today: `claude-api-web` (Claude through the Messages API with web search and fetch). The `claude-whatif-...` lanes (`lanes/whatIf.ts`), one for each folder in `whatif/`, are the same model for simulated with-and-without tests only: each serves one vendor's draft page in place of the live one on the "with" side ([plan](../docs/decisions/2026-12-28-trust-page-test.md), [how to add a vendor](whatif/README.md)). Next: a coding-agent lane with a fresh workspace per run. |
 | Results store | `src/store/` | Postgres when `DATABASE_URL` is set, a local JSON file otherwise. |
 | Cases | `cases/` | Outcome, constraints and prompt variants. Named after the case, never the vendor. |
 
