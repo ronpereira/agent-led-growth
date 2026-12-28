@@ -66,7 +66,7 @@ function decision(r: Readout, n: number) {
   const d = r.decision!;
   const c = d.comparison;
   const s = d.strengths;
-  return section("decision", n, "How an agent decides", "The path from a buyer's request to a recommendation, and where you gain or lose on it.",
+  return section("decision", n, "How an agent decides", "The path from a buyer's request to a choice, and where you gain or lose on it.",
     `<p class="lead">${esc(d.lead)}</p>
   <ol class="path">${d.path.map((p, i) => `<li><h3><b>${i + 1}</b> ${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="you"><span>Where you stand</span>${esc(p.vendor)}</p></li>`).join("")}</ol>
   <h3>${esc(c.title)}</h3>
