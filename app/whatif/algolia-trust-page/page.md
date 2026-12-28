@@ -84,6 +84,6 @@ Source: [Connect LLM providers](https://www.algolia.com/doc/guides/algolia-ai/ag
 | Professional Foundation, Expert Foundation | 99.99% |
 | Premier Platform Availability (KeywordSearch plans only) | 99.999% |
 
-The SLA does not name the Free, Grow, Grow Plus or Elevate plans. Ask Algolia which commitment applies to those before you sign.
+For the Elevate plan, Algolia's pricing page lists 99.99% availability and access to an enhanced SLA. The SLA itself does not name the Free, Grow, Grow Plus or Elevate plans. Ask Algolia which commitment applies to your plan before you sign.
 
-Source: [Service Level Agreement](https://www.algolia.com/policies/sla/)
+Sources: [Service Level Agreement](https://www.algolia.com/policies/sla/), [Elevate plan](https://www.algolia.com/pricing/elevate)
