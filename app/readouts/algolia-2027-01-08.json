@@ -204,7 +204,7 @@
       ],
       "note": "\"Needs a sales contact\" also shows up as a drop reason in the choice test.",
       "source": "Rollout test, 12 plans, 4 per buyer situation, 22 December",
-      "finding": "Every plan has steps that need a person before a paid trial: sign up in a browser and enter a card (12 of 12). Algolia's command-line (CLI) sign-up for agents still needs a person to verify, authorize and add billing."
+      "finding": "Every plan needs a person before a paid trial: sign up in a browser and enter a card (12 of 12). Algolia's command-line (CLI) sign-up for agents still needs a person to verify, authorize and add billing."
     },
     {
       "step": "integrate",
@@ -353,7 +353,7 @@
         },
         "howOftenLabel": "rollout-test plans that opened the Trust Center and got only a title and a welcome text",
         "agentReason": "\"The Trust Center loads with JavaScript, and I got no content from it.\" Plans left open the uptime commitment (SLA) on Grow or Grow Plus (11), the breach-notification window (9), encryption at rest (8), MFA and pen tests (7 each), and whether customer data trains AI models (7). 6 assumed the data processing agreement (DPA) needs signing or legal review, which is wrong.",
-        "whatToPublish": "One plain-text trust page that collects answers Algolia already publishes in its Trust Center, a support article, legal terms and a policy page: encryption at rest, model training on customer data and the opt-out, the SOC 2, SOC 3, ISO 27001 and 27017 security audits and how to get the report, and that the DPA applies with the Terms of Service with no signing step. Include the pen-test attestation and the HackerOne program its Trust Center lists. Add multi-factor sign-in (MFA) and whether Agent Studio is in audit scope.",
+        "whatToPublish": "One plain-text trust page that collects answers Algolia already publishes in its Trust Center, a support article, legal terms and a policy page: encryption at rest, model training on customer data and the opt-out, the SOC 2, SOC 3, ISO 27001 and 27017 security audits and how to get the report, and that the DPA applies with the Terms of Service, with nothing to sign. Include the pen-test attestation and the HackerOne program its Trust Center lists. Add multi-factor sign-in (MFA) and whether Agent Studio is in audit scope.",
         "measure": "Trust questions answered with a link to Algolia's own page; plans that receive the trust content, checked in the page text",
         "baseline": {
           "count": 1,
@@ -396,7 +396,7 @@
     "examples": [
       {
         "claim": "The DPA needs signing or a countersignature on self-serve plans (4 plans)",
-        "finding": "The DPA forms part of the Terms of Service: entering the agreement enters the DPA, with no signing step.",
+        "finding": "The DPA forms part of the Terms of Service: entering the agreement enters the DPA, with nothing to sign.",
         "verdict": "wrong",
         "group": 1,
         "sources": [
@@ -596,7 +596,7 @@
         "step": "trial",
         "owner": "Product",
         "evidence": "10 of 12 plans need a person to turn on the Productivity MCP server in the dashboard. For the shopping assistant, 4 of 4 say the free test AI model works only there.",
-        "suggestion": "Whether to add an API or CLI route, since agents doing the work stop at these steps."
+        "suggestion": "Whether to add an API or CLI route, since agents doing the work stop there."
       }
     ]
   },

@@ -38,7 +38,7 @@ test("how an agent decides: both runs side by side, fixes point to the path, and
   const f = (await loadReadoutFile(DIR, "algolia-2027-01-08"))!;
   const html = renderReadout(await buildReadout(f));
   for (const x of f.decision!.comparison.runs) assert.ok(html.includes(x.chose) && html.includes(x.runId.slice(0, 8)));
-  assert.match(html, /Where it acts on the agent's path<\/dt><dd>Opens a few pages/);
+  assert.ok(!html.includes("Where it acts on the agent's path"));
 
   assert.match(html, /Why agents say they choose Algolia/);
   assert.match(html, /not proven causes/);

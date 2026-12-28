@@ -86,13 +86,11 @@ function decision(r: Readout, n: number) {
 
 function fixCard(f: Fix, r: Readout, proposed = false) {
   const g = GROUPS[f.group];
-  const on = f.pathStep ? r.decision?.path[f.pathStep - 1] : undefined;
   return `<article class="fix${proposed ? " proposed" : ""}">
   <div class="fix-head">${proposed ? `<span class="tag prop">Proposed</span>` : ""}<span class="tag step">${esc(stepLabel(f.step))}</span><span class="tag g${f.group}">${esc(g.name)}</span></div>
   <h3>${esc(f.title)}</h3>
   <dl>
     <dt>What happened</dt><dd>${f.happened ? esc(f.happened) : `In ${frac(f.howOften)} ${esc(f.howOftenLabel ?? "runs")} (${pct(f.howOften.count, f.howOften.of)})`}</dd>
-    ${on ? `<dt>Where it acts on the agent's path</dt><dd>${esc(on.name)}</dd>` : ""}
     <dt>What went wrong</dt><dd>${esc(f.agentReason)}</dd>
     <dt>What to publish</dt><dd>${esc(f.whatToPublish)}</dd>
     <dt>Measure it should move</dt><dd>${esc(f.measure)}${f.baseline ? `, today ${frac(f.baseline)}` : ""}</dd>
