@@ -74,7 +74,7 @@ Hypothesis for ALG-5, to be tested in discovery.
 | **Baseline readout** | The funnel across surfaces, the three dimensions by owner, and a ranked list of optimizations with the expected lift and the surface each targets. One of them is built and tested in the what-if lab. | Diagnosis, and proof that we can build something that works. |
 | **Optimization sprint** (about 90 days) | About five optimizations built and tested before they ship, recommendations specified for the owners, optional work in place, and reruns at 30, 60 and 90 days on every surface. | The first real sale. It is paid for by what ships and what moves. |
 | **Optimization program Plus** (annual, Ron's idea 2026-12-20) | Everything in the program, plus custom brief panels: briefs and variants shaped with the vendor's input (its buyer segments, real loads and stacks, anonymized RFPs or lost-deal descriptions), reported apart from the standard baseline. | Lets the vendor measure the buyers it cares about most. It also brings in real buyer wording. |
-| **Optimization program** (annual) | New and refreshed artifacts each quarter per surface, a model-release watch with a fix when a release drops the vendor, quarterly reruns, and later a leadership view they can question themselves. | Recurring revenue: agents and models keep changing, so the optimizations have to as well. |
+| **Optimization program** (monthly) | New and refreshed artifacts each quarter per surface, a model-release watch with a fix when a release drops the vendor, quarterly reruns, and later a leadership view they can question themselves. | Recurring revenue: agents and models keep changing, so the optimizations have to as well. |
 
 What used to be the "detailed assessment" is now the optimization sprint. The assessment work is still in it, but the vendor pays for what gets built and shipped.
 
@@ -86,7 +86,7 @@ What used to be the "detailed assessment" is now the optimization sprint. The as
 
 snapshot (free) → baseline readout (free) → **pilot (pay on results)** → optimization program
 
-A pass turns straight into recurring revenue: the vendor agrees on a handshake, up front, to sign up for the program at $6,000 a month if the pilot passes (Ron, 2026-12-19). What counts as a pass is written down and confirmed by email before they publish. The fixed-price sprint stays available for vendors who would rather pay a known amount, or who want more than 3 to 5 optimizations.
+A pass turns straight into recurring revenue: the vendor agrees on a handshake, up front, to sign up for the program at $6,000 a month if the pilot passes (Ron, 2026-12-19). The program is monthly, and the vendor can cancel with 30 days' notice ([decision](../decisions/2026-12-28-program-contract-terms.md)). What counts as a pass is written down and confirmed by email before they publish. The fixed-price sprint stays available for vendors who would rather pay a known amount, or who want more than 3 to 5 optimizations.
 
 **Why it fits.**
 - It sells the outcome, which is what Ron said the product is, and each pass is a proven lift, which is the north star.
@@ -121,8 +121,8 @@ The ledger is the same data as the fix library and the proven-lifts north star (
 
 **How it's priced.**
 
-- **The program price pays for keeping and adding to the ledger,** not for the pilot's one fix: new fixes each quarter, re-proving old ones after model releases, and refreshing the ones that fade. $6,000 a month after a pass is unchanged.
-- **Renewal is judged on the ledger,** not on the pilot: the annual review shows proven lifts held, added and lost over the year.
+- **The program price pays for keeping and adding to the ledger,** not for the pilot's one fix: new fixes each quarter, re-proving old ones after model releases, and refreshing the ones that fade. $6,000 a month after a pass is unchanged, billed monthly.
+- **Staying is judged on the ledger,** not on the pilot. The vendor can cancel with 30 days' notice, so the ledger has to show its worth all year; a yearly review shows proven lifts held, added and lost.
 - **Later, once lifts can be measured reliably:** add a results-based part, such as a fee per proven lift that still holds at renewal, or a price tier set by the number of steps the vendor covers. Test this with the first program customers; don't offer it on 8 January.
 
 ## Standard briefs and custom brief panels (Ron's idea, 2026-12-20)
@@ -154,7 +154,7 @@ Prices for comparable products, for context only (none sells the same thing):
 | Baseline readout | Free during discovery and for the first 5 friendly customers. After that, $7,500, credited against a sprint signed within 90 days. | Its job is to convert, not to earn. |
 | Pay-on-results pilot | Free. On a pass (at least one fix changes what agents answer, by its written target; [full rule](../decisions/2026-12-28-pilot-pass-rule.md)), the vendor signs up for the program at $6,000 a month, agreed on a handshake up front. On a partial result (no fix reaches its target, but at least one moved the right way), one free second round: we revise, the vendor republishes, and we rerun for 4 weeks against the original baselines. | Prices the outcome. It costs about $180 per round in blind stage 1 reruns (demo scope estimate), plus about $9 per stage 3 run for fixes at steps 4 to 6 (about $220 for 24 runs), plus Ron's time. |
 | Optimization sprint | $30,000 (test $25,000 to $40,000), with work in place as an add-on | It is priced on what gets built: about $6,000 per tested optimization. |
-| Optimization program | $6,000 a month on an annual contract (test $4,000 to $10,000) | In line with an enterprise visibility tool, but it ships artifacts and proves lift, which a tool doesn't. |
+| Optimization program | $6,000 a month, monthly, cancel with 30 days' notice (test $4,000 to $10,000) | In line with an enterprise visibility tool, but it ships artifacts and proves lift, which a tool doesn't. |
 | Optimization program Plus | About $8,500 a month (test $7,500 to $10,000), with up to 3 custom brief panels a quarter | Each custom panel costs about 100 to 150 runs (about $100) plus brief writing and review. Most of the price is for the extra measurement and judgment. |
 | Later: a fee tied to results | For example, a bonus per proven lift. | It fits "the product is the outcome". Test it once reruns show we can measure lift reliably. |
 
@@ -235,7 +235,7 @@ Log findings are labelled as vendor data and kept apart from the blind numbers. 
 3. **Discovery first.** January discovery calls come before further build work after the 8 January demo, unless Algolia gives more direct feedback and is willing to pay for something.
 4. **Buyer side: yes.** Test the brief builder and second opinion by hand with agencies and IT teams in January. Buyers are a source of briefs, not customers.
 5. **Surfaces:** coding agents are the next lane after the assistants lane.
-6. **Pilot terms** (2026-12-19 and 2026-12-20): free pilot; handshake on the program at $6,000 a month on a pass; a pass is one proven fix, judged fix by fix at its own step (option C, to validate with Algolia; tightened 2026-12-28 so that agents' answers must change); targets confirmed in writing up front; a partial result gets one free second round; vendors 2 to 5 get the same terms. The standing ledger answers the concern about anchoring on the first effect (Ron, 2026-12-20).
+6. **Pilot terms** (2026-12-19 and 2026-12-20): free pilot; handshake on the program at $6,000 a month on a pass; a pass is one proven fix, judged fix by fix at its own step (option C, to validate with Algolia; tightened 2026-12-28 so that agents' answers must change); targets confirmed in writing up front; the program is monthly, cancelled with 30 days' notice (2026-12-28); a partial result gets one free second round; vendors 2 to 5 get the same terms. The standing ledger answers the concern about anchoring on the first effect (Ron, 2026-12-20).
 
 ## What this changes for the 8 January demo (PR 11)
 

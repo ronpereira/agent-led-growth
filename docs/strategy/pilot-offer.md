@@ -1,6 +1,6 @@
 # Pay-on-results pilot: one-page offer (draft)
 
-Status: draft for Ron. Rewritten 2026-12-20 to follow his decisions in the [fresh look at pay on results](pay-on-results-fresh-look.md) (option C: proven lifts, fix by fix; one proven fix is a pass for now) and the [demo page](demo-must-prove.md). The pass was tightened on 2026-12-28: [agents' answers must change](../decisions/2026-12-28-pilot-pass-rule.md). Other terms unchanged from 2026-12-19: the pilot is free, with a handshake on the program at $6,000 a month after a pass, and a partial result gets one free second round. Jira: ALG-27. This is a template, shown with Algolia as the example, to hand to a vendor at the end of the readout.
+Status: draft for Ron. Rewritten 2026-12-20 to follow his decisions in the [fresh look at pay on results](pay-on-results-fresh-look.md) (option C: proven lifts, fix by fix; one proven fix is a pass for now) and the [demo page](demo-must-prove.md). The pass was tightened on 2026-12-28: [agents' answers must change](../decisions/2026-12-28-pilot-pass-rule.md). The program is monthly, [cancelled with 30 days' notice](../decisions/2026-12-28-program-contract-terms.md) (2026-12-28). Other terms unchanged from 2026-12-19: the pilot is free, with a handshake on the program at $6,000 a month after a pass, and a partial result gets one free second round. Jira: ALG-27. This is a template, shown with Algolia as the example, to hand to a vendor at the end of the readout.
 
 ---
 
@@ -42,7 +42,7 @@ Each fix has one line like this, confirmed by email before it goes live:
 
 | Outcome | Definition | What happens |
 |---|---|---|
-| **Pass** | At least **one fix** changes what agents answer, by its written target. No answer repeats a new wrong claim about you. If the share of runs choosing you falls by more than 12 points, we both review why before the pass counts. | You sign up for the optimization program at **$6,000 a month**, as agreed on the handshake. Every fix stays measured in the program (see below). |
+| **Pass** | At least **one fix** changes what agents answer, by its written target. No answer repeats a new wrong claim about you. If the share of runs choosing you falls by more than 12 points, we both review why before the pass counts. | You sign up for the optimization program at **$6,000 a month**, as agreed on the handshake. It runs month to month, and you can cancel with 30 days' notice. Every fix stays measured in the program (see below). |
 | **Partial** | No fix reaches its target, but at least one moved the right way. | **Second round, free.** We revise the fixes using what the reruns showed, you publish the changes, and we rerun for another 4 weeks against the original baselines and targets. A pass then means you sign up at $6,000 a month. One second round at most. |
 | **No result** | No fix moved the right way. | You owe nothing. You keep everything you published. |
 | **Lapsed** | Nothing published within 2 weeks. | The pilot ends. You owe nothing. |
