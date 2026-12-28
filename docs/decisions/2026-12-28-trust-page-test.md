@@ -1,6 +1,6 @@
 # Test the trust page before the 8 January call
 
-Date: 2026-12-28. Ron chose the trust page and the budget of about $50. The measure and rule below were written before any run, and Ron reviews the draft page before any run. Jira: ALG-46 (test), ALG-45 (page).
+Date: 2026-12-28. Ron chose the trust page and the budget of about $50. The measure and rule below were written before any run, and Ron approved the page's content on 28 December, before any run. Jira: ALG-46 (test), ALG-45 (page).
 
 ## Context
 
@@ -37,3 +37,12 @@ Every plan counts, including any "with" plan that never opened the page. How man
 2. "Start it on the lane claude-whatif-algolia-trust-page, 1 repeat, budget $15."
 3. After checking the 6 runs: "Start it again with 3 repeats, budget" and what is left of $48. The console asks to confirm the repeat.
 4. "Score the trust test for both batches, budget $3", then "Show the trust test results".
+
+## Open points on the page
+
+Moved here from the review notes when Ron approved the page.
+
+- **Three gaps stay open.** Algolia hasn't published a breach-notice time in hours, an uptime commitment for Grow or Grow Plus, or whether its audits cover Agent Studio. The page says so or tells the reader to ask.
+- **One line Algolia may not like.** The page says the uptime agreement doesn't name Algolia's current plans. That is true of the public page, and Ron agreed to keep it.
+- **Check before the 8 January call.** The page says "Last checked: 28 December 2026", but the data processing, product terms, uptime and Elevate pages were read from copies stored between 19 and 27 October. Open those four links once: [Data Processing Addendum](https://www.algolia.com/policies/data-processing-addendum), [product-specific terms](https://www.algolia.com/policies/product-specific-terms), [Service Level Agreement](https://www.algolia.com/policies/sla/) and [Elevate plan](https://www.algolia.com/pricing/elevate).
+- **Not published.** Algolia hasn't seen or approved the page. It approves every pricing and security statement before publishing.
