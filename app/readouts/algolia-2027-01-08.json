@@ -38,7 +38,7 @@
       },
       {
         "name": "Opens a few pages",
-        "what": "It reads only a handful in full. The rest it knows from search snippets.",
+        "what": "Each search returns a list of pages with a short extract from each. The agent works mostly from those extracts and opens few pages itself: 3 in the first run below and 4 in the second. So much of what it believes about Algolia comes from a few lines of search results, some of them from other sites, rather than from Algolia's full pages.",
         "vendor": "89 of 135 runs read at least one of Algolia's pages."
       },
       {
