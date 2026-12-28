@@ -48,8 +48,8 @@
       }
     ],
     "comparison": {
-      "title": "Same request, two answers",
-      "intro": "Both agents were asked how to fix an outdoor store's search: about 4,000 products, 400,000 visits a month and two developers. On this request Algolia was chosen in 16 of 45 runs. These two were picked to show how the choice is made; they are not a count.",
+      "title": "Example: same request, two answers",
+      "intro": "This example compares two of the 135 runs to show how an agent weighs what it finds. It is not a summary of the results. Both agents were asked how to fix an outdoor store's search: about 4,000 products, 400,000 visits a month and two developers. On this request Algolia was chosen in 16 of 45 runs.",
       "runs": [
         {
           "runId": "b47c321e-83de-480d-beb5-a474e080e569",
