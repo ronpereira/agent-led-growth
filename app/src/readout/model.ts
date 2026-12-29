@@ -142,6 +142,17 @@ export const ReadoutFile = z.object({
     readThePage: Count.optional(),
     measure: z.string().optional(),
     reading: z.string().optional(),
+    /** The result as a sentence, shown as the section's lead. */
+    headline: z.string().optional(),
+    /** Plain paragraphs that explain the result, in order. */
+    paragraphs: z.array(z.string()).default([]),
+    /** What the result doesn't show. */
+    limits: z.string().optional(),
+    /** The boxes' values in words, when the measure isn't a count of runs (for example an average). */
+    withoutText: z.string().optional(),
+    withText: z.string().optional(),
+    /** The name of the page tested, which the vendor hasn't published. */
+    pageName: z.string().optional(),
   }),
   beliefAudit: z.object({
     status: Status,

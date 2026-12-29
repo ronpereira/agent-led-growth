@@ -387,9 +387,33 @@
     ]
   },
   "proof": {
-    "status": "pending",
+    "status": "ready",
     "test": "rollout",
-    "note": "Not run yet. The trust page is the fix to test: 12 rollout-test plans with the draft page and 12 without."
+    "fixId": "trust",
+    "headline": "Simulated test: with a readable trust page, agents answered more security questions with a source",
+    "pageName": "Proposed trust page for Algolia",
+    "paragraphs": [
+      "We gave Claude the same rollout questions 24 times. In 12 runs, Algolia's Trust Center address returned our proposed page. In the other 12 it returned the live page. Nothing was published, and the agent wasn't told.",
+      "We checked 12 questions a security reviewer would ask. An answer counted only if it linked to Algolia's own site and didn't contradict what Algolia publishes. Plans with the page averaged 5.9 of 12, against 4.2 without it. That passes the rule we wrote before the runs (p = 0.02).",
+      "The biggest gains were on AI training (8 plans against 1), the uptime commitment (11 against 6) and encryption at rest (7 against 3).",
+      "The page didn't help everywhere. Plans for the retailer with a growing catalog showed no gain. On two-factor sign-in, all 12 plans with the page gave the right answer, but only one linked to its source, so only one counted. Without the page, 5 counted.",
+      "We corrected one fact in our answer key after seeing the first 6 scores, then scored all 24 plans again."
+    ],
+    "limits": "whether agents would choose Algolia more often, what other assistants would do, what happens on the live web, or how exact the scores are. An AI model did the scoring, and some scores moved when we scored the same plans twice.",
+    "without": {
+      "count": 12,
+      "of": 12
+    },
+    "with": {
+      "count": 12,
+      "of": 12
+    },
+    "withoutText": "4.2 of 12",
+    "withText": "5.9 of 12",
+    "readThePage": {
+      "count": 12,
+      "of": 12
+    }
   },
   "beliefAudit": {
     "status": "ready",
