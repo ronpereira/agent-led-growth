@@ -652,6 +652,9 @@
     "monthlyFee": 6000,
     "publishWithinWeeks": 2,
     "rerunWeeks": 4,
+    "judgedNotes": [
+      "For the trust page, we'll report security answers both with and without a link to Algolia's site. Only answers with a link count toward the target."
+    ],
     "ownQuestions": "Algolia can also try its own questions. It picks a few details of the buyer situations to change one at a time, such as budget, monthly searches, team size, catalog size, security needs or launch date, and can add one or two requests of its own. None names Algolia. They are fixed before the runs and reported separately: they don't count toward the pass."
   },
   "caveats": [

@@ -203,6 +203,8 @@ export const ReadoutFile = z.object({
     cancelNoticeDays: z.number().int().default(30),
     /** Optional: questions the vendor shapes itself, reported apart from the pass. Shown as proposed. */
     ownQuestions: z.string().optional(),
+    /** Extra lines for "How each fix is judged", specific to this vendor's fixes. */
+    judgedNotes: z.array(z.string()).default([]),
     vendorSigner: z.string().optional(),
     vendorPublisher: z.string().optional(),
   }),
