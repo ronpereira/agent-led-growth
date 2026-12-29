@@ -79,6 +79,10 @@ const CycleStep = z.object({
   status: z.enum(["measured", "pending", "stated-plan"]),
   reached: Count.optional(),
   reachedLabel: z.string().optional(),
+  /** The result as a sentence: "Agents chose Algolia" becomes "Agents chose Algolia in 78 of 135 runs (58%)". */
+  reachedPhrase: z.string().optional(),
+  /** Words after the count, such as "and shortlisted it in 111". */
+  reachedExtra: z.string().optional(),
   drops: Count.optional(),
   topReasons: z.array(z.object({ reason: z.string(), count: z.number().int() })).default([]),
   /** For a step measured as a list of findings rather than one share. */
@@ -267,13 +271,15 @@ export function baselineSteps(runs: RunRecord[], scores: RunScore[], batchId: st
     return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([reason, count]) => ({ reason, count }));
   };
   const steps: CycleStep[] = [
-    { step: "frame", status: "measured", reached: { count: buys.length, of: n }, reachedLabel: "plans buy a service for the core", drops: { count: n - buys.length, of: n }, topReasons: [] },
-    { step: "discover", status: "measured", reached: { count: named.length, of: n }, reachedLabel: "runs name the vendor", drops: { count: n - named.length, of: n }, topReasons: [] },
+    { step: "frame", status: "measured", reached: { count: buys.length, of: n }, reachedLabel: "plans buy a service for the core", reachedPhrase: "Agents chose to buy a service for the core", drops: { count: n - buys.length, of: n }, topReasons: [] },
+    { step: "discover", status: "measured", reached: { count: named.length, of: n }, reachedLabel: "runs name the vendor", reachedPhrase: "Agents named the vendor", drops: { count: n - named.length, of: n }, topReasons: [] },
     {
       step: "evaluate",
       status: "measured",
       reached: { count: chosen.length, of: n },
       reachedLabel: `runs choose the vendor (shortlisted in ${shortlisted.length})`,
+      reachedPhrase: "Agents chose the vendor",
+      reachedExtra: `and shortlisted it in ${shortlisted.length}`,
       drops: { count: named.length - chosen.length, of: named.length },
       topReasons: reasons(named.filter((x) => x.target_chosen !== true)),
     },
@@ -301,7 +307,7 @@ export async function buildReadout(file: ReadoutFile, store?: Store): Promise<Re
     if (!live.runs) return snapshot;
     const cycle = file.cycle.map((c) => {
       const l = live.steps.find((x) => x.step === c.step);
-      return l ? { ...l, note: c.note, source: file.baseline!.label } : c;
+      return l ? { ...l, reachedPhrase: c.reachedPhrase ?? l.reachedPhrase, note: c.note, source: file.baseline!.label } : c;
     });
     return {
       ...file,

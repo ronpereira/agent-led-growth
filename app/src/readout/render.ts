@@ -159,7 +159,15 @@ function resultCell(c: CycleStep, r: Readout) {
   if (c.status === "stated-plan") return `<span class="muted">Not tested yet</span>`;
   if (c.status === "measured" && !c.reached && c.finding) return esc(c.finding);
   if (c.status === "pending" || !c.reached) return `<span class="pending-inline">Waiting on results</span>`;
-  return (c.finding ? `${esc(c.finding)}<br>` : "") + `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>${frac(c.reached)} ${esc((c.reachedLabel ?? "").replace(/\bthe vendor\b/g, r.vendorName))}${
+  const bar = `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>`;
+  if (c.reachedPhrase) {
+    const v = (x: string) => x.replace(/\bthe vendor\b/g, r.vendorName);
+    const all = c.reached.count === c.reached.of;
+    return `${bar}<strong>${esc(v(c.reachedPhrase))} in ${all ? `all ${c.reached.of}` : frac(c.reached)} runs (${pct(c.reached.count, c.reached.of)})</strong>${c.reachedExtra ? ` ${esc(v(c.reachedExtra))}` : ""}.${
+      i ? ` The likely range is ${Math.round(i.low * 100)} to ${Math.round(i.high * 100)}%.` : ""
+    }${c.finding ? ` ${esc(c.finding)}` : ""}`;
+  }
+  return (c.finding ? `${esc(c.finding)}<br>` : "") + `${bar}${frac(c.reached)} ${esc((c.reachedLabel ?? "").replace(/\bthe vendor\b/g, r.vendorName))}${
     i ? ` <span class="muted">(${pct(c.reached.count, c.reached.of)}, 95% interval ${Math.round(i.low * 100)} to ${Math.round(i.high * 100)}%)</span>` : ""
   }`;
 }
@@ -226,6 +234,7 @@ function evidence(r: Readout, n: number) {
     `<h3>Does the agent choose ${v}?</h3>
   ${r.tests ? `<p class="muted small">The choice test: ${r.tests.choiceRuns} runs, ${v} never named.</p>` : ""}
   ${testTable(r, CHOICE_STEPS, "choice", fixSteps)}
+  ${CHOICE_STEPS.some((x) => r.intervals[x]) ? `<p class="muted small">The likely range is the 95% margin of error: where the true rate most likely sits, given this many runs.</p>` : ""}
   <p class="muted small">${esc(r.cycleSource.note)}</p>
   <h3>Can the agent roll ${v} out?</h3>
   ${r.tests ? `<p class="muted small">The rollout test: ${r.tests.rolloutPlans} plans, ${v} named.</p>` : ""}
