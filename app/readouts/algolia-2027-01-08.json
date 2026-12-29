@@ -410,6 +410,7 @@
     },
     "withoutText": "4.2 of 12",
     "withText": "5.9 of 12",
+    "boxNote": "questions answered with a link, average per plan",
     "readThePage": {
       "count": 12,
       "of": 12

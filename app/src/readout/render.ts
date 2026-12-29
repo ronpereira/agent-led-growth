@@ -125,22 +125,22 @@ function proof(r: Readout, n: number) {
     return section("proof", n, "The proof", `One fix tested with and without, before ${r.vendorName} publishes anything.`,
       `${pending("the simulated with-and-without test of one fix, with the count of runs that actually read the page.", p.note)}
   <div class="ab slot"><div><span>Without the page</span><b>–</b></div><div><span>With the page</span><b>–</b></div><div><span>Runs that read the page</span><b>–</b></div></div>
-  <p class="label">Simulated: the same ${p.test}-test questions run twice, once against today's public pages and once with the draft page in place.</p>`);
+  <p class="label">Simulated: the same ${p.test}-test questions, run against today's public pages and with our proposed page in place.</p>`);
   }
   const fix = r.fixes.items.find((f) => f.id === p.fixId);
   return section("proof", n, "The proof", `One fix tested with and without, before ${r.vendorName} publishes anything.`,
     `<p class="lead">${esc(p.headline ?? fix?.title ?? "")}</p>
   ${p.pageName ? `<p class="muted small">Page tested: ${esc(p.pageName)}${fix ? `, for the fix "${esc(fix.title)}"` : ""}. ${esc(r.vendorName)} hasn't published it.</p>` : ""}
   <div class="ab">
-    <div><span>Without the page</span><b>${p.withoutText ? esc(p.withoutText) : pct(p.without.count, p.without.of)}</b><small>${p.withoutText ? `average over ${p.without.of} plans` : `${frac(p.without)} runs`}</small></div>
-    <div><span>With the page</span><b>${p.withText ? esc(p.withText) : pct(p.with.count, p.with.of)}</b><small>${p.withText ? `average over ${p.with.of} plans` : `${frac(p.with)} runs`}</small></div>
+    <div><span>Without the page</span><b>${p.withoutText ? esc(p.withoutText) : pct(p.without.count, p.without.of)}</b><small>${p.withoutText ? esc(p.boxNote ?? `average over ${p.without.of} plans`) : `${frac(p.without)} runs`}</small></div>
+    <div><span>With the page</span><b>${p.withText ? esc(p.withText) : pct(p.with.count, p.with.of)}</b><small>${p.withText ? esc(p.boxNote ?? `average over ${p.with.of} plans`) : `${frac(p.with)} runs`}</small></div>
     <div><span>Runs that read the page</span><b>${p.readThePage ? frac(p.readThePage) : "–"}</b><small>only these could be moved by it</small></div>
   </div>
   ${p.paragraphs.map((x) => `<p>${esc(x)}</p>`).join("")}
   ${p.measure ? `<p><strong>Measure:</strong> ${esc(p.measure)}${p.cells ? `. <strong>Questions:</strong> ${esc(p.cells)}` : ""}</p>` : ""}
   ${p.reading ? `<p>${esc(p.reading)}</p>` : ""}
   ${p.limits ? `<p class="small"><strong>What this doesn't show:</strong> ${esc(p.limits)}</p>` : ""}
-  <p class="label">Simulated: the same ${p.test}-test questions run twice, once against today's public pages and once with the draft page in place. It shows the fix can work; the pilot's re-runs on live pages are what count.</p>`);
+  <p class="label">Simulated: the same ${p.test}-test questions, ${p.without.of} runs against today's public pages and ${p.with.of} with our proposed page in place. It shows the fix can work; the pilot's re-runs on live pages are what count.</p>`);
 }
 
 const CHOICE_STEPS: StepId[] = ["frame", "discover", "evaluate"];

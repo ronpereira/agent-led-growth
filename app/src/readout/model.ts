@@ -151,6 +151,8 @@ export const ReadoutFile = z.object({
     /** The boxes' values in words, when the measure isn't a count of runs (for example an average). */
     withoutText: z.string().optional(),
     withText: z.string().optional(),
+    /** What the two boxes' values count, shown under them with withoutText and withText. */
+    boxNote: z.string().optional(),
     /** The name of the page tested, which the vendor hasn't published. */
     pageName: z.string().optional(),
   }),
