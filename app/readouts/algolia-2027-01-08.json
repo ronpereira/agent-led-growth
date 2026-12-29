@@ -661,7 +661,7 @@
       "items": [
         "Test a few variants, such as budget or team size",
         "Test a request based on a real RFP",
-        "Try the models behind ChatGPT and Gemini after the 4 weeks"
+        "Try OpenAI's and Google's models, with web search, after the 4 weeks"
       ],
       "note": "These don't count toward the pass. Variants and the request don't name Algolia and are fixed before the runs. We'd like to know which would help Algolia most."
     },
