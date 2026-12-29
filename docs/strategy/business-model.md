@@ -74,7 +74,7 @@ Hypothesis for ALG-5, to be tested in discovery.
 | **Baseline readout** | The funnel across surfaces, the three dimensions by owner, and a ranked list of optimizations with the expected lift and the surface each targets. One of them is built and tested in the what-if lab. | Diagnosis, and proof that we can build something that works. |
 | **Optimization sprint** (about 90 days) | About five optimizations built and tested before they ship, recommendations specified for the owners, optional work in place, and reruns at 30, 60 and 90 days on every surface. | The first real sale. It is paid for by what ships and what moves. |
 | **Optimization program Plus** (annual, Ron's idea 2026-12-20) | Everything in the program, plus custom brief panels: briefs and variants shaped with the vendor's input (its buyer segments, real loads and stacks, anonymized RFPs or lost-deal descriptions), reported apart from the standard baseline. | Lets the vendor measure the buyers it cares about most. It also brings in real buyer wording. |
-| **Optimization program** (monthly) | New and refreshed artifacts each quarter per surface, a model-release watch with a fix when a release drops the vendor, quarterly reruns, and later a leadership view they can question themselves. | Recurring revenue: agents and models keep changing, so the optimizations have to as well. |
+| **Optimization program** (monthly) | 2 to 3 new fixes each quarter; every published fix tested weekly on Claude and monthly on other assistants, and refreshed when a model release weakens it; a quarterly review for leadership; and later a leadership view they can question themselves (Ron, 2026-12-29). | Recurring revenue: agents and models keep changing, so the optimizations have to as well. |
 
 What used to be the "detailed assessment" is now the optimization sprint. The assessment work is still in it, but the vendor pays for what gets built and shipped.
 
@@ -121,7 +121,7 @@ The ledger is the same data as the fix library and the proven-lifts north star (
 
 **How it's priced.**
 
-- **The program price pays for keeping and adding to the ledger,** not for the pilot's one fix: new fixes each quarter, re-proving old ones after model releases, and refreshing the ones that fade. $6,000 a month after a pass is unchanged, billed monthly.
+- **The program price pays for keeping and adding to the ledger,** not for the pilot's one fix: 2 to 3 new fixes each quarter, testing every published fix weekly on Claude and monthly on other assistants, and refreshing the ones that fade (Ron, 2026-12-29). $6,000 a month after a pass is unchanged, billed monthly.
 - **Staying is judged on the ledger,** not on the pilot. The vendor can cancel with 30 days' notice, so the ledger has to show its worth all year; a yearly review shows proven lifts held, added and lost.
 - **Later, once lifts can be measured reliably:** add a results-based part, such as a fee per proven lift that still holds at renewal, or a price tier set by the number of steps the vendor covers. Test this with the first program customers; don't offer it on 8 January.
 

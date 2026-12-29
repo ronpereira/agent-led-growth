@@ -701,8 +701,8 @@
     ],
     "program": {
       "buys": [
-        "New fixes every quarter: 3 to 5, written and ready to publish, aimed at the steps where Algolia still loses.",
-        "Every fix kept working: tested weekly, and refreshed when a new AI model weakens it.",
+        "New fixes every quarter: 2 to 3, written and ready to publish, aimed at the steps where Algolia still loses.",
+        "Every fix kept working: tested weekly on Claude and monthly on other assistants, and refreshed when a new AI model weakens it.",
         "A quarterly review for leadership: what improved, how often agents choose Algolia, and what to do next."
       ],
       "months": [
