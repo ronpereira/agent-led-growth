@@ -59,7 +59,7 @@ function frame(r: Readout, n: number) {
   return section(
     "frame",
     n,
-    "The frame",
+    r.frame.heading ?? "The frame",
     "", // The headline below says it; a subtitle would repeat it.
     `<p class="lead">${esc(r.frame.headline)}</p>
   <ul class="points">${r.frame.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>

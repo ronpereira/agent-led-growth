@@ -5,7 +5,8 @@
   "callDate": "8 January 2027",
   "preparedBy": "Agent Catalyst",
   "frame": {
-    "headline": "AI assistants are now members of the buying team. They play a role in choosing, planning and implementing. They do this on every surface buyers use, and they can drop Algolia at any one of those steps.",
+    "heading": "Agents play a role in choosing, planning and implementing",
+    "headline": "AI assistants are now members of the buying team. They frame the problem, find the products, compare them and plan the rollout. They do this on every surface buyers use, and they can drop Algolia at any one of those steps.",
     "points": [
       "We asked an AI assistant the questions mid-market retailers ask about site search, without ever naming Algolia, and followed its answer through the buying cycle.",
       "Being chosen is one step of eight. The fixes below are placed at the step where agents ran into trouble, and each comes with the measure it should move.",

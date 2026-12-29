@@ -126,7 +126,8 @@ export const ReadoutFile = z.object({
   tests: z.object({ choiceRuns: z.number().int().positive(), rolloutPlans: z.number().int().positive() }).optional(),
   /** Limits on the evidence, shown with the fixes, the evidence and the pilot table. */
   caveats: z.array(z.string()).default([]),
-  frame: z.object({ headline: z.string(), points: z.array(z.string()), method: z.array(z.string()) }),
+  /** heading: the section's title; "The frame" when not set. */
+  frame: z.object({ heading: z.string().optional(), headline: z.string(), points: z.array(z.string()), method: z.array(z.string()) }),
   decision: Decision.optional(),
   /** The frozen baseline batch. When its runs are in the store, steps 1 to 3 are computed from them. */
   baseline: z.object({ batchId: z.string(), label: z.string() }).optional(),
