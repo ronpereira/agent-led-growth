@@ -5,14 +5,14 @@
   "callDate": "8 January 2027",
   "preparedBy": "Agent Catalyst",
   "frame": {
-    "headline": "AI assistants are now members of the buying team. They frame the problem, find the products, compare them and plan the rollout. On every surface buyers use, they can drop Algolia at any one of those steps.",
+    "headline": "AI assistants are now members of the buying team. They play a role in choosing, planning and implementing. They do this on every surface buyers use, and they can drop Algolia at any one of those steps.",
     "points": [
       "We asked an AI assistant the questions mid-market retailers ask about site search, without ever naming Algolia, and followed its answer through the buying cycle.",
       "Being chosen is one step of eight. The fixes below are placed at the step where agents ran into trouble, and each comes with the measure it should move.",
       "Every fix is something Algolia can publish in days. Where agents are right about a real gap, Algolia gets advice for leadership instead of a page."
     ],
     "method": [
-      "Two tests. The choice test: 135 runs on three mid-market buyer situations written from public sources (search that needs fixing, merchandisers who need control, and a shopping assistant), 45 each. Algolia is never named. It covers Frame, Discover and Evaluate.",
+      "The choice test: 135 runs on three mid-market buyer situations written from public sources (search that needs fixing, merchandisers who need control, and a shopping assistant), 45 each. Algolia is never named. It covers Frame, Discover and Evaluate.",
       "The rollout test: 12 plans, 4 per situation, where the buyer has already picked Algolia and asks how to trial it, integrate it and get it approved. It covers Trial, Integrate and Approve.",
       "Claude Opus 5.5 with live web search, a pinned model version, a fresh start for every run, and every run logged.",
       "Operate and Renew are not tested yet.",
@@ -644,7 +644,8 @@
   "pilot": {
     "monthlyFee": 6000,
     "publishWithinWeeks": 2,
-    "rerunWeeks": 4
+    "rerunWeeks": 4,
+    "ownQuestions": "Algolia can also try its own questions. It picks a few details of the buyer situations to change one at a time, such as budget, monthly searches, team size, catalog size, security needs or launch date, and can add one or two requests of its own. None names Algolia. They are fixed before the runs and reported separately: they don't count toward the pass."
   },
   "caveats": [
     "Most choice-test runs judged Algolia's price without its main pricing page: 34 of 135 read it. 38 more were refused by the AI provider's page reader, which isn't a fault in Algolia's page.",

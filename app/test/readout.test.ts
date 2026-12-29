@@ -87,7 +87,7 @@ test("pilot screen states option C: one proven fix is a pass, fee, standing ledg
   assert.match(html, /Approve every pricing and security statement before publishing it/);
   assert.match(html, /\$6,000 a month/);
   assert.match(html, /standing ledger/);
-  assert.match(html, /It is not a target, but a fall of more than 12 points is reviewed before a pass counts/);
+  assert.match(html, /if it falls by more than 12 points, we'll review why before counting any fix as a success/);
   for (const f of r.fixes.items) assert.ok(html.includes(f.title));
 });
 
