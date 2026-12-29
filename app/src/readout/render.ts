@@ -126,7 +126,7 @@ function fixes(r: Readout, n: number) {
       `${f.lead ? `<p class="lead">${esc(f.lead)}</p>` : ""}${map}${proposed ? proposedNote("the final fixes are picked before the call.") : ""}
   <table class="fix-summary"><thead><tr><th>The fix</th><th>Why?</th><th>How we'll know it worked</th></tr></thead><tbody>${rows}</tbody></table>
   ${f.closing.map((x) => `<p>${esc(x)}</p>`).join("")}
-  <p class="muted small">Each fix in full, with its evidence, measures and sources: <a href="#fix-details">appendix</a>.</p>`);
+  <p class="muted small">Each fix in full, with its evidence, measures and sources: <a href="#fix-details">appendix</a>.${f.traffic ? ` How much real agent traffic reaches the pages: <a href="#agent-traffic">appendix</a>.` : ""}</p>`);
   }
   return section("fixes", n, "The fixes", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, intro + map + body);
 }
@@ -136,7 +136,17 @@ function fixDetails(r: Readout, n: string) {
   const proposed = r.fixes.status === "proposed";
   return section("fix-details", n, "Appendix: the fixes in detail", `What happened, what to publish, the measure and the sources for each fix.`,
     `<p>These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. The pilot tests whether each fix moves its own measure; the pilot terms say how.</p>
-  <div class="fixes">${r.fixes.items.map((f) => fixCard(f, r, proposed)).join("")}</div>`);
+  <div class="fixes">${r.fixes.items.map((f) => fixCard(f, r, proposed)).join("")}</div>${trafficNote(r)}`);
+}
+
+function trafficNote(r: Readout) {
+  const t = r.fixes.status !== "pending" ? r.fixes.traffic : undefined;
+  if (!t) return "";
+  return `<div class="traffic" id="agent-traffic"><h3>${esc(t.heading)}</h3>${t.paragraphs.map((x) => `<p>${esc(x)}</p>`).join("")}
+  <p><strong>Why the number may look small:</strong></p><ul>${t.whySmall.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+  <p><strong>How ${esc(r.vendorName)} can check:</strong> ${esc(t.check)}</p>
+  <table class="log-names"><thead><tr><th>Visit type</th><th>Agent names in the logs</th></tr></thead><tbody>${t.logRows.map((x) => `<tr><td>${esc(x.group)}</td><td><code>${esc(x.names)}</code></td></tr>`).join("")}</tbody></table>
+  <p>${esc(t.close)}</p>${t.sources.length ? `<p class="sources">Sources: ${t.sources.map(link).join(" · ")}</p>` : ""}</div>`;
 }
 
 const fixSummaryOn = (r: Readout) => r.fixes.status !== "pending" && !!r.fixes.heading && r.fixes.items.length > 0 && r.fixes.items.every((x) => x.summary);
@@ -407,6 +417,7 @@ tr.has-fix td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .advice{display:grid;gap:12px}
 .offer{font-size:17px;background:var(--soft);border-radius:10px;padding:14px 18px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.traffic{margin-top:28px;padding:18px 22px;border:1px solid #e3e6ea;border-radius:12px;background:#fafbfc}.traffic h3{margin-top:0}.log-names code{font-size:.95em}
 .two ol,.two ul{padding-left:20px;margin:0}
 .targets tr.slot td{color:var(--muted)}
 .outcomes tr.pass td:first-child{color:var(--ok);font-weight:600}
