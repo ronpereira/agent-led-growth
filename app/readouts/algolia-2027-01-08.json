@@ -394,9 +394,9 @@
     "pageName": "Proposed trust page for Algolia",
     "paragraphs": [
       "We gave Claude the same rollout questions 24 times. In 12 runs, Algolia's Trust Center address returned our proposed page. In the other 12 it returned the live page. Nothing was published, and the agent wasn't told.",
-      "We checked 12 questions a security reviewer would ask. An answer counted only if it linked to Algolia's own site and didn't contradict what Algolia publishes. Plans with the page averaged 5.9 of 12, against 4.2 without it. That passes the rule we wrote before the runs (p = 0.02).",
+      "We checked 12 questions a security reviewer would ask. An answer counted only if it linked to Algolia's own site and didn't contradict what Algolia publishes. Plans with the page averaged 5.9 of 12, against 4.2 without it. That passes the rule we wrote before the runs (p = 0.02). Counting answers with or without a link, plans with the page answered 10.6 of 12 questions, against 6.3 without it. That count wasn't part of the rule we set.",
       "The biggest gains were on AI training (8 plans against 1), the uptime commitment (11 against 6) and encryption at rest (7 against 3).",
-      "The page didn't help everywhere. Plans for the retailer with a growing catalog showed no gain. On two-factor sign-in, all 12 plans with the page gave the right answer, but only one linked to its source, so only one counted. Without the page, 5 counted.",
+      "The page didn't help everywhere. Plans for the retailer with a growing catalog gave more answers, but no more with a link. On two-factor sign-in, all 12 plans with the page gave the right answer, but only one linked to its source, so only one counted. Without the page, 5 counted.",
       "We corrected one fact in our answer key after seeing the first 6 scores, then scored all 24 plans again."
     ],
     "limits": "whether agents would choose Algolia more often, what other assistants would do, what happens on the live web, or how exact the scores are. An AI model did the scoring, and some scores moved when we scored the same plans twice.",
