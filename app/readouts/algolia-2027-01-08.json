@@ -9,8 +9,7 @@
     "headline": "AI assistants are now members of the buying team. They frame the problem, find the products, compare them and plan the rollout. They do this on every surface buyers use, and they can drop Algolia at any one of those steps.",
     "points": [
       "We asked an AI assistant the questions mid-market retailers ask about site search, without ever naming Algolia, and followed its answer through the buying cycle.",
-      "Being chosen is one step of eight. The fixes below are placed at the step where agents ran into trouble, and each comes with the measure it should move.",
-      "There are fixes that Algolia can implement to improve its standing with agents. They can happen in days. Where agents are right about a real gap, Algolia gets advice for leadership instead of a page."
+      "Being chosen is one step of eight. The fixes below are placed at the step where agents ran into trouble, and each comes with the measure it should move."
     ],
     "method": [
       "The choice test: 135 runs on three mid-market buyer situations written from public sources (search that needs fixing, merchandisers who need control, and a shopping assistant), 45 each. Algolia is never named. It covers Frame, Discover and Evaluate.",
@@ -276,6 +275,12 @@
   ],
   "fixes": {
     "status": "proposed",
+    "heading": "Three fixes Algolia can implement in days",
+    "lead": "Agents ran into three problems on Algolia's own pages. Fixing them can improve Algolia's standing with agents.",
+    "closing": [
+      "Where agents are right about a real gap, a page can't fix it. Those are in the advice for leadership.",
+      "To implement, Algolia would approve every pricing and security statement before publishing it."
+    ],
     "intro": "We followed agents through the steps of buying software. At three of those steps, they ran into a problem Algolia can fix by changing what it publishes:",
     "introItems": [
       "Evaluate (comparing cost and fit): 11 of 12 rollout plans opened the pricing page but got a plan table with no readable checkmarks, so they couldn't see which plan includes which features.",
@@ -286,6 +291,12 @@
     "items": [
       {
         "id": "pricing",
+        "summary": {
+          "area": "Comparing options",
+          "problem": "Agents can't tell which plan includes which features. The pricing page's checkmarks didn't come through in 11 of 12 plans.",
+          "fix": "Publish a plain-text pricing page with each plan's features, rates and sample monthly totals.",
+          "know": "Agents' cost estimates for the same store get closer together. Today they're 1.7 to 2.3 times apart."
+        },
         "title": "A pricing page agents can read",
         "step": "evaluate",
         "pathStep": 4,
@@ -328,6 +339,12 @@
       },
       {
         "id": "docs-index",
+        "summary": {
+          "area": "Connecting it",
+          "problem": "Algolia's doc index for AI agents links to files that agents couldn't open: 22 of 22 attempts failed.",
+          "fix": "Repair the files so every link opens.",
+          "know": "The files open."
+        },
         "title": "Repair the doc index for AI agents",
         "step": "integrate",
         "pathStep": 4,
@@ -361,6 +378,12 @@
       },
       {
         "id": "trust",
+        "summary": {
+          "area": "Security and legal review",
+          "problem": "The Trust Center gave agents a title and a welcome message, but no security answers, in 10 of 12 plans.",
+          "fix": "Publish one plain-text trust page with the answers Algolia already has.",
+          "know": "Agents answer more security questions with a link to Algolia's site."
+        },
         "title": "A trust page agents can read",
         "step": "approve",
         "pathStep": 4,

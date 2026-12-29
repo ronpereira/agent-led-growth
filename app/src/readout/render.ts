@@ -120,8 +120,26 @@ function fixes(r: Readout, n: number) {
   const intro = f.status !== "pending" && f.intro
     ? `<p class="lead">${esc(f.intro)}</p>${f.introItems.length ? `<ul>${f.introItems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${f.introClose ? `<p>${esc(f.introClose)}</p>` : ""}`
     : "";
+  if (f.status !== "pending" && f.heading && items.length && items.every((x) => x.summary)) {
+    const rows = items.map((x) => `<tr><td><b>${esc(x.summary!.area)}</b> <span class="muted">(${esc(stepLabel(x.step))})</span><br>${esc(x.summary!.problem)}</td><td>${esc(x.summary!.fix)}</td><td>${esc(x.summary!.know)}</td></tr>`).join("");
+    return section("fixes", n, f.heading, "",
+      `${f.lead ? `<p class="lead">${esc(f.lead)}</p>` : ""}${proposed ? proposedNote("the final fixes are picked before the call.") : ""}
+  <table class="fix-summary"><thead><tr><th>The problem</th><th>The fix</th><th>How we'll know it worked</th></tr></thead><tbody>${rows}</tbody></table>
+  ${f.closing.map((x) => `<p>${esc(x)}</p>`).join("")}
+  <p class="muted small">Each fix in full, with its evidence, measures and sources: <a href="#fix-details">appendix</a>.</p>`);
+  }
   return section("fixes", n, "The fixes", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, intro + map + body);
 }
+
+/** The fixes in full, when the fixes section shows only the summary table. */
+function fixDetails(r: Readout, n: string) {
+  const proposed = r.fixes.status === "proposed";
+  return section("fix-details", n, "Appendix: the fixes in detail", `What happened, what to publish, the measure and the sources for each fix.`,
+    `<p>These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. The pilot tests whether each fix moves its own measure; the pilot terms say how.</p>
+  <div class="fixes">${r.fixes.items.map((f) => fixCard(f, r, proposed)).join("")}</div>`);
+}
+
+const fixSummaryOn = (r: Readout) => r.fixes.status !== "pending" && !!r.fixes.heading && r.fixes.items.length > 0 && r.fixes.items.every((x) => x.summary);
 
 const PROOF_TITLE = "A simulated test of one fix";
 const PROOF_SUBTITLE = "An early sign, not proof. Nothing has been published.";
@@ -391,6 +409,8 @@ tr.has-fix td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .outcomes tr.pass td:first-child{color:var(--ok);font-weight:600}
 .ledger{border:1px solid var(--line);border-radius:10px;padding:4px 16px 10px;margin-top:12px}
 .sign span{display:inline-block;width:160px;border-bottom:1px solid var(--fg)}
+.fix-summary td{vertical-align:top;padding:12px 10px;font-size:15px}
+.fix-summary th{width:33%}
 .steps4{list-style:none;padding:0;margin:8px 0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:st}
 .steps4 li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;counter-increment:st}
 .steps4 b{display:block}
@@ -440,6 +460,15 @@ ${problems.length ? `<div class="problems"><strong>Not ready for the call:</stro
 const cover = (r: Readout) =>
   `<div class="cover"><h1>${esc(r.title)}</h1><p>For ${esc(r.vendorName)} leadership · ${esc(r.callDate)} · ${esc(r.preparedBy)}</p></div>`;
 
+function appendices(r: Readout) {
+  const list: { id: string; label: string; make: (x: Readout, letter: string) => string }[] = [
+    ...(fixSummaryOn(r) ? [{ id: "fix-details", label: "Fixes in detail", make: fixDetails }] : []),
+    ...(r.beliefAudit.status === "ready" && r.beliefAudit.examples.length ? [{ id: "appendix", label: "Appendix", make: appendix }] : []),
+    ...(r.proof.status === "ready" && r.proof.details.length ? [{ id: "test-details", label: "Test details", make: testDetails }] : []),
+  ];
+  return list.map((a, i) => ({ id: a.id, label: a.label, render: (x: Readout) => a.make(x, String.fromCharCode(65 + i)) }));
+}
+
 export function renderReadout(r: Readout) {
   const parts: { id: string; label: string; render: (r: Readout, n: number) => string }[] = [
     { id: "frame", label: "Frame", render: frame },
@@ -449,8 +478,7 @@ export function renderReadout(r: Readout) {
     { id: "proof", label: "Simulated test", render: proof },
     { id: "advice", label: "Advice", render: advice },
     { id: "pilot", label: "Pilot offer", render: pilot },
-    ...(r.beliefAudit.status === "ready" && r.beliefAudit.examples.length ? [{ id: "appendix", label: "Appendix", render: (x: Readout) => appendix(x, "A") }] : []),
-    ...(r.proof.status === "ready" && r.proof.details.length ? [{ id: "test-details", label: "Test details", render: (x: Readout) => testDetails(x, r.beliefAudit.status === "ready" && r.beliefAudit.examples.length ? "B" : "A") }] : []),
+    ...appendices(r),
   ];
   const nav = parts.map((p) => `<a href="#${p.id}">${esc(p.label)}</a>`).join("");
   return shell(r, r.title, nav, cover(r) + parts.map((p, i) => p.render(r, i + 1)).join(""));

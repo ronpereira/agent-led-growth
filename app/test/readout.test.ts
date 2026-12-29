@@ -31,6 +31,10 @@ test("the readout follows the approved demo order, and the pilot is last", async
   // The proof is filled in, labelled simulated, and names the unpublished page.
   assert.doesNotMatch(html, /Not run yet/);
   assert.match(html, /A simulated test of one fix/);
+  // The fixes section is a three-row summary; the cards are in an appendix.
+  assert.match(html, /Three fixes Algolia can implement in days/);
+  assert.match(html, /How we'll know it worked/);
+  assert.ok(html.indexOf('id="fix-details"') > html.indexOf('id="pilot"'));
   assert.match(html, /An early sign, not proof/);
   assert.match(html, /Proposed trust page for Algolia/);
   assert.ok(html.indexOf('id="test-details"') > html.indexOf('id="appendix"'));

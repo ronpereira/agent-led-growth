@@ -66,6 +66,8 @@ const Fix = z.object({
   baselineText: z.string().optional(),
   /** Short forms for the pilot's table, when the full measure or baseline is too long there. */
   pilotMeasure: z.string().optional(),
+  /** One row in the fixes section's summary table; the full card moves to an appendix. */
+  summary: z.object({ area: z.string(), problem: z.string(), fix: z.string(), know: z.string() }).optional(),
   pilotBaseline: z.string().optional(),
   target: z.string().optional(),
   rerunDate: z.string().optional(),
@@ -139,6 +141,10 @@ export const ReadoutFile = z.object({
   fixes: z.object({
     status: PickStatus,
     note: z.string().optional(),
+    /** With summary rows on every fix: the section's heading, lead and closing lines. */
+    heading: z.string().optional(),
+    lead: z.string().optional(),
+    closing: z.array(z.string()).default([]),
     /** Opens the section above the step strip: what agents ran into, one line per fix, then how the cards are laid out. */
     intro: z.string().optional(),
     introItems: z.array(z.string()).default([]),
