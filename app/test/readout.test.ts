@@ -30,8 +30,11 @@ test("the readout follows the approved demo order, and the pilot is last", async
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   // The proof is filled in, labelled simulated, and names the unpublished page.
   assert.doesNotMatch(html, /Not run yet/);
-  assert.match(html, /Simulated test: with a readable trust page/);
+  assert.match(html, /A simulated test of one fix/);
+  assert.match(html, /An early sign, not proof/);
   assert.match(html, /Proposed trust page for Algolia/);
+  assert.ok(html.indexOf('id="test-details"') > html.indexOf('id="appendix"'));
+  assert.doesNotMatch(html, /The proof</);
   // Operate and Renew are named as not tested yet; no run codes, file paths or "on the cycle" shorthand.
   assert.match(html, /Operate and Renew: not tested yet\./);
   assert.doesNotMatch(html, /stated plan|on the cycle|Runs shown/);

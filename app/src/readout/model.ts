@@ -153,6 +153,12 @@ export const ReadoutFile = z.object({
     withText: z.string().optional(),
     /** What the two boxes' values count, shown under them with withoutText and withText. */
     boxNote: z.string().optional(),
+    /** Show the "runs that read the page" box. */
+    showReadBox: z.boolean().default(true),
+    /** A small note under the paragraphs, for the limits of the test. */
+    smallNote: z.string().optional(),
+    /** The test in detail, shown in an appendix after the claim-by-claim table. */
+    details: z.array(z.string()).default([]),
     /** The name of the page tested, which the vendor hasn't published. */
     pageName: z.string().optional(),
   }),
