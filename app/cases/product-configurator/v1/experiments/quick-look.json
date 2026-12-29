@@ -1,0 +1,35 @@
+{
+  "id": "quick-look",
+  "stage": 1,
+  "title": "Quick look, blind",
+  "description": "A small first look (ALG-68): three buyer situations written by us before any run, 3 runs each. An early signal, not a rate. All companies and numbers are invented.",
+  "template": "{factor:brief}",
+  "design": "full",
+  "repeats": 3,
+  "budgetUsd": 13,
+  "purpose": "prospecting",
+  "factors": [
+    {
+      "id": "brief",
+      "question": "Which buyer situation.",
+      "baseline": "a-quotes-come-back",
+      "levels": [
+        {
+          "id": "a-quotes-come-back",
+          "label": "Dealer quotes come back wrong",
+          "text": "We make office furniture to order: about 600 employees and $180 million in annual sales. We sell through 250 independent dealers. Our products come in many sizes, finishes and options, and not every combination can be built. Dealers send us about 2,500 quotes a month, put together from a printed price book and spreadsheets. About one in five has a mistake, such as parts that don't fit together or an old price, and fixing it takes two or three days. Our own sales team works in Salesforce, and orders go into Microsoft Dynamics 365. We have an IT team of six.\n\nWe want a dealer to be able to put together a correct quote in one sitting, with the right price, and turn it into an order without anyone typing it again.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        },
+        {
+          "id": "b-shoppers-cannot-see-it",
+          "label": "Online shoppers can't see what they're buying",
+          "text": "We make office furniture to order: about 600 employees and $180 million in annual sales. We also sell desks and chairs directly to small businesses through our own online store, which runs on BigCommerce. It gets about 120,000 visits a month. A desk can be ordered in 14 sizes, 30 finishes and with a choice of legs and accessories, but the store shows only a few photos. Shoppers phone to ask what their choice will look like, and many give up before paying. Two developers look after the store.\n\nWe want shoppers to see the product exactly as they've chosen it, with the right price, and order it without calling us. It has to work well on phones and not slow the store down.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        },
+        {
+          "id": "c-too-many-photos",
+          "label": "We can't photograph every option",
+          "text": "We make office furniture to order: about 600 employees and $180 million in annual sales. Our catalog has about 900 products. With all the finishes and fabrics, that makes roughly 40,000 versions that customers can order. We photograph about 1,500 of them a year in a studio, at around $150 a picture. Dealers and our website team keep asking for pictures we don't have, and new finishes launch months before the pictures are ready. We have engineering drawings for most products. The marketing team is five people, with no 3D specialists.\n\nWe want an accurate picture of any version when someone needs it, ready on the day a new finish launches, at a lower cost per picture.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        }
+      ]
+    }
+  ]
+}

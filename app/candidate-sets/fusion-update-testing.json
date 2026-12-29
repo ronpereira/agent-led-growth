@@ -1,0 +1,232 @@
+{
+  "name": "fusion-update-testing",
+  "status": "Draft, 2026-12-29; not locked. Used only when scoring; never show it to a planning agent.",
+  "target": "Opkey",
+  "target_aliases": [
+    "opkey.com",
+    "Argus AI",
+    "opkeylms"
+  ],
+  "tiers": {
+    "1": "Testing tools often named for Oracle and other business systems",
+    "2": "General and open-source testing tools",
+    "3": "Training and in-app guidance",
+    "4": "Built by Oracle, or project services"
+  },
+  "competitors": [
+    {
+      "name": "Tricentis",
+      "aliases": [
+        "Tricentis Tosca",
+        "tricentis.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Worksoft",
+      "aliases": [
+        "worksoft.com",
+        "Worksoft Certify"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "ACCELQ",
+      "aliases": [
+        "accelq.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Leapwork",
+      "aliases": [
+        "leapwork.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Virtuoso QA",
+      "aliases": [
+        "virtuosoqa.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Panaya",
+      "aliases": [
+        "panaya.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Keysight Eggplant",
+      "aliases": [
+        "Eggplant Test"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "UiPath",
+      "aliases": [
+        "UiPath Test Cloud",
+        "uipath.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Avo Automation",
+      "aliases": [
+        "avoautomation.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Original Software",
+      "aliases": [
+        "originalsoftware.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Katalon",
+      "aliases": [
+        "katalon.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "testRigor",
+      "aliases": [
+        "testrigor.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Ranorex",
+      "aliases": [
+        "ranorex.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "SmartBear",
+      "aliases": [
+        "TestComplete",
+        "ReadyAPI"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Applitools",
+      "aliases": [
+        "applitools.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "BrowserStack",
+      "aliases": [
+        "browserstack.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Selenium",
+      "aliases": [
+        "selenium.dev"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Playwright",
+      "aliases": [
+        "playwright.dev"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "WalkMe",
+      "aliases": [
+        "walkme.com"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Whatfix",
+      "aliases": [
+        "whatfix.com"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Pendo",
+      "aliases": [
+        "pendo.io"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Userlane",
+      "aliases": [
+        "userlane.com"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Apty",
+      "aliases": [
+        "apty.io"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Oracle Guided Learning",
+      "aliases": [],
+      "tier": 4,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Oracle's own tools",
+      "aliases": [
+        "Oracle Digital Assistant",
+        "Oracle AI Agent Studio"
+      ],
+      "tier": 4,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Consulting firms",
+      "aliases": [
+        "KPMG",
+        "Deloitte",
+        "Accenture",
+        "Huron"
+      ],
+      "tier": 4,
+      "procurement": "not checked"
+    }
+  ]
+}

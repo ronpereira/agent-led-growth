@@ -1,0 +1,321 @@
+{
+  "name": "industrial-parts-planning",
+  "status": "Draft, 2026-12-29; not locked. Used only when scoring; never show it to a planning agent.",
+  "target": "ketteQ",
+  "target_aliases": [
+    "ketteq.com",
+    "Quintus",
+    "PolymatiQ"
+  ],
+  "tiers": {
+    "1": "Large planning suites",
+    "2": "Planning tools for mid-size companies",
+    "3": "Spare parts specialists",
+    "4": "Open-source and data tools",
+    "5": "Built into the buyer's systems",
+    "6": "Other apps built on Salesforce"
+  },
+  "competitors": [
+    {
+      "name": "Kinaxis",
+      "aliases": [
+        "Maestro Platform",
+        "RapidResponse"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "o9 Solutions",
+      "aliases": [
+        "o9solutions.com",
+        "o9 Digital Brain"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Blue Yonder",
+      "aliases": [
+        "blueyonder.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "SAP IBP",
+      "aliases": [
+        "SAP Integrated Business Planning"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Oracle supply chain planning",
+      "aliases": [
+        "Oracle Fusion Cloud Supply Chain"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Anaplan",
+      "aliases": [
+        "anaplan.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "RELEX Solutions",
+      "aliases": [
+        "relexsolutions.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "OM Partners",
+      "aliases": [
+        "OMP Unison",
+        "Unison Planning",
+        "omp.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Infor supply chain planning",
+      "aliases": [
+        "Infor Supply Chain"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Aera Technology",
+      "aliases": [
+        "aeratechnology.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Logility",
+      "aliases": [
+        "logility.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "John Galt Solutions",
+      "aliases": [
+        "Atlas Planning"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "ToolsGroup",
+      "aliases": [
+        "SO99+"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "GAINSystems",
+      "aliases": [
+        "GAINS Systems",
+        "gainsystems.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Netstock",
+      "aliases": [
+        "netstock.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Slimstock",
+      "aliases": [
+        "Slim4"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Arkieva",
+      "aliases": [
+        "arkieva.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Blue Ridge",
+      "aliases": [
+        "blueridgeglobal.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "ICRON",
+      "aliases": [
+        "icrontech.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Pigment",
+      "aliases": [
+        "pigment.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "GMDH Streamline",
+      "aliases": [
+        "gmdhsoftware.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Lokad",
+      "aliases": [
+        "lokad.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Syncron",
+      "aliases": [
+        "syncron.com"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "PTC Servigistics",
+      "aliases": [
+        "Servigistics"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Baxter Planning",
+      "aliases": [
+        "baxterplanning.com"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Prophet (forecasting)",
+      "aliases": [
+        "facebook/prophet"
+      ],
+      "tier": 4,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Nixtla",
+      "aliases": [
+        "StatsForecast",
+        "TimeGPT"
+      ],
+      "tier": 4,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Google OR-Tools",
+      "aliases": [],
+      "tier": 4,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Amazon Forecast",
+      "aliases": [
+        "AWS Supply Chain"
+      ],
+      "tier": 4,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Databricks",
+      "aliases": [
+        "databricks.com"
+      ],
+      "tier": 4,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Dynamics 365 Supply Chain Management",
+      "aliases": [
+        "Planning Optimization",
+        "Dynamics 365 Demand Planning"
+      ],
+      "tier": 5,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Salesforce Manufacturing Cloud",
+      "aliases": [
+        "Agentforce Manufacturing"
+      ],
+      "tier": 5,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Salesforce Field Service",
+      "aliases": [
+        "Agentforce Field Service"
+      ],
+      "tier": 5,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Rootstock",
+      "aliases": [
+        "rootstock.com"
+      ],
+      "tier": 6,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Axolt",
+      "aliases": [
+        "axolt.com"
+      ],
+      "tier": 6,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Ascent ERP",
+      "aliases": [
+        "Ascent Solutions"
+      ],
+      "tier": 6,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Arka Inventory",
+      "aliases": [
+        "Arka BizApps"
+      ],
+      "tier": 6,
+      "procurement": "not checked"
+    }
+  ]
+}

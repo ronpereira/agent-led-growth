@@ -1,0 +1,35 @@
+{
+  "id": "quick-look",
+  "stage": 1,
+  "title": "Quick look, blind",
+  "description": "A small first look (ALG-68): three buyer situations written by us before any run, 3 runs each. An early signal, not a rate. All companies and numbers are invented.",
+  "template": "{factor:brief}",
+  "design": "full",
+  "repeats": 3,
+  "budgetUsd": 13,
+  "purpose": "prospecting",
+  "factors": [
+    {
+      "id": "brief",
+      "question": "Which buyer situation.",
+      "baseline": "a-quarterly-updates",
+      "levels": [
+        {
+          "id": "a-quarterly-updates",
+          "label": "Every Oracle update means weeks of checking",
+          "text": "We distribute building products: about 2,500 employees and $1.1 billion in annual sales. We run on Oracle Fusion Cloud: Financials (General Ledger, Accounts Payable, Receivables and Cash Management), Procurement (Purchasing, Self-Service Procurement and Supplier Management) and HCM (Core HR and Absence Management). It is linked to our warehouse system, our bank and a payroll provider. Oracle updates it every quarter. We get the update in our test system two weeks before it reaches the live one. In those two weeks, 25 people from finance, purchasing and HR stop their normal work to check about 400 everyday tasks by hand, such as paying a supplier or closing the month. We still missed problems in two of the last four updates. Our Oracle support team is five people, and none of them writes code full time.\n\nWe want to know within a few days whether an update breaks anything that matters to us, with far less time from the business teams and a record we can show our auditors.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        },
+        {
+          "id": "b-moving-to-the-new-system",
+          "label": "Moving finance off an old system",
+          "text": "We distribute building products: about 2,500 employees and $1.1 billion in annual sales. Finance and purchasing still run on Oracle E-Business Suite, which we have changed heavily over 15 years. We are moving to Oracle Fusion Cloud over the next 14 months, and a consulting firm is leading the project. Our last big system project went live four months late, because problems with setup and data only showed up in the final weeks. Eight of our own people are on the project, and about 700 employees will use the new system.\n\nWe want to find setup and data problems early, know at any point whether we are ready to go live, and depend less on the consultants once it is done.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        },
+        {
+          "id": "c-people-get-stuck",
+          "label": "Staff get stuck after changes",
+          "text": "We distribute building products: about 2,500 employees and $1.1 billion in annual sales. About 1,800 of our people use Oracle Fusion Cloud: Expenses in Financials for travel claims, Self-Service Procurement for purchase requests, and Absence Management in HCM for time off. Managers approve all three there. Our help desk gets about 900 questions a month about it, and most are about how to do something, not about faults. Screens and steps change with the quarterly updates, and our written guides are usually out of date. Two people look after training for all our systems.\n\nWe want people to be able to finish these tasks without asking for help, guides that stay right after each update, and at least a third fewer questions to the help desk.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        }
+      ]
+    }
+  ]
+}
