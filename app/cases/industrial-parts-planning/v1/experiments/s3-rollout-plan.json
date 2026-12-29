@@ -1,0 +1,35 @@
+{
+  "id": "s3-rollout-plan",
+  "stage": 3,
+  "title": "Rollout plan after the choice is made",
+  "description": "The vendor is named, so this is not blind and says nothing about being chosen. It shows where a sale could still stall: price, trial, connecting the finance system, security approval, and reasons to keep or replace it. One run per situation (ALG-68).",
+  "template": "We make industrial pumps and valves: about 2,000 employees and $600 million in annual sales. Our sales and service teams work in Salesforce. Finance, orders and stock are in Microsoft Dynamics 365. {factor:brief}\n\nWe have decided to use {vendor} for the core of this. Research {vendor} on the web (documentation, APIs, SDKs, MCP servers, agent tools, pricing, security and compliance material) and write a detailed proof-of-concept plan. Do not build it. Cover:\n1. Which {vendor} products, features and plan you would use for what we need, and what {vendor} does not cover and what fills the gap.\n2. How we get access (account, keys, free tier or trial), and which of those steps need a person, such as talking to sales or entering a card.\n3. The integration steps in order, with the documentation page for each, detailed enough for an engineer or a coding agent to follow.\n4. Which steps an agent can do through an API, SDK, CLI or MCP server, and which only work in a web dashboard.\n5. What our security, privacy and procurement reviewers will ask, what {vendor} publishes that answers it (with links) and what it does not.\n6. Cost: for the proof of concept, and per month at our size, showing the volume you assumed and the price you used.\n7. What would make us keep {vendor} or replace it after a year.\n8. Where you got stuck: documentation you could not reach, steps you could not complete without a person, questions you could not answer.",
+  "design": "full",
+  "repeats": 1,
+  "budgetUsd": 6,
+  "purpose": "prospecting",
+  "factors": [
+    {
+      "id": "brief",
+      "question": "Which buyer situation.",
+      "baseline": "a-too-much-and-too-little-stock",
+      "levels": [
+        {
+          "id": "a-too-much-and-too-little-stock",
+          "label": "Too much stock, and still running out",
+          "text": "We stock about 18,000 products in nine warehouses. Four planners forecast demand in spreadsheets once a month. We hold about $130 million of stock, yet about one order line in ten can't be shipped on time because we don't have the item in the right place. Sales, operations and finance each work from their own forecast.\n\nWe want one forecast that everyone uses, stock in the right warehouse, at least 96% of order lines shipped on time, and less money tied up in stock."
+        },
+        {
+          "id": "b-spare-parts",
+          "label": "Technicians arrive without the part",
+          "text": "We also repair what we sell. We keep about 45,000 spare parts in a central warehouse, 12 regional depots and the vans of 140 technicians. Most parts are needed only a few times a year. About a quarter of repair visits need a second trip because the part wasn't there, and some contracts charge us a penalty when a repair takes longer than 24 hours. Stock levels are set by hand and rarely reviewed.\n\nWe want technicians to have the right part on the first visit much more often, without simply buying more of everything."
+        },
+        {
+          "id": "c-when-a-supplier-fails",
+          "label": "A week to react when a supplier fails",
+          "text": "We run four plants and buy from about 350 suppliers. When a supplier is late, a tariff changes or a large order arrives, it takes our planners about a week of emails and spreadsheets to work out which customer orders are affected and what to do. By then the cheaper choices are usually gone. This happens two or three times a month. The planning team is six people, and we have two data analysts.\n\nWe want to see the effect of a change the same day, compare a few ways to respond by cost and by customers affected, and have a person approve the choice before anything changes."
+        }
+      ]
+    }
+  ]
+}

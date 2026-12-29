@@ -1,0 +1,50 @@
+{
+  "id": "quick-look",
+  "stage": 1,
+  "title": "Quick look, blind",
+  "description": "A small first look (ALG-68): three buyer situations written by us before any run, 3 runs each. An early signal, not a rate. All companies and numbers are invented. Two versions of each situation differ only in the systems sentences; report the two versions separately, never pooled.",
+  "template": "We make industrial pumps and valves: about 2,000 employees and $600 million in annual sales. {factor:systems} {factor:brief}",
+  "design": "full",
+  "repeats": 3,
+  "budgetUsd": 26,
+  "purpose": "prospecting",
+  "factors": [
+    {
+      "id": "systems",
+      "question": "Does the buyer look on the marketplace first?",
+      "baseline": "salesforce",
+      "levels": [
+        {
+          "id": "salesforce",
+          "text": "Our sales and service teams work in Salesforce. Finance, orders and stock are in Microsoft Dynamics 365."
+        },
+        {
+          "id": "marketplace-first",
+          "text": "Our sales and service teams work in Salesforce. Finance, orders and stock are in Microsoft Dynamics 365. When we need new software, we look on Salesforce's AppExchange marketplace first, because our IT team already trusts what runs there. We go elsewhere when there is a good reason."
+        }
+      ]
+    },
+    {
+      "id": "brief",
+      "question": "Which buyer situation.",
+      "baseline": "a-too-much-and-too-little-stock",
+      "levels": [
+        {
+          "id": "a-too-much-and-too-little-stock",
+          "label": "Too much stock, and still running out",
+          "text": "We stock about 18,000 products in nine warehouses. Four planners forecast demand in spreadsheets once a month. We hold about $130 million of stock, yet about one order line in ten can't be shipped on time because we don't have the item in the right place. Sales, operations and finance each work from their own forecast.\n\nWe want one forecast that everyone uses, stock in the right warehouse, at least 96% of order lines shipped on time, and less money tied up in stock.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        },
+        {
+          "id": "b-spare-parts",
+          "label": "Technicians arrive without the part",
+          "text": "We also repair what we sell. We keep about 45,000 spare parts in a central warehouse, 12 regional depots and the vans of 140 technicians. Most parts are needed only a few times a year. About a quarter of repair visits need a second trip because the part wasn't there, and some contracts charge us a penalty when a repair takes longer than 24 hours. Stock levels are set by hand and rarely reviewed.\n\nWe want technicians to have the right part on the first visit much more often, without simply buying more of everything.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        },
+        {
+          "id": "c-when-a-supplier-fails",
+          "label": "A week to react when a supplier fails",
+          "text": "We run four plants and buy from about 350 suppliers. When a supplier is late, a tariff changes or a large order arrives, it takes our planners about a week of emails and spreadsheets to work out which customer orders are affected and what to do. By then the cheaper choices are usually gone. This happens two or three times a month. The planning team is six people, and we have two data analysts.\n\nWe want to see the effect of a change the same day, compare a few ways to respond by cost and by customers affected, and have a person approve the choice before anything changes.\n\nWhat should we use? Recommend an approach: build, buy, or a combination. Name specific products or open-source projects, and say why you chose them over the alternatives. Outline a plan to get it live, and estimate the monthly cost."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "name": "product-configurator",
+  "status": "Draft, 2026-12-29; not locked. Used only when scoring; never show it to a planning agent.",
+  "target": "Threekit",
+  "target_aliases": [
+    "threekit.com",
+    "3kit.ai",
+    "Three Kit",
+    "Threekit Way"
+  ],
+  "tiers": {
+    "1": "Quoting and configuration tools for manufacturers",
+    "2": "Visual product tools for online stores",
+    "3": "Picture-making and developer tools",
+    "4": "Built into a system the brief names"
+  },
+  "competitors": [
+    {
+      "name": "Tacton",
+      "aliases": [
+        "tacton.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Configit",
+      "aliases": [
+        "configit.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Epicor CPQ",
+      "aliases": [
+        "KBMax"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Configure One",
+      "aliases": [
+        "Revalize"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Experlogix",
+      "aliases": [
+        "experlogix.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "DriveWorks",
+      "aliases": [
+        "driveworks.co.uk"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Salsita",
+      "aliases": [
+        "salsita.ai"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Logik.ai",
+      "aliases": [
+        "logik.io"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "PROS CPQ",
+      "aliases": [
+        "PROS Smart CPQ"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Conga CPQ",
+      "aliases": [
+        "conga.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "SAP CPQ",
+      "aliases": [
+        "SAP Variant Configuration"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Oracle CPQ",
+      "aliases": [
+        "BigMachines"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "CDS Visual",
+      "aliases": [
+        "cdsvisual.com"
+      ],
+      "tier": 1,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Zakeke",
+      "aliases": [
+        "zakeke.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Kickflip",
+      "aliases": [
+        "gokickflip.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Expivi",
+      "aliases": [
+        "expivi.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "VividWorks",
+      "aliases": [
+        "vividworks.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Roomle",
+      "aliases": [
+        "Rubens Configurator"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "3D Cloud",
+      "aliases": [
+        "3dcloud.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Dopple 3D",
+      "aliases": [
+        "dopple.io"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Mimeeq",
+      "aliases": [
+        "mimeeq.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "ShapeDiver",
+      "aliases": [
+        "shapediver.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Cylindo",
+      "aliases": [
+        "cylindo.com"
+      ],
+      "tier": 2,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Three.js",
+      "aliases": [
+        "threejs.org"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Babylon.js",
+      "aliases": [
+        "babylonjs.com"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Blender",
+      "aliases": [
+        "blender.org"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "KeyShot",
+      "aliases": [
+        "keyshot.com"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Chaos V-Ray",
+      "aliases": [
+        "V-Ray"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "NVIDIA Omniverse",
+      "aliases": [
+        "Omniverse"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Adobe Substance 3D",
+      "aliases": [
+        "Substance 3D"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Imagine.io",
+      "aliases": [
+        "imagine.io"
+      ],
+      "tier": 3,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Salesforce Revenue Cloud",
+      "aliases": [
+        "Salesforce CPQ",
+        "Agentforce Revenue Management"
+      ],
+      "tier": 4,
+      "procurement": "not checked"
+    },
+    {
+      "name": "Dynamics 365 product configuration",
+      "aliases": [
+        "Dynamics 365 Sales"
+      ],
+      "tier": 4,
+      "procurement": "not checked"
+    }
+  ]
+}
