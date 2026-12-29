@@ -217,6 +217,8 @@ export const ReadoutFile = z.object({
     cancelNoticeDays: z.number().int().default(30),
     /** Proposed extras in the pilot, reported apart from the pass: items, then one note. */
     alsoInPilot: z.object({ items: z.array(z.string()), note: z.string().optional() }).optional(),
+    /** What the monthly fee buys and the first 12 months (replaces the "After a pass" line when set). */
+    program: z.object({ buys: z.array(z.string()), months: z.array(z.object({ when: z.string(), what: z.string() })) }).optional(),
     /** Extra lines for "How each fix is judged", specific to this vendor's fixes. */
     judgedNotes: z.array(z.string()).default([]),
     vendorSigner: z.string().optional(),

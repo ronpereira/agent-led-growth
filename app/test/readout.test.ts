@@ -173,3 +173,14 @@ test("the readout and pilot screen name the vendor instead of saying you (Ron, 2
     }
   }
 });
+
+test("Algolia pilot says what the monthly fee buys and the first 12 months, both pages", async () => {
+  const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
+  for (const html of [renderPilot(r), renderReadout(r)]) {
+    assert.match(html, /What \$6,000 a month buys/);
+    assert.match(html, /The first 12 months/);
+    assert.match(html, /Months 10 to 12:/);
+    assert.doesNotMatch(html, /After a pass:/);
+    assert.doesNotMatch(html, /Program Plus/);
+  }
+});

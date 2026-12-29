@@ -698,7 +698,32 @@
     },
     "judgedNotes": [
       "For the trust page, we'll report security answers both with and without a link to Algolia's site. Only answers with a link count toward the target."
-    ]
+    ],
+    "program": {
+      "buys": [
+        "New fixes every quarter: 3 to 5, written and ready to publish, aimed at the steps where Algolia still loses.",
+        "Every fix kept working: tested weekly, and refreshed when a new AI model weakens it.",
+        "A quarterly review for leadership: what improved, how often agents choose Algolia, and what to do next."
+      ],
+      "months": [
+        {
+          "when": "Months 1 to 3",
+          "what": "Build on the fixes that worked, and add the next set."
+        },
+        {
+          "when": "Months 4 to 6",
+          "what": "Extend the fixes to OpenAI's and Google's models, using buyer questions Algolia has checked for realism."
+        },
+        {
+          "when": "Months 7 to 9",
+          "what": "Add coding agents, which choose and install tools while they build."
+        },
+        {
+          "when": "Months 10 to 12",
+          "what": "Test the last two steps, Operate and Renew, then review the year against the first baseline."
+        }
+      ]
+    }
   },
   "caveats": [
     "Most choice-test runs judged Algolia's price without its main pricing page: 34 of 135 read it. 38 more were refused by the AI provider's page reader, which isn't a fault in Algolia's page.",

@@ -300,7 +300,10 @@ export function pilotBody(r: Readout) {
       <li>Advice for leadership</li></ul></div>
     ${extras ? `<div><h3>Also in the pilot <span class="tag prop">Proposed</span></h3><ul>${extras.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${extras.note ? `<p class="small muted">${esc(extras.note)}</p>` : ""}</div>` : "<div></div>"}
   </div>
-  <p><strong>After a pass:</strong> ${v}'s standing ledger keeps every published fix measured, refreshes fixes that fade after a model release, and adds new fixes each quarter.</p>
+  ${p.program ? `<div class="two program">
+    <div><h3>What ${money(p.monthlyFee)} a month buys <span class="tag prop">Proposed</span></h3><ul>${p.program.buys.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div><h3>The first 12 months <span class="tag prop">Proposed</span></h3><ul class="months">${p.program.months.map((m) => `<li><b>${esc(m.when)}:</b> ${esc(m.what)}</li>`).join("")}</ul></div>
+  </div>` : `<p><strong>After a pass:</strong> ${v}'s standing ledger keeps every published fix measured, refreshes fixes that fade after a model release, and adds new fixes each quarter.</p>`}
   <p class="sign">Confirmed by: <span></span> (${v}) · <span></span> (Agent Catalyst) · Date <span></span></p>
   <h3 class="terms-h">Terms and measures</h3>
   ${r.fixes.status === "proposed" ? proposedNote(`the final fixes and their targets are agreed with ${r.vendorName} in writing before it publishes.`) : ""}
