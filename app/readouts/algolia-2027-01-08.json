@@ -341,7 +341,7 @@
       {
         "id": "docs-index",
         "summary": {
-          "name": "Working links in the doc index for AI agents",
+          "name": "Working links in the AI doc index",
           "area": "Connecting it",
           "problem": "Algolia's doc index for AI agents links to files that agents couldn't open: 22 of 22 attempts failed.",
           "fix": "Repair the files so every link opens.",

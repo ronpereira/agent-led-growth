@@ -108,7 +108,7 @@ function fixes(r: Readout, n: number) {
     const here = items.filter((f) => f.step === s);
     const plan = r.cycle.find((c) => c.step === s)?.status === "stated-plan";
     return `<div class="col${here.length ? " hit" : ""}${plan ? " plan" : ""}"><div class="col-h"><b>${esc(STEP_INFO[s].name)}</b></div>${
-      here.map((f) => `<div class="pin">${esc(f.title)}</div>`).join("") || `<div class="none">–</div>`
+      here.map((f) => `<div class="pin">${esc(f.summary?.name ?? f.title)}</div>`).join("") || `<div class="none">–</div>`
     }</div>`;
   });
   const body =
@@ -123,7 +123,7 @@ function fixes(r: Readout, n: number) {
   if (f.status !== "pending" && f.heading && items.length && items.every((x) => x.summary)) {
     const rows = items.map((x) => `<tr><td><b>${esc(x.summary!.name ?? x.title)}</b> <span class="muted small">${esc(stepLabel(x.step))}</span><br>${esc(x.summary!.fix)}</td><td>${esc(x.summary!.problem)}</td><td>${esc(x.summary!.know)}</td></tr>`).join("");
     return section("fixes", n, f.heading, "",
-      `${f.lead ? `<p class="lead">${esc(f.lead)}</p>` : ""}${proposed ? proposedNote("the final fixes are picked before the call.") : ""}
+      `${f.lead ? `<p class="lead">${esc(f.lead)}</p>` : ""}${map}${proposed ? proposedNote("the final fixes are picked before the call.") : ""}
   <table class="fix-summary"><thead><tr><th>The fix</th><th>Why?</th><th>How we'll know it worked</th></tr></thead><tbody>${rows}</tbody></table>
   ${f.closing.map((x) => `<p>${esc(x)}</p>`).join("")}
   <p class="muted small">Each fix in full, with its evidence, measures and sources: <a href="#fix-details">appendix</a>.</p>`);
