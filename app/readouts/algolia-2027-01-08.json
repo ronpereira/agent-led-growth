@@ -527,25 +527,25 @@
       },
       {
         "claim": "Which plan includes Merchandising Studio (when merchandisers need control, unclear in 4 of 4)",
-        "finding": "Not on the plan pages. A third-party tracker records it moving to Elevate only in early 2025.",
+        "finding": "Grow Plus and Elevate, according to the table on the pricing page (checked 29 December). The marks in that table don't reach agents as text.",
         "verdict": "unverifiable",
         "group": 2,
         "sources": [
           {
-            "label": "PricingSaaS",
-            "url": "https://pricingsaas.com/companies/algolia/diffs/2025Q1"
+            "label": "Pricing",
+            "url": "https://www.algolia.com/pricing"
           }
         ]
       },
       {
         "claim": "Which plan includes Agent Studio (for the shopping assistant, unclear in 3 of 4)",
-        "finding": "Not on the plan pages or in the October 2025 pricing announcement.",
+        "finding": "Every plan, including Free, according to the table on the pricing page (checked 29 December). The marks in that table don't reach agents as text.",
         "verdict": "unverifiable",
         "group": 2,
         "sources": [
           {
-            "label": "Pricing announcement",
-            "url": "https://www.algolia.com/about/news/algolia-expands-pricing-plans-to-bring-ai-search-capabilities-to-every-developer"
+            "label": "Pricing",
+            "url": "https://www.algolia.com/pricing"
           }
         ]
       },
