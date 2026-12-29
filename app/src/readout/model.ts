@@ -139,8 +139,6 @@ export const ReadoutFile = z.object({
   fixes: z.object({
     status: PickStatus,
     note: z.string().optional(),
-    /** The section's subtitle, under its heading. */
-    subtitle: z.string().optional(),
     /** Opens the section above the step strip: what agents ran into, one line per fix, then how the cards are laid out. */
     intro: z.string().optional(),
     introItems: z.array(z.string()).default([]),
