@@ -64,6 +64,9 @@ const Fix = z.object({
   baseline: Count.optional(),
   /** The baseline in words, when one count can't carry it (for example a measure with several parts). Shown instead of the count. */
   baselineText: z.string().optional(),
+  /** Short forms for the pilot's table, when the full measure or baseline is too long there. */
+  pilotMeasure: z.string().optional(),
+  pilotBaseline: z.string().optional(),
   target: z.string().optional(),
   rerunDate: z.string().optional(),
   sources: z.array(Source).default([]),
@@ -128,7 +131,15 @@ export const ReadoutFile = z.object({
   /** The frozen baseline batch. When its runs are in the store, steps 1 to 3 are computed from them. */
   baseline: z.object({ batchId: z.string(), label: z.string() }).optional(),
   cycle: z.array(CycleStep),
-  fixes: z.object({ status: PickStatus, note: z.string().optional(), items: z.array(Fix).default([]) }),
+  fixes: z.object({
+    status: PickStatus,
+    note: z.string().optional(),
+    /** Opens the section above the step strip: what agents ran into, one line per fix, then how the cards are laid out. */
+    intro: z.string().optional(),
+    introItems: z.array(z.string()).default([]),
+    introClose: z.string().optional(),
+    items: z.array(Fix).default([]),
+  }),
   proof: z.object({
     status: Status,
     note: z.string().optional(),
@@ -193,6 +204,10 @@ export const ReadoutFile = z.object({
     choiceFallReviewPoints: z.number().default(12),
     /** The program is month to month; the vendor can cancel with this many days' notice. */
     cancelNoticeDays: z.number().int().default(30),
+    /** Proposed extras in the pilot, reported apart from the pass: items, then one note. */
+    alsoInPilot: z.object({ items: z.array(z.string()), note: z.string().optional() }).optional(),
+    /** Extra lines for "How each fix is judged", specific to this vendor's fixes. */
+    judgedNotes: z.array(z.string()).default([]),
     vendorSigner: z.string().optional(),
     vendorPublisher: z.string().optional(),
   }),

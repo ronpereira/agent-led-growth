@@ -113,10 +113,14 @@ function fixes(r: Readout, n: number) {
   });
   const body =
     r.fixes.status !== "pending"
-      ? `<p class="lead">These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. ${esc(r.vendorName)} approves every pricing and security statement before publishing it. The pilot tests whether each fix moves its own measure. How often ${esc(r.vendorName)} is chosen is reported every week. It is not a target, but a fall of more than ${r.pilot.choiceFallReviewPoints} points is reviewed before a pass counts.</p>${proposed ? proposedNote("the final fixes are picked before the call.") : ""}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div>`
+      ? `${proposed ? proposedNote("the final fixes are picked before the call.") : ""}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div><p>These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. To implement, ${esc(r.vendorName)} would approve every pricing and security statement before publishing it. The pilot tests whether each fix moves its own measure. We'll also track how often agents choose ${esc(r.vendorName)}. Raising that number isn't the pilot's goal. But if it falls by more than ${r.pilot.choiceFallReviewPoints} points, we'll review why before counting any fix as a success.</p>`
       : `${pending("3 to 5 publish-ready fixes from groups 1 to 3, picked once the belief audit and the trial, integrate and approve runs are in.", r.fixes.note)}
   <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>What happened</dt><dd>At which step, and in how many runs</dd><dt>What went wrong</dt><dd>What the agent ran into</dd><dt>What to publish</dt><dd>The page or path, sourced to ${esc(r.vendorName)}'s public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
-  return section("fixes", n, "The fixes", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, map + body);
+  const f = r.fixes;
+  const intro = f.status !== "pending" && f.intro
+    ? `<p class="lead">${esc(f.intro)}</p>${f.introItems.length ? `<ul>${f.introItems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${f.introClose ? `<p>${esc(f.introClose)}</p>` : ""}`
+    : "";
+  return section("fixes", n, "The fixes", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, intro + map + body);
 }
 
 const PROOF_TITLE = "A simulated test of one fix";
@@ -249,41 +253,49 @@ export function pilotBody(r: Readout) {
   const p = r.pilot;
   const rows =
     r.fixes.status !== "pending" && r.fixes.items.length
-      ? r.fixes.items.map((f) => `<tr><td>${r.fixes.status === "proposed" ? `<span class="tag prop">Proposed</span> ` : ""}${esc(f.title)}</td><td>${esc(stepLabel(f.step))}</td><td>${esc(f.measure)}</td><td>${f.baselineText ? esc(f.baselineText) : f.baseline ? frac(f.baseline) : "<i>to confirm</i>"}</td><td>${esc(f.target ?? "to confirm")}</td></tr>`).join("")
+      ? r.fixes.items.map((f) => `<tr><td>${r.fixes.status === "proposed" ? `<span class="tag prop">Proposed</span> ` : ""}${esc(f.title)}</td><td>${esc(stepLabel(f.step))}</td><td>${esc(f.pilotMeasure ?? f.measure)}</td><td>${f.pilotBaseline ? esc(f.pilotBaseline) : f.baselineText ? esc(f.baselineText) : f.baseline ? frac(f.baseline) : "<i>to confirm</i>"}</td><td>${esc(f.target ?? "to confirm")}</td></tr>`).join("")
       : [1, 2, 3].map((i) => `<tr class="slot"><td>Fix ${i}</td><td>Step</td><td>Measure at that step</td><td><i>x</i> of <i>n</i></td><td>Written target</td></tr>`).join("");
-  return `<p class="offer">We give ${v} 3 to 5 fixes ready to publish, each with a written target at the buying step where agents ran into trouble. ${v} publishes them. We re-run the same tests for ${p.rerunWeeks} weeks. <strong>If at least one fix proves itself,</strong> ${v} signs up for the optimization program at <strong>${money(p.monthlyFee)} a month</strong>, and can cancel with ${p.cancelNoticeDays} days' notice. If none does, ${v} owes nothing.</p>
+  const extras = p.alsoInPilot;
+  return `<p class="offer">The pilot costs ${v} nothing. The <strong>${money(p.monthlyFee)} a month</strong> starts only if at least one fix works.</p>
+  <h3>How the pilot works</h3>
+  <ol class="steps4">
+    <li><b>Agree</b><span>Fixes and targets, by email</span></li>
+    <li><b>Publish</b><span>We write, ${v} approves and publishes, within ${p.publishWithinWeeks} weeks</span></li>
+    <li><b>Measure</b><span>${p.rerunWeeks} weeks of re-runs, reported weekly</span></li>
+    <li><b>Decide</b><span>If a fix works, the program starts. If not, ${v} owes nothing</span></li>
+  </ol>
   <div class="two">
-    <div><h3>What ${v} gets, free</h3><ol>
-      <li>What happens at each buying step, with what won instead and why.</li>
-      <li>3 to 5 fixes, ready to publish, each tied to a problem agents ran into.</li>
-      <li>A simulated test of at least one fix before ${v} publishes anything.</li>
-      <li>${p.rerunWeeks} weekly re-runs after ${v} publishes, with a short written result each week.</li>
-      <li>Advice for leadership on the problems no page can fix.</li></ol></div>
-    <div><h3>What ${v} does</h3><ul>
-      <li>Approve every pricing and security statement before publishing it.</li>
-      <li>Publish the fixes ${v} accepts within <strong>${p.publishWithinWeeks} weeks</strong>. The ${p.rerunWeeks} weeks start the day ${v} publishes.</li>
-      <li>Name one person who can agree to these terms${p.vendorSigner ? ` (${esc(p.vendorSigner)})` : ""} and one who owns publishing${p.vendorPublisher ? ` (${esc(p.vendorPublisher)})` : ""}.</li></ul>
-      <h3>How each fix is judged</h3><p class="small">Written down and confirmed by email before ${v} publishes. Frame, Discover and Evaluate are measured in the choice test, where ${v} is never named; Trial, Integrate and Approve in the rollout test, where it is. Pinned model versions, live web search, competitors tracked so drift isn't counted as lift. How often ${v} is chosen is reported every week. It is not a target, but a fall of more than ${p.choiceFallReviewPoints} points is reviewed before a pass counts. ${v} sees every run log.</p></div>
+    <div><h3>What ${v} gets</h3><ul>
+      <li>Results at each buying step</li>
+      <li>3 to 5 fixes ready to publish</li>
+      <li>A simulated test of at least one fix</li>
+      <li>Weekly results</li>
+      <li>Advice for leadership</li></ul></div>
+    ${extras ? `<div><h3>Also in the pilot <span class="tag prop">Proposed</span></h3><ul>${extras.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${extras.note ? `<p class="small muted">${esc(extras.note)}</p>` : ""}</div>` : "<div></div>"}
   </div>
+  <p><strong>After a pass:</strong> ${v}'s standing ledger keeps every published fix measured, refreshes fixes that fade after a model release, and adds new fixes each quarter.</p>
+  <p class="sign">Confirmed by: <span></span> (${v}) · <span></span> (Agent Catalyst) · Date <span></span></p>
+  <h3 class="terms-h">Terms and measures</h3>
   ${r.fixes.status === "proposed" ? proposedNote(`the final fixes and their targets are agreed with ${r.vendorName} in writing before it publishes.`) : ""}
-  ${r.fixes.status !== "pending" && r.caveats.length ? `<p class="muted small">The baselines come from small samples. The readout's "Read with care" notes apply.</p>` : ""}
   <table class="targets"><thead><tr><th>Fix</th><th>Buying step</th><th>Measure</th><th>Baseline</th><th>Counts as proven</th></tr></thead><tbody>${rows}</tbody></table>
-  <table class="outcomes"><thead><tr><th>Outcome</th><th>Definition</th><th>What happens</th></tr></thead><tbody>
-    <tr class="pass"><td>Pass</td><td>At least <strong>one fix</strong> changes what agents answer, by its written target. No answer repeats a new wrong claim about ${v}. If the share of runs choosing ${v} falls by more than ${p.choiceFallReviewPoints} points, both sides review why before the pass counts.</td><td>${v} signs up for the optimization program at ${money(p.monthlyFee)} a month, and can cancel with ${p.cancelNoticeDays} days' notice. Every fix stays measured.</td></tr>
-    <tr><td>Partial</td><td>No fix reaches its target, but at least one moved the right way.</td><td>One free second round: we revise, ${v} republishes, we re-run ${p.rerunWeeks} weeks against the original baselines and targets.</td></tr>
-    <tr><td>No result</td><td>No fix moved the right way.</td><td>${v} owes nothing, and keeps everything it published.</td></tr>
+  <table class="outcomes"><thead><tr><th>Outcome</th><th>When</th><th>What happens</th></tr></thead><tbody>
+    <tr class="pass"><td>Pass</td><td>At least <strong>one fix</strong> changes what agents answer, by its written target. No answer repeats a new wrong claim about ${v}. If the share of runs choosing ${v} falls by more than ${p.choiceFallReviewPoints} points, both sides review why before the pass counts.</td><td>${v} joins the optimization program at ${money(p.monthlyFee)} a month, and can cancel with ${p.cancelNoticeDays} days' notice.</td></tr>
+    <tr><td>Partial</td><td>No fix reaches its target, but at least one moved the right way.</td><td>One free second round: we revise, ${v} republishes, and we re-run ${p.rerunWeeks} weeks against the same baselines and targets.</td></tr>
+    <tr><td>No result</td><td>No fix moved the right way.</td><td>${v} owes nothing and keeps what it published.</td></tr>
     <tr><td>Lapsed</td><td>Nothing published within ${p.publishWithinWeeks} weeks.</td><td>The pilot ends. ${v} owes nothing.</td></tr>
   </tbody></table>
-  <div class="ledger"><h3>After a pass: ${v}'s standing ledger</h3><ul>
-    <li>Every fix ${v} has published stays measured, and ${v} sees whether its lift holds or fades after each model release. Fixes that fade get refreshed.</li>
-    <li>New fixes each quarter, aimed at the steps where ${v} still loses.</li>
-    <li>A quarterly view of the whole cycle against ${v}'s first baseline: steps improved, proven lifts, and the trend in how often ${v} is chosen.</li></ul></div>
-  <p class="terms small">${v}'s name never appears in the choice-test questions and its results stay confidential. We never need access to ${v}'s systems. Agreed by handshake: the table of fixes and targets and the monthly fee are confirmed by email before ${v} publishes.</p>
-  <p class="sign">Confirmed by: <span></span> (${v}) · <span></span> (Agent Catalyst) · Date <span></span></p>`;
+  <ul class="terms small">
+    <li>Frame, Discover and Evaluate are measured in the choice test, where ${v} is never named. Trial, Integrate and Approve are measured in the rollout test, where it is. Model versions are pinned, search is live, and competitors are tracked so drift isn't counted as lift.</li>
+    <li>How often agents choose ${v} is reported weekly. It isn't a target; the Pass row says when a fall is reviewed.</li>
+    ${p.judgedNotes.map((x) => `<li>${esc(x)}</li>`).join("")}
+    <li>${v} approves every pricing and security statement before publishing it, and names one person who can agree to these terms${p.vendorSigner ? ` (${esc(p.vendorSigner)})` : ""} and one who owns publishing${p.vendorPublisher ? ` (${esc(p.vendorPublisher)})` : ""}.</li>
+    <li>${v} sees every run log. Its results stay confidential, and we never need access to its systems. Agreed by handshake, confirmed by email before ${v} publishes.</li>
+    ${r.fixes.status !== "pending" && r.caveats.length ? `<li>The baselines come from small samples. The readout's "Read with care" notes apply.</li>` : ""}
+  </ul>`;
 }
 
 function pilot(r: Readout, n: number) {
-  return section("pilot", n, `Pilot: proven lifts, fix by fix`, `Free to ${r.vendorName}. One proven fix is a pass.`, pilotBody(r));
+  return section("pilot", n, `Pilot: proven lifts, fix by fix`, `No cost to ${r.vendorName} unless a fix works. One fix that meets its target is a pass.`, pilotBody(r));
 }
 
 const CSS = `
@@ -370,6 +382,13 @@ tr.has-fix td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .outcomes tr.pass td:first-child{color:var(--ok);font-weight:600}
 .ledger{border:1px solid var(--line);border-radius:10px;padding:4px 16px 10px;margin-top:12px}
 .sign span{display:inline-block;width:160px;border-bottom:1px solid var(--fg)}
+.steps4{list-style:none;padding:0;margin:8px 0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:st}
+.steps4 li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;counter-increment:st}
+.steps4 b{display:block}
+.steps4 b::before{content:counter(st) ". ";color:var(--accent)}
+.steps4 span{font-size:14px;color:var(--muted)}
+.terms-h{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+ul.terms{padding-left:20px}
 .path{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .path li{background:var(--soft);border-radius:8px;padding:12px;font-size:13px;display:flex;flex-direction:column}
 .path h3{margin:0 0 6px;font-size:14px}

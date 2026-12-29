@@ -5,14 +5,14 @@
   "callDate": "8 January 2027",
   "preparedBy": "Agent Catalyst",
   "frame": {
-    "headline": "AI assistants are now members of the buying team. They frame the problem, find the products, compare them and plan the rollout. On every surface buyers use, they can drop Algolia at any one of those steps.",
+    "headline": "AI assistants are now members of the buying team. They play a role in choosing, planning and implementing. They do this on every surface buyers use, and they can drop Algolia at any one of those steps.",
     "points": [
       "We asked an AI assistant the questions mid-market retailers ask about site search, without ever naming Algolia, and followed its answer through the buying cycle.",
       "Being chosen is one step of eight. The fixes below are placed at the step where agents ran into trouble, and each comes with the measure it should move.",
-      "Every fix is something Algolia can publish in days. Where agents are right about a real gap, Algolia gets advice for leadership instead of a page."
+      "There are fixes Algolia can make to improve its standing with agents, and they can happen in days. Where agents are right about a real gap, Algolia gets advice for leadership instead of a page."
     ],
     "method": [
-      "Two tests. The choice test: 135 runs on three mid-market buyer situations written from public sources (search that needs fixing, merchandisers who need control, and a shopping assistant), 45 each. Algolia is never named. It covers Frame, Discover and Evaluate.",
+      "The choice test: 135 runs on three mid-market buyer situations written from public sources (search that needs fixing, merchandisers who need control, and a shopping assistant), 45 each. Algolia is never named. It covers Frame, Discover and Evaluate.",
       "The rollout test: 12 plans, 4 per situation, where the buyer has already picked Algolia and asks how to trial it, integrate it and get it approved. It covers Trial, Integrate and Approve.",
       "Claude Opus 5.5 with live web search, a pinned model version, a fresh start for every run, and every run logged.",
       "Operate and Renew are not tested yet.",
@@ -271,6 +271,13 @@
   ],
   "fixes": {
     "status": "proposed",
+    "intro": "We followed agents through the steps of buying software. At three of those steps, they ran into a problem Algolia can fix by changing what it publishes:",
+    "introItems": [
+      "Evaluate (comparing cost and fit): 11 of 12 rollout plans opened the pricing page but got a plan table with no readable checkmarks, so they couldn't see which plan includes which features.",
+      "Integrate (connecting it to other systems): all 22 attempts to open files linked from Algolia's doc index for AI agents failed.",
+      "Approve (security and legal review): 10 of 12 rollout plans opened the Trust Center and got only a title and a short welcome, with no security answers."
+    ],
+    "introClose": "Each fix below covers one of these: what happened, what to publish, and how we'd measure it.",
     "items": [
       {
         "id": "pricing",
@@ -291,6 +298,8 @@
           "of": 12
         },
         "baselineText": "estimates 2.1 times apart when the search needs fixing, 1.7 when merchandisers need control and 2.3 for the shopping assistant; supporting check: 11 of 12 plans got no readable checkmarks",
+        "pilotMeasure": "How far apart agents' monthly cost estimates are for the same store; \"unclear which plan\" stuck points",
+        "pilotBaseline": "Estimates 1.7 to 2.3 times apart, by buyer situation",
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {
@@ -331,6 +340,7 @@
           "of": 22
         },
         "target": "Free repair: reported, doesn't count toward the pass",
+        "pilotMeasure": "Linked files that fail to open",
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {
@@ -363,6 +373,8 @@
           "of": 12
         },
         "baselineText": "trust questions answered: to confirm; supporting check: 1 of 12 plans received the trust content",
+        "pilotMeasure": "Security questions answered with a link to Algolia's own site",
+        "pilotBaseline": "To confirm",
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {
@@ -644,7 +656,18 @@
   "pilot": {
     "monthlyFee": 6000,
     "publishWithinWeeks": 2,
-    "rerunWeeks": 4
+    "rerunWeeks": 4,
+    "alsoInPilot": {
+      "items": [
+        "Test a few variants, such as budget or team size",
+        "Test a request based on a real RFP",
+        "Try OpenAI's and Google's models, with web search, after the 4 weeks"
+      ],
+      "note": "These don't count toward the pass. Variants and the request don't name Algolia and are fixed before the runs. We'd like to know which would help Algolia most."
+    },
+    "judgedNotes": [
+      "For the trust page, we'll report security answers both with and without a link to Algolia's site. Only answers with a link count toward the target."
+    ]
   },
   "caveats": [
     "Most choice-test runs judged Algolia's price without its main pricing page: 34 of 135 read it. 38 more were refused by the AI provider's page reader, which isn't a fault in Algolia's page.",
