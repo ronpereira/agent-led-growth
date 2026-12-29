@@ -120,7 +120,7 @@ function fixes(r: Readout, n: number) {
   const intro = f.status !== "pending" && f.intro
     ? `<p class="lead">${esc(f.intro)}</p>${f.introItems.length ? `<ul>${f.introItems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${f.introClose ? `<p>${esc(f.introClose)}</p>` : ""}`
     : "";
-  return section("fixes", n, "The fixes", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, intro + map + body);
+  return section("fixes", n, "The fixes", f.subtitle ?? `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, intro + map + body);
 }
 
 const PROOF_TITLE = "A simulated test of one fix";

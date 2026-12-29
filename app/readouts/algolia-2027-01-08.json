@@ -276,6 +276,7 @@
   ],
   "fixes": {
     "status": "proposed",
+    "subtitle": "There are fixes Algolia can make to improve its standing with agents, and they can happen in days. Where agents are right about a real gap, Algolia gets advice for leadership instead of a page.",
     "intro": "We followed agents through the steps of buying software. At three of those steps, they ran into a problem Algolia can fix by changing what it publishes:",
     "introItems": [
       "Evaluate (comparing cost and fit): 11 of 12 rollout plans opened the pricing page but got a plan table with no readable checkmarks, so they couldn't see which plan includes which features.",
