@@ -652,6 +652,7 @@
     "monthlyFee": 6000,
     "publishWithinWeeks": 2,
     "rerunWeeks": 4,
+    "ownQuestions": "Algolia's own questions, if useful: change a few details of the buyer situations, such as budget, monthly searches or team size, or add one or two requests of its own. They don't name Algolia, are fixed before the runs and don't count toward the pass. We'd like to know which would help Algolia most.",
     "judgedNotes": [
       "For the trust page, we'll report security answers both with and without a link to Algolia's site. Only answers with a link count toward the target."
     ]

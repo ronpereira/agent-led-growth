@@ -255,19 +255,22 @@ export function pilotBody(r: Readout) {
     r.fixes.status !== "pending" && r.fixes.items.length
       ? r.fixes.items.map((f) => `<tr><td>${r.fixes.status === "proposed" ? `<span class="tag prop">Proposed</span> ` : ""}${esc(f.title)}</td><td>${esc(stepLabel(f.step))}</td><td>${esc(f.measure)}</td><td>${f.baselineText ? esc(f.baselineText) : f.baseline ? frac(f.baseline) : "<i>to confirm</i>"}</td><td>${esc(f.target ?? "to confirm")}</td></tr>`).join("")
       : [1, 2, 3].map((i) => `<tr class="slot"><td>Fix ${i}</td><td>Step</td><td>Measure at that step</td><td><i>x</i> of <i>n</i></td><td>Written target</td></tr>`).join("");
-  return `<p class="offer">We give ${v} 3 to 5 fixes ready to publish, each with a written target at the buying step where agents ran into trouble. ${v} publishes them. We re-run the same tests for ${p.rerunWeeks} weeks. <strong>If at least one fix proves itself,</strong> ${v} signs up for the optimization program at <strong>${money(p.monthlyFee)} a month</strong>, and can cancel with ${p.cancelNoticeDays} days' notice. If none does, ${v} owes nothing.</p>
+  return `<p class="offer">The pilot costs ${v} nothing. The <strong>${money(p.monthlyFee)} a month</strong> starts only if at least one fix works.</p>
+  <h3>How the pilot works</h3><ol class="steps">
+    <li><strong>Agree:</strong> we settle the fixes, and the target for each one, by email.</li>
+    <li><strong>Publish:</strong> we write the fixes. ${v} approves them and publishes within <strong>${p.publishWithinWeeks} weeks</strong>.</li>
+    <li><strong>Measure:</strong> we re-run the same tests for ${p.rerunWeeks} weeks, starting the day ${v} publishes, and report each week.</li>
+    <li><strong>Decide:</strong> if at least one fix meets its target, ${v} joins the optimization program at ${money(p.monthlyFee)} a month and can cancel with ${p.cancelNoticeDays} days' notice. If a fix improves but misses its target, we do one more free round. If nothing improves, ${v} owes nothing and keeps what it published.</li></ol>
   <div class="two">
-    <div><h3>What ${v} gets, free</h3><ol>
+    <div><h3>What ${v} gets in the pilot</h3><ol>
       <li>What happens at each buying step, with what won instead and why.</li>
       <li>3 to 5 fixes, ready to publish, each tied to a problem agents ran into.</li>
       <li>A simulated test of at least one fix before ${v} publishes anything.</li>
-      <li>${p.rerunWeeks} weekly re-runs after ${v} publishes, with a short written result each week.</li>
-      <li>Advice for leadership on the problems no page can fix.</li></ol></div>
+      <li>A short written result each week of the re-runs.</li>
+      <li>Advice for leadership on the problems no page can fix.</li>${p.ownQuestions ? `<li><span class="tag prop">Proposed</span> ${esc(p.ownQuestions)}</li>` : ""}</ol></div>
     <div><h3>What ${v} does</h3><ul>
-      <li>Approve every pricing and security statement before publishing it.</li>
-      <li>Publish the fixes ${v} accepts within <strong>${p.publishWithinWeeks} weeks</strong>. The ${p.rerunWeeks} weeks start the day ${v} publishes.</li>
       <li>Name one person who can agree to these terms${p.vendorSigner ? ` (${esc(p.vendorSigner)})` : ""} and one who owns publishing${p.vendorPublisher ? ` (${esc(p.vendorPublisher)})` : ""}.</li></ul>
-      <h3>How each fix is judged</h3><p class="small">Written down and confirmed by email before ${v} publishes. Frame, Discover and Evaluate are measured in the choice test, where ${v} is never named; Trial, Integrate and Approve in the rollout test, where it is. Pinned model versions, live web search, competitors tracked so drift isn't counted as lift. We'll also track how often agents choose ${v}, and report it every week. Raising that number isn't the pilot's goal. But if it falls by more than ${p.choiceFallReviewPoints} points, we'll review why before counting any fix as a success. ${p.judgedNotes.map((x) => esc(x)).join(" ")}${p.judgedNotes.length ? " " : ""}${v} sees every run log.</p>${p.ownQuestions ? `<h3>${v}'s own questions</h3>${proposedNote("Algolia's own questions are an idea for the call, not agreed terms.".replace("Algolia", r.vendorName))}<p class="small">${esc(p.ownQuestions)}</p>` : ""}</div>
+      <h3>How each fix is judged</h3><p class="small">Written down and confirmed by email before ${v} publishes. Frame, Discover and Evaluate are measured in the choice test, where ${v} is never named; Trial, Integrate and Approve in the rollout test, where it is. Pinned model versions, live web search, competitors tracked so drift isn't counted as lift. We'll also track how often agents choose ${v}, and report it every week. Raising that number isn't the pilot's goal. But if it falls by more than ${p.choiceFallReviewPoints} points, we'll review why before counting any fix as a success. ${p.judgedNotes.map((x) => esc(x)).join(" ")}${p.judgedNotes.length ? " " : ""}${v} sees every run log.</p></div>
   </div>
   ${r.fixes.status === "proposed" ? proposedNote(`the final fixes and their targets are agreed with ${r.vendorName} in writing before it publishes.`) : ""}
   ${r.fixes.status !== "pending" && r.caveats.length ? `<p class="muted small">The baselines come from small samples. The readout's "Read with care" notes apply.</p>` : ""}
@@ -287,7 +290,7 @@ export function pilotBody(r: Readout) {
 }
 
 function pilot(r: Readout, n: number) {
-  return section("pilot", n, `Pilot: proven lifts, fix by fix`, `Free to ${r.vendorName}. One proven fix is a pass.`, pilotBody(r));
+  return section("pilot", n, `Pilot: proven lifts, fix by fix`, `No cost to ${r.vendorName} unless a fix works. One fix that meets its target is a pass.`, pilotBody(r));
 }
 
 const CSS = `
