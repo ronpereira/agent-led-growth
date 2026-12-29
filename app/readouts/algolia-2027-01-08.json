@@ -131,7 +131,7 @@
       "Both agents found much the same facts about Algolia and weighed them differently. Being found was not the problem.",
       "The tools for fixing failed searches on Grow Plus won the first run. The agent took them from Algolia's Grow plan page, which lists AI Synonyms under two different plans.",
       "Other sites fill in what Algolia doesn't state. The first run put Elevate at around $50,000 a year, citing a blog by AddSearch, another search vendor.",
-      "Meaning-based search being on Elevate only is a real gap, not a misreading. No page fixes it, so it is in the advice for leadership."
+      "Meaning-based search being on Elevate only is a real gap, not a misreading."
     ],
     "limits": "We record every search, every page read and the full answer, but not the agent's private reasoning between searches. The reasons are the ones it gave."
   },
