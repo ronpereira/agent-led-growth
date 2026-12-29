@@ -108,7 +108,7 @@ function fixes(r: Readout, n: number) {
     const here = items.filter((f) => f.step === s);
     const plan = r.cycle.find((c) => c.step === s)?.status === "stated-plan";
     return `<div class="col${here.length ? " hit" : ""}${plan ? " plan" : ""}"><div class="col-h"><b>${esc(STEP_INFO[s].name)}</b></div>${
-      here.map((f) => `<div class="pin">${esc(f.title)}</div>`).join("") || `<div class="none">–</div>`
+      here.map((f) => `<div class="pin">${esc(f.summary?.name ?? f.title)}</div>`).join("") || `<div class="none">–</div>`
     }</div>`;
   });
   const body =
@@ -120,8 +120,26 @@ function fixes(r: Readout, n: number) {
   const intro = f.status !== "pending" && f.intro
     ? `<p class="lead">${esc(f.intro)}</p>${f.introItems.length ? `<ul>${f.introItems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${f.introClose ? `<p>${esc(f.introClose)}</p>` : ""}`
     : "";
+  if (f.status !== "pending" && f.heading && items.length && items.every((x) => x.summary)) {
+    const rows = items.map((x) => `<tr><td><b>${esc(x.summary!.name ?? x.title)}</b> <span class="muted small">${esc(stepLabel(x.step))}</span><br>${esc(x.summary!.fix)}</td><td>${esc(x.summary!.problem)}</td><td>${esc(x.summary!.know)}</td></tr>`).join("");
+    return section("fixes", n, f.heading, "",
+      `${f.lead ? `<p class="lead">${esc(f.lead)}</p>` : ""}${map}${proposed ? proposedNote("the final fixes are picked before the call.") : ""}
+  <table class="fix-summary"><thead><tr><th>The fix</th><th>Why?</th><th>How we'll know it worked</th></tr></thead><tbody>${rows}</tbody></table>
+  ${f.closing.map((x) => `<p>${esc(x)}</p>`).join("")}
+  <p class="muted small">Each fix in full, with its evidence, measures and sources: <a href="#fix-details">appendix</a>.</p>`);
+  }
   return section("fixes", n, "The fixes", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, intro + map + body);
 }
+
+/** The fixes in full, when the fixes section shows only the summary table. */
+function fixDetails(r: Readout, n: string) {
+  const proposed = r.fixes.status === "proposed";
+  return section("fix-details", n, "Appendix: the fixes in detail", `What happened, what to publish, the measure and the sources for each fix.`,
+    `<p>These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. The pilot tests whether each fix moves its own measure; the pilot terms say how.</p>
+  <div class="fixes">${r.fixes.items.map((f) => fixCard(f, r, proposed)).join("")}</div>`);
+}
+
+const fixSummaryOn = (r: Readout) => r.fixes.status !== "pending" && !!r.fixes.heading && r.fixes.items.length > 0 && r.fixes.items.every((x) => x.summary);
 
 const PROOF_TITLE = "A simulated test of one fix";
 const PROOF_SUBTITLE = "An early sign, not proof. Nothing has been published.";
@@ -159,7 +177,15 @@ function resultCell(c: CycleStep, r: Readout) {
   if (c.status === "stated-plan") return `<span class="muted">Not tested yet</span>`;
   if (c.status === "measured" && !c.reached && c.finding) return esc(c.finding);
   if (c.status === "pending" || !c.reached) return `<span class="pending-inline">Waiting on results</span>`;
-  return (c.finding ? `${esc(c.finding)}<br>` : "") + `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>${frac(c.reached)} ${esc((c.reachedLabel ?? "").replace(/\bthe vendor\b/g, r.vendorName))}${
+  const bar = `<div class="bar"><i style="width:${Math.round((c.reached.count / Math.max(1, c.reached.of)) * 100)}%"></i></div>`;
+  if (c.reachedPhrase) {
+    const v = (x: string) => x.replace(/\bthe vendor\b/g, r.vendorName);
+    const all = c.reached.count === c.reached.of;
+    return `${bar}<strong>${esc(v(c.reachedPhrase))} in ${all ? `all ${c.reached.of}` : frac(c.reached)} runs (${pct(c.reached.count, c.reached.of)})</strong>${c.reachedExtra ? ` ${esc(v(c.reachedExtra))}` : ""}.${
+      i ? ` The likely range is ${Math.round(i.low * 100)} to ${Math.round(i.high * 100)}%.` : ""
+    }${c.finding ? ` ${esc(c.finding)}` : ""}`;
+  }
+  return (c.finding ? `${esc(c.finding)}<br>` : "") + `${bar}${frac(c.reached)} ${esc((c.reachedLabel ?? "").replace(/\bthe vendor\b/g, r.vendorName))}${
     i ? ` <span class="muted">(${pct(c.reached.count, c.reached.of)}, 95% interval ${Math.round(i.low * 100)} to ${Math.round(i.high * 100)}%)</span>` : ""
   }`;
 }
@@ -226,6 +252,7 @@ function evidence(r: Readout, n: number) {
     `<h3>Does the agent choose ${v}?</h3>
   ${r.tests ? `<p class="muted small">The choice test: ${r.tests.choiceRuns} runs, ${v} never named.</p>` : ""}
   ${testTable(r, CHOICE_STEPS, "choice", fixSteps)}
+  ${CHOICE_STEPS.some((x) => r.intervals[x]) ? `<p class="muted small">The likely range is the 95% margin of error: where the true rate most likely sits, given this many runs.</p>` : ""}
   <p class="muted small">${esc(r.cycleSource.note)}</p>
   <h3>Can the agent roll ${v} out?</h3>
   ${r.tests ? `<p class="muted small">The rollout test: ${r.tests.rolloutPlans} plans, ${v} named.</p>` : ""}
@@ -273,7 +300,10 @@ export function pilotBody(r: Readout) {
       <li>Advice for leadership</li></ul></div>
     ${extras ? `<div><h3>Also in the pilot <span class="tag prop">Proposed</span></h3><ul>${extras.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${extras.note ? `<p class="small muted">${esc(extras.note)}</p>` : ""}</div>` : "<div></div>"}
   </div>
-  <p><strong>After a pass:</strong> ${v}'s standing ledger keeps every published fix measured, refreshes fixes that fade after a model release, and adds new fixes each quarter.</p>
+  ${p.program ? `<div class="two program">
+    <div><h3>What ${money(p.monthlyFee)} a month buys <span class="tag prop">Proposed</span></h3><ul>${p.program.buys.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div><h3>The first 12 months <span class="tag prop">Proposed</span></h3><ul class="months">${p.program.months.map((m) => `<li><b>${esc(m.when)}:</b> ${esc(m.what)}</li>`).join("")}</ul></div>
+  </div>` : `<p><strong>After a pass:</strong> ${v}'s standing ledger keeps every published fix measured, refreshes fixes that fade after a model release, and adds new fixes each quarter.</p>`}
   <p class="sign">Confirmed by: <span></span> (${v}) · <span></span> (Agent Catalyst) · Date <span></span></p>
   <h3 class="terms-h">Terms and measures</h3>
   ${r.fixes.status === "proposed" ? proposedNote(`the final fixes and their targets are agreed with ${r.vendorName} in writing before it publishes.`) : ""}
@@ -382,6 +412,8 @@ tr.has-fix td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .outcomes tr.pass td:first-child{color:var(--ok);font-weight:600}
 .ledger{border:1px solid var(--line);border-radius:10px;padding:4px 16px 10px;margin-top:12px}
 .sign span{display:inline-block;width:160px;border-bottom:1px solid var(--fg)}
+.fix-summary td{vertical-align:top;padding:12px 10px;font-size:15px}
+.fix-summary th{width:33%}
 .steps4{list-style:none;padding:0;margin:8px 0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:st}
 .steps4 li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;counter-increment:st}
 .steps4 b{display:block}
@@ -431,6 +463,15 @@ ${problems.length ? `<div class="problems"><strong>Not ready for the call:</stro
 const cover = (r: Readout) =>
   `<div class="cover"><h1>${esc(r.title)}</h1><p>For ${esc(r.vendorName)} leadership · ${esc(r.callDate)} · ${esc(r.preparedBy)}</p></div>`;
 
+function appendices(r: Readout) {
+  const list: { id: string; label: string; make: (x: Readout, letter: string) => string }[] = [
+    ...(fixSummaryOn(r) ? [{ id: "fix-details", label: "Fixes in detail", make: fixDetails }] : []),
+    ...(r.beliefAudit.status === "ready" && r.beliefAudit.examples.length ? [{ id: "appendix", label: "Appendix", make: appendix }] : []),
+    ...(r.proof.status === "ready" && r.proof.details.length ? [{ id: "test-details", label: "Test details", make: testDetails }] : []),
+  ];
+  return list.map((a, i) => ({ id: a.id, label: a.label, render: (x: Readout) => a.make(x, String.fromCharCode(65 + i)) }));
+}
+
 export function renderReadout(r: Readout) {
   const parts: { id: string; label: string; render: (r: Readout, n: number) => string }[] = [
     { id: "frame", label: "Frame", render: frame },
@@ -440,8 +481,7 @@ export function renderReadout(r: Readout) {
     { id: "proof", label: "Simulated test", render: proof },
     { id: "advice", label: "Advice", render: advice },
     { id: "pilot", label: "Pilot offer", render: pilot },
-    ...(r.beliefAudit.status === "ready" && r.beliefAudit.examples.length ? [{ id: "appendix", label: "Appendix", render: (x: Readout) => appendix(x, "A") }] : []),
-    ...(r.proof.status === "ready" && r.proof.details.length ? [{ id: "test-details", label: "Test details", render: (x: Readout) => testDetails(x, r.beliefAudit.status === "ready" && r.beliefAudit.examples.length ? "B" : "A") }] : []),
+    ...appendices(r),
   ];
   const nav = parts.map((p) => `<a href="#${p.id}">${esc(p.label)}</a>`).join("");
   return shell(r, r.title, nav, cover(r) + parts.map((p, i) => p.render(r, i + 1)).join(""));

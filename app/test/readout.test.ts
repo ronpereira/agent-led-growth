@@ -31,6 +31,10 @@ test("the readout follows the approved demo order, and the pilot is last", async
   // The proof is filled in, labelled simulated, and names the unpublished page.
   assert.doesNotMatch(html, /Not run yet/);
   assert.match(html, /A simulated test of one fix/);
+  // The fixes section is a three-row summary; the cards are in an appendix.
+  assert.match(html, /Three fixes Algolia can implement in days/);
+  assert.match(html, /How we'll know it worked/);
+  assert.ok(html.indexOf('id="fix-details"') > html.indexOf('id="pilot"'));
   assert.match(html, /An early sign, not proof/);
   assert.match(html, /Proposed trust page for Algolia/);
   assert.ok(html.indexOf('id="test-details"') > html.indexOf('id="appendix"'));
@@ -167,5 +171,16 @@ test("the readout and pilot screen name the vendor instead of saying you (Ron, 2
         .replace(/(&quot;|")[^"&]*?(&quot;|")/g, "");
       assert.doesNotMatch(text, /\byou(r|rs|'ve|'re|&#39;ve|&#39;re)?\b/i, slug);
     }
+  }
+});
+
+test("Algolia pilot says what the monthly fee buys and the first 12 months, both pages", async () => {
+  const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
+  for (const html of [renderPilot(r), renderReadout(r)]) {
+    assert.match(html, /What \$6,000 a month buys/);
+    assert.match(html, /The first 12 months/);
+    assert.match(html, /Months 10 to 12:/);
+    assert.doesNotMatch(html, /After a pass:/);
+    assert.doesNotMatch(html, /Program Plus/);
   }
 });
