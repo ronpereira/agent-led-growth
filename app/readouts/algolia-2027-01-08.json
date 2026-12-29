@@ -276,7 +276,7 @@
   "fixes": {
     "status": "proposed",
     "heading": "Three fixes Algolia can implement in days",
-    "lead": "Agents ran into three problems on Algolia's own pages. Fixing them can improve Algolia's standing with agents.",
+    "lead": "These fixes can improve Algolia's standing with agents.",
     "closing": [
       "Where agents are right about a real gap, a page can't fix it. Those are in the advice for leadership.",
       "To implement, Algolia would approve every pricing and security statement before publishing it."
@@ -292,6 +292,7 @@
       {
         "id": "pricing",
         "summary": {
+          "name": "A pricing page agents can read",
           "area": "Comparing options",
           "problem": "Agents can't tell which plan includes which features. The pricing page's checkmarks didn't come through in 11 of 12 plans.",
           "fix": "Publish a plain-text pricing page with each plan's features, rates and sample monthly totals.",
@@ -340,6 +341,7 @@
       {
         "id": "docs-index",
         "summary": {
+          "name": "Working links in the doc index for AI agents",
           "area": "Connecting it",
           "problem": "Algolia's doc index for AI agents links to files that agents couldn't open: 22 of 22 attempts failed.",
           "fix": "Repair the files so every link opens.",
@@ -379,6 +381,7 @@
       {
         "id": "trust",
         "summary": {
+          "name": "A trust page agents can read",
           "area": "Security and legal review",
           "problem": "The Trust Center gave agents a title and a welcome message, but no security answers, in 10 of 12 plans.",
           "fix": "Publish one plain-text trust page with the answers Algolia already has.",

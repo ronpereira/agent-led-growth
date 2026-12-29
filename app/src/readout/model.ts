@@ -67,7 +67,7 @@ const Fix = z.object({
   /** Short forms for the pilot's table, when the full measure or baseline is too long there. */
   pilotMeasure: z.string().optional(),
   /** One row in the fixes section's summary table; the full card moves to an appendix. */
-  summary: z.object({ area: z.string(), problem: z.string(), fix: z.string(), know: z.string() }).optional(),
+  summary: z.object({ name: z.string().optional(), area: z.string(), problem: z.string(), fix: z.string(), know: z.string() }).optional(),
   pilotBaseline: z.string().optional(),
   target: z.string().optional(),
   rerunDate: z.string().optional(),

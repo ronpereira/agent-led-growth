@@ -121,10 +121,10 @@ function fixes(r: Readout, n: number) {
     ? `<p class="lead">${esc(f.intro)}</p>${f.introItems.length ? `<ul>${f.introItems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${f.introClose ? `<p>${esc(f.introClose)}</p>` : ""}`
     : "";
   if (f.status !== "pending" && f.heading && items.length && items.every((x) => x.summary)) {
-    const rows = items.map((x) => `<tr><td><b>${esc(x.summary!.area)}</b> <span class="muted">(${esc(stepLabel(x.step))})</span><br>${esc(x.summary!.problem)}</td><td>${esc(x.summary!.fix)}</td><td>${esc(x.summary!.know)}</td></tr>`).join("");
+    const rows = items.map((x) => `<tr><td><b>${esc(x.summary!.name ?? x.title)}</b> <span class="muted small">${esc(stepLabel(x.step))}</span><br>${esc(x.summary!.fix)}</td><td>${esc(x.summary!.problem)}</td><td>${esc(x.summary!.know)}</td></tr>`).join("");
     return section("fixes", n, f.heading, "",
       `${f.lead ? `<p class="lead">${esc(f.lead)}</p>` : ""}${proposed ? proposedNote("the final fixes are picked before the call.") : ""}
-  <table class="fix-summary"><thead><tr><th>The problem</th><th>The fix</th><th>How we'll know it worked</th></tr></thead><tbody>${rows}</tbody></table>
+  <table class="fix-summary"><thead><tr><th>The fix</th><th>Why?</th><th>How we'll know it worked</th></tr></thead><tbody>${rows}</tbody></table>
   ${f.closing.map((x) => `<p>${esc(x)}</p>`).join("")}
   <p class="muted small">Each fix in full, with its evidence, measures and sources: <a href="#fix-details">appendix</a>.</p>`);
   }
