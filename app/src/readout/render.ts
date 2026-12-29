@@ -119,25 +119,32 @@ function fixes(r: Readout, n: number) {
   return section("fixes", n, "The fixes", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, map + body);
 }
 
+const PROOF_TITLE = "A simulated test of one fix";
+const PROOF_SUBTITLE = "An early sign, not proof. Nothing has been published.";
+
 function proof(r: Readout, n: number) {
   const p = r.proof;
   if (p.status !== "ready" || !p.with || !p.without) {
-    return section("proof", n, "The proof", `One fix tested with and without, before ${r.vendorName} publishes anything.`,
+    return section("proof", n, PROOF_TITLE, PROOF_SUBTITLE,
       `${pending("the simulated with-and-without test of one fix, with the count of runs that actually read the page.", p.note)}
   <div class="ab slot"><div><span>Without the page</span><b>–</b></div><div><span>With the page</span><b>–</b></div><div><span>Runs that read the page</span><b>–</b></div></div>
-  <p class="label">Simulated: the same ${p.test}-test questions run twice, once against today's public pages and once with the draft page in place.</p>`);
+  <p class="label">Simulated: the same ${p.test}-test questions, run against today's public pages and with our proposed page in place.</p>`);
   }
   const fix = r.fixes.items.find((f) => f.id === p.fixId);
-  return section("proof", n, "The proof", `One fix tested with and without, before ${r.vendorName} publishes anything.`,
-    `<p class="lead">${esc(fix?.title ?? "")}</p>
+  return section("proof", n, PROOF_TITLE, PROOF_SUBTITLE,
+    `<p class="lead">${esc(p.headline ?? fix?.title ?? "")}</p>
+  ${p.pageName ? `<p class="muted small">Page tested: ${esc(p.pageName)}${fix ? `, for the fix "${esc(fix.title)}"` : ""}. ${esc(r.vendorName)} hasn't published it.</p>` : ""}
   <div class="ab">
-    <div><span>Without the page</span><b>${pct(p.without.count, p.without.of)}</b><small>${frac(p.without)} runs</small></div>
-    <div><span>With the page</span><b>${pct(p.with.count, p.with.of)}</b><small>${frac(p.with)} runs</small></div>
-    <div><span>Runs that read the page</span><b>${p.readThePage ? frac(p.readThePage) : "–"}</b><small>only these could be moved by it</small></div>
+    <div><span>Without the page</span><b>${p.withoutText ? esc(p.withoutText) : pct(p.without.count, p.without.of)}</b><small>${p.withoutText ? esc(p.boxNote ?? `average over ${p.without.of} plans`) : `${frac(p.without)} runs`}</small></div>
+    <div><span>With the page</span><b>${p.withText ? esc(p.withText) : pct(p.with.count, p.with.of)}</b><small>${p.withText ? esc(p.boxNote ?? `average over ${p.with.of} plans`) : `${frac(p.with)} runs`}</small></div>
+    ${p.showReadBox ? `<div><span>Runs that read the page</span><b>${p.readThePage ? frac(p.readThePage) : "–"}</b><small>only these could be moved by it</small></div>` : ""}
   </div>
+  ${p.paragraphs.map((x) => `<p>${esc(x)}</p>`).join("")}
   ${p.measure ? `<p><strong>Measure:</strong> ${esc(p.measure)}${p.cells ? `. <strong>Questions:</strong> ${esc(p.cells)}` : ""}</p>` : ""}
   ${p.reading ? `<p>${esc(p.reading)}</p>` : ""}
-  <p class="label">Simulated: the same ${p.test}-test questions run twice, once against today's public pages and once with the draft page in place. It shows the fix can work; the pilot's re-runs on live pages are what count.</p>`);
+  ${p.limits ? `<p class="small"><strong>What this doesn't show:</strong> ${esc(p.limits)}</p>` : ""}
+  ${p.smallNote ? `<p class="muted small">${esc(p.smallNote)}</p>` : ""}
+  ${p.paragraphs.length ? "" : `<p class="label">Simulated: the same ${p.test}-test questions, ${p.without.of} runs against today's public pages and ${p.with.of} with our proposed page in place. It shows the fix can work; the pilot's re-runs on live pages are what count.</p>`}`);
 }
 
 const CHOICE_STEPS: StepId[] = ["frame", "discover", "evaluate"];
@@ -188,6 +195,11 @@ function strengths(r: Readout) {
 }
 
 /** The belief audit, claim by claim: an appendix after the pilot offer, so the evidence section keeps only the counts. */
+function testDetails(r: Readout, n: string) {
+  return section("test-details", n, `Appendix: the simulated test in detail`, `How the test was run and scored, and where the result is mixed.`,
+    r.proof.details.map((x) => `<p>${esc(x)}</p>`).join(""));
+}
+
 function appendix(r: Readout, n: number | string) {
   const a = r.beliefAudit;
   if (a.status !== "ready" || !a.examples.length) return "";
@@ -406,10 +418,11 @@ export function renderReadout(r: Readout) {
     ...(r.decision ? [{ id: "decision", label: "How an agent decides", render: decision }] : []),
     { id: "evidence", label: "What happened", render: evidence },
     { id: "fixes", label: "Fixes", render: fixes },
-    { id: "proof", label: "Proof", render: proof },
+    { id: "proof", label: "Simulated test", render: proof },
     { id: "advice", label: "Advice", render: advice },
     { id: "pilot", label: "Pilot offer", render: pilot },
     ...(r.beliefAudit.status === "ready" && r.beliefAudit.examples.length ? [{ id: "appendix", label: "Appendix", render: (x: Readout) => appendix(x, "A") }] : []),
+    ...(r.proof.status === "ready" && r.proof.details.length ? [{ id: "test-details", label: "Test details", render: (x: Readout) => testDetails(x, r.beliefAudit.status === "ready" && r.beliefAudit.examples.length ? "B" : "A") }] : []),
   ];
   const nav = parts.map((p) => `<a href="#${p.id}">${esc(p.label)}</a>`).join("");
   return shell(r, r.title, nav, cover(r) + parts.map((p, i) => p.render(r, i + 1)).join(""));

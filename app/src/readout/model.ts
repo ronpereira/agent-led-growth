@@ -142,6 +142,25 @@ export const ReadoutFile = z.object({
     readThePage: Count.optional(),
     measure: z.string().optional(),
     reading: z.string().optional(),
+    /** The result as a sentence, shown as the section's lead. */
+    headline: z.string().optional(),
+    /** Plain paragraphs that explain the result, in order. */
+    paragraphs: z.array(z.string()).default([]),
+    /** What the result doesn't show. */
+    limits: z.string().optional(),
+    /** The boxes' values in words, when the measure isn't a count of runs (for example an average). */
+    withoutText: z.string().optional(),
+    withText: z.string().optional(),
+    /** What the two boxes' values count, shown under them with withoutText and withText. */
+    boxNote: z.string().optional(),
+    /** Show the "runs that read the page" box. */
+    showReadBox: z.boolean().default(true),
+    /** A small note under the paragraphs, for the limits of the test. */
+    smallNote: z.string().optional(),
+    /** The test in detail, shown in an appendix after the claim-by-claim table. */
+    details: z.array(z.string()).default([]),
+    /** The name of the page tested, which the vendor hasn't published. */
+    pageName: z.string().optional(),
   }),
   beliefAudit: z.object({
     status: Status,

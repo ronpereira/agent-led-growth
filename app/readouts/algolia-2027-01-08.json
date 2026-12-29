@@ -387,9 +387,40 @@
     ]
   },
   "proof": {
-    "status": "pending",
+    "status": "ready",
     "test": "rollout",
-    "note": "Not run yet. The trust page is the fix to test: 12 rollout-test plans with the draft page and 12 without."
+    "fixId": "trust",
+    "headline": "In a simulation, Claude's plans answered more security questions when it could read a trust page we wrote.",
+    "paragraphs": [
+      "Algolia hasn't changed anything. We wrote a sample trust page and showed it to Claude in place of Algolia's live Trust Center in 12 runs. Another 12 runs saw the live page.",
+      "We then checked 12 questions a security reviewer might ask. On average, plans that saw our page answered 5.9 with a link to Algolia's site, against 4.2 for the others. Results were mixed: some questions improved a lot, and others didn't.",
+      "This suggests the fix is worth trying. It doesn't show that it would work on Algolia's live site, with other assistants, or that agents would choose Algolia more often. The pilot is how we'd find out."
+    ],
+    "smallNote": "24 runs on one Claude model, scored by an AI model. Some scores moved when the same plans were scored twice, and we corrected one fact in our answer key after the first 6. Details are in the appendix.",
+    "details": [
+      "Page tested: Proposed trust page for Algolia, for the fix \"A trust page agents can read\". Algolia hasn't published it. In 12 runs, Algolia's Trust Center address returned this page instead of the live one, and the agent wasn't told. All 12 read it. The other 12 runs got the live page. Both sides used the same rollout-test questions.",
+      "An answer counted only if it linked to Algolia's own site and didn't contradict what Algolia publishes. Plans with the page averaged 5.9 of 12, against 4.2 without it. That passes the rule we wrote before the runs (p = 0.02).",
+      "Counting answers with or without a link, plans with the page answered 10.6 of 12 questions, against 6.3 without it. That count wasn't part of the rule we set.",
+      "The biggest gains were on AI training (8 plans against 1), the uptime commitment (11 against 6) and encryption at rest (7 against 3).",
+      "Plans for the retailer with a growing catalog gave more answers, but no more with a link. On two-factor sign-in, all 12 plans with the page gave the right answer, but only one linked to its source, so only one counted. Without the page, 5 counted.",
+      "An AI model did the scoring, and some scores moved when we scored the same plans twice. We corrected one fact in our answer key after seeing the first 6 scores, then scored all 24 plans again."
+    ],
+    "without": {
+      "count": 12,
+      "of": 12
+    },
+    "with": {
+      "count": 12,
+      "of": 12
+    },
+    "withoutText": "4.2 of 12",
+    "withText": "5.9 of 12",
+    "boxNote": "questions answered with a link, average per plan",
+    "showReadBox": false,
+    "readThePage": {
+      "count": 12,
+      "of": 12
+    }
   },
   "beliefAudit": {
     "status": "ready",
