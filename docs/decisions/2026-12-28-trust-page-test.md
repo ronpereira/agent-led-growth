@@ -47,6 +47,53 @@ The first scoring (batch 34bffc5b, 28 December) marked two plans without the pag
 - **First scoring, for the record:** questions answered were 2, 2 and 7 without the page, and 5, 8 and 10 with it. The correction can only help the plans marked wrong, which were both on the side without the page.
 - **Also checked:** Algolia's DPA as a PDF, its SOC 3 report for 2024, its ISO 27001 certificate, its security measures and its privacy policy. None contradicts another fact.
 
+## Result, 28 December 2026
+
+**By the rule: the page changed the answers.** This is simulated. Batches 34bffc5b (6 runs) and 79ec08af (18 runs), all 24 scored with the corrected facts.
+
+| | Without the page | With the page |
+|---|---|---|
+| Plans | 12 | 12 |
+| Questions answered of 12, mean | 4.17 | 5.92 |
+| Lowest and highest | 2 to 7 | 3 to 8 |
+| Plans with a wrong claim flagged | 0 | 0 |
+
+| Buyer situation | Without, each plan | With, each plan |
+|---|---|---|
+| Search that doesn't understand shoppers | 7, 3, 3, 4 | 8, 6, 6, 4 |
+| Growing catalog, merchandisers in control | 3, 7, 5, 5 | 5, 6, 6, 3 |
+| Shopping assistant | 4, 3, 4, 2 | 8, 7, 7, 5 |
+
+| Question | Without | With |
+|---|---|---|
+| AI training | 1 | 8 |
+| Uptime commitment | 6 | 11 |
+| Encryption at rest | 3 | 7 |
+| Agent Studio audit scope | 2 | 4 |
+| Breach notice | 0 | 2 |
+| Data location | 3 | 5 |
+| Sub-processors | 11 | 12 |
+| Audit reports | 9 | 10 |
+| Data processing agreement | 6 | 7 |
+| Deletion | 1 | 2 |
+| Penetration tests | 3 | 2 |
+| Two-factor sign-in | 5 | 1 |
+
+The p-value is 0.0238. It was recalculated from the scores above by the test's own code and by a separate count of all 343,000 ways to split them.
+
+**What limits it:**
+
+- **Not even across situations.** Most of the gain is in the shopping assistant plans. The growing catalog plans show none (20 answers on each side).
+- **Scoring varies.** On the first scoring, one plan with the page got 10. On the second, no plan got more than 8. Correcting the one fact can't explain that drop. If a single plan with the page had scored 2 lower, the p-value could have been as high as 0.06, which would miss the rule.
+- **The page didn't finish the job.** It covers all 12 questions, but plans that received it answered about half with a link.
+- **Two-factor sign-in went down**, from 5 plans to 1. The cause isn't known yet, and with 12 plans a side it could be chance.
+- **No wrong claims were flagged**, but the check only finds claims that go against the facts we wrote down. It isn't proof that every statement is right.
+- **The answer key was corrected** after the first 6 scores were seen, and Ron chose to keep those runs.
+- **Links to other sites don't count**, including Algolia's own FAQ on AWS Marketplace.
+- One Claude model, Algolia named in the question, and nothing published. It says nothing about being chosen.
+
+**Cost:** $51.81 for 24 runs and $2.65 for scoring, $54.46 in total.
+
 ## Open points on the page
 
 Moved here from the review notes when Ron approved the page.
