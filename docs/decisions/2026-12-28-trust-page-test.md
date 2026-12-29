@@ -83,14 +83,42 @@ The p-value is 0.0238. It was recalculated from the scores above by the test's o
 
 **What limits it:**
 
-- **Not even across situations.** Most of the gain is in the shopping assistant plans. The growing catalog plans show none (20 answers on each side).
+- **Not even across situations.** Most of the gain is in the shopping assistant plans. The growing catalog plans show none (20 linked answers on each side), though they gave more answers in total (41 against 28).
 - **Scoring varies.** On the first scoring, one plan with the page got 10. On the second, no plan got more than 8. Correcting the one fact can't explain that drop. If a single plan with the page had scored 2 lower, the p-value could have been as high as 0.06, which would miss the rule.
-- **The page didn't finish the job.** It covers all 12 questions, but plans that received it answered about half with a link.
-- **Two-factor sign-in went down**, from 5 plans to 1. The cause isn't known yet, and with 12 plans a side it could be chance.
-- **No wrong claims were flagged**, but the check only finds claims that go against the facts we wrote down. It isn't proof that every statement is right.
+- **Many answers carry no link.** The page covers all 12 questions, but plans that received it answered only about half with a link.
+- **Two-factor sign-in went down**, from 5 plans to 1, because of missing links and not missing answers. All 12 plans with the page answered it, against 9 without. No plan on either side opened Algolia's two-factor article.
+- **A link only has to be in the plan** and on Algolia's site. At least one plan linked an article it isn't shown opening.
+- **No wrong claims were flagged**, including any whose quote couldn't be found in the plan. But the check only finds claims that go against the facts we wrote down. It isn't proof that every statement is right.
 - **The answer key was corrected** after the first 6 scores were seen, and Ron chose to keep those runs.
 - **Links to other sites don't count**, including Algolia's own FAQ on AWS Marketplace.
 - One Claude model, Algolia named in the question, and nothing published. It says nothing about being chosen.
+
+**Answers with or without a link.** We looked at this after seeing the result, to check whether the gain was only better linking. It isn't part of the rule and doesn't change the verdict. The counts come from the saved scores of all 24 plans, and their linked answers add up to the same 50 and 71.
+
+| | Without the page | With the page |
+|---|---|---|
+| Answered, with or without a link, mean of 12 | 6.33 | 10.58 |
+| Answered with a link, mean of 12 (the rule's measure) | 4.17 | 5.92 |
+| Share of answers that carry a link | 66% | 56% |
+
+So the gain comes from more answers, not from more linking. Every one of the 12 plans with the page answered at least 9 questions, and no plan without it answered more than 9. The clearest case is breach notice: all 12 plans with the page answered it, and none without. Only 2 of those 12 gave a link.
+
+| Question | Without, answered | With, answered |
+|---|---|---|
+| Encryption at rest | 4 | 12 |
+| Audit reports | 9 | 10 |
+| Penetration tests | 9 | 11 |
+| Two-factor sign-in | 9 | 12 |
+| Data processing agreement | 6 | 8 |
+| Sub-processors | 12 | 12 |
+| Data location | 12 | 12 |
+| Breach notice | 0 | 12 |
+| Deletion | 5 | 11 |
+| AI training | 2 | 11 |
+| Uptime commitment | 6 | 12 |
+| Agent Studio audit scope | 2 | 4 |
+
+A few of these answers couldn't be checked, because Algolia's facts as we wrote them say nothing either way.
 
 **Cost:** $51.81 for 24 runs and $2.65 for scoring, $54.46 in total.
 
