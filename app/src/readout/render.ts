@@ -113,10 +113,14 @@ function fixes(r: Readout, n: number) {
   });
   const body =
     r.fixes.status !== "pending"
-      ? `<p class="lead">These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. To implement, ${esc(r.vendorName)} would approve every pricing and security statement before publishing it. The pilot tests whether each fix moves its own measure. We'll also track how often agents choose ${esc(r.vendorName)}. Raising that number isn't the pilot's goal. But if it falls by more than ${r.pilot.choiceFallReviewPoints} points, we'll review why before counting any fix as a success.</p>${proposed ? proposedNote("the final fixes are picked before the call.") : ""}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div>`
+      ? `${proposed ? proposedNote("the final fixes are picked before the call.") : ""}<div class="fixes">${items.map((f) => fixCard(f, r, proposed)).join("")}</div><p>These fixes come from what happened when agents tried to use ${esc(r.vendorName)}'s pages, not from the reasons agents gave. To implement, ${esc(r.vendorName)} would approve every pricing and security statement before publishing it. The pilot tests whether each fix moves its own measure. We'll also track how often agents choose ${esc(r.vendorName)}. Raising that number isn't the pilot's goal. But if it falls by more than ${r.pilot.choiceFallReviewPoints} points, we'll review why before counting any fix as a success.</p>`
       : `${pending("3 to 5 publish-ready fixes from groups 1 to 3, picked once the belief audit and the trial, integrate and approve runs are in.", r.fixes.note)}
   <div class="fixes">${[1, 2, 3].map((i) => `<article class="fix slot"><div class="fix-head"><span class="tag step">Step</span><span class="tag">Group</span></div><h3>Fix ${i}</h3><dl><dt>What happened</dt><dd>At which step, and in how many runs</dd><dt>What went wrong</dt><dd>What the agent ran into</dd><dt>What to publish</dt><dd>The page or path, sourced to ${esc(r.vendorName)}'s public pages</dd><dt>Measure it should move</dt><dd>With today's baseline</dd><dt>Re-run</dt><dd>Date</dd></dl></article>`).join("")}</div>`;
-  return section("fixes", n, "The fixes", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, map + body);
+  const f = r.fixes;
+  const intro = f.status !== "pending" && f.intro
+    ? `<p class="lead">${esc(f.intro)}</p>${f.introItems.length ? `<ul>${f.introItems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${f.introClose ? `<p>${esc(f.introClose)}</p>` : ""}`
+    : "";
+  return section("fixes", n, "The fixes", `Fixes ${r.vendorName} can publish in days, each placed at the buying step where agents ran into trouble.`, intro + map + body);
 }
 
 const PROOF_TITLE = "A simulated test of one fix";

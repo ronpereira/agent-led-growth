@@ -128,7 +128,15 @@ export const ReadoutFile = z.object({
   /** The frozen baseline batch. When its runs are in the store, steps 1 to 3 are computed from them. */
   baseline: z.object({ batchId: z.string(), label: z.string() }).optional(),
   cycle: z.array(CycleStep),
-  fixes: z.object({ status: PickStatus, note: z.string().optional(), items: z.array(Fix).default([]) }),
+  fixes: z.object({
+    status: PickStatus,
+    note: z.string().optional(),
+    /** Opens the section above the step strip: what agents ran into, one line per fix, then how the cards are laid out. */
+    intro: z.string().optional(),
+    introItems: z.array(z.string()).default([]),
+    introClose: z.string().optional(),
+    items: z.array(Fix).default([]),
+  }),
   proof: z.object({
     status: Status,
     note: z.string().optional(),

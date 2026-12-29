@@ -271,6 +271,13 @@
   ],
   "fixes": {
     "status": "proposed",
+    "intro": "We followed agents through the steps of buying software. At three of those steps, they ran into a problem Algolia can fix by changing what it publishes:",
+    "introItems": [
+      "Evaluate (comparing cost and fit): 11 of 12 rollout plans opened the pricing page but got a plan table with no readable checkmarks, so they couldn't see which plan includes which features.",
+      "Integrate (connecting it to other systems): all 22 attempts to open files linked from Algolia's doc index for AI agents failed.",
+      "Approve (security and legal review): 10 of 12 rollout plans opened the Trust Center and got only a title and a short welcome, with no security answers."
+    ],
+    "introClose": "Each fix below covers one of these: what happened, what to publish, and how we'd measure it.",
     "items": [
       {
         "id": "pricing",
