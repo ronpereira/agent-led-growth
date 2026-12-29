@@ -427,7 +427,50 @@
         ],
         "happened": "10 of 12 rollout plans opened the Trust Center and got only a title and a welcome text."
       }
-    ]
+    ],
+    "traffic": {
+      "heading": "How much agent traffic reaches Algolia's pricing page",
+      "paragraphs": [
+        "We can't see it from outside. Only Algolia's server or CDN logs can show it.",
+        "In our tests, agents opened Algolia's main pricing page in 34 of 135 buying runs. That shows the page is part of how agents decide. It says nothing about how much real traffic the page gets.",
+        "For scale only: across the web, pages opened live for someone using an AI assistant were about 3.5% of AI crawler requests in November 2026 (Cloudflare Radar, as reported by TechnologyChecker). Most of the rest collects pages for AI training or search. The source warns that this monthly figure jumps around."
+      ],
+      "whySmall": [
+        "One agent visit can stand in for a buyer's whole comparison, so a few visits can matter.",
+        "Agents often answer from search results without opening the page, so logs undercount their influence.",
+        "Google Analytics and similar tools can miss these visits."
+      ],
+      "check": "count 90 days of visits to the pricing page in the server or CDN logs, by agent name. The first row matters most.",
+      "logRows": [
+        {
+          "group": "Someone asked an assistant",
+          "names": "Claude-User, ChatGPT-User"
+        },
+        {
+          "group": "Collecting for AI search",
+          "names": "Claude-SearchBot, OAI-SearchBot"
+        },
+        {
+          "group": "Collecting for training",
+          "names": "ClaudeBot, GPTBot"
+        }
+      ],
+      "close": "Logs won't show who was a buyer, and some agents don't identify themselves. A 90-day count would give the pilot a real-world starting point to compare against after the fix.",
+      "sources": [
+        {
+          "label": "TechnologyChecker, AI crawler statistics (Cloudflare Radar data)",
+          "url": "https://technologychecker.io/blog/ai-crawler-statistics"
+        },
+        {
+          "label": "Anthropic's crawlers",
+          "url": "https://support.claude.com/en/articles/8896518"
+        },
+        {
+          "label": "OpenAI's crawlers",
+          "url": "https://developers.openai.com/api/docs/bots"
+        }
+      ]
+    }
   },
   "proof": {
     "status": "ready",

@@ -184,3 +184,15 @@ test("Algolia pilot says what the monthly fee buys and the first 12 months, both
     assert.doesNotMatch(html, /Program Plus/);
   }
 });
+
+test("Algolia readout explains real agent traffic to the pricing page in the appendix", async () => {
+  const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
+  const html = renderReadout(r);
+  assert.match(html, /id="agent-traffic"/);
+  assert.match(html, /How much agent traffic reaches Algolia(&#39;|'|&#x27;)s pricing page/);
+  assert.match(html, /34 of 135 buying runs/);
+  assert.match(html, /about 3\.5% of AI crawler requests in November 2026/);
+  assert.match(html, /Claude-User, ChatGPT-User/);
+  assert.match(html, /href="#agent-traffic"/);
+  assert.doesNotMatch(html.slice(html.indexOf('id="agent-traffic"')).split("</div>")[0], /\byou\b/i);
+});

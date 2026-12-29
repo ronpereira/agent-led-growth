@@ -145,6 +145,11 @@ export const ReadoutFile = z.object({
     heading: z.string().optional(),
     lead: z.string().optional(),
     closing: z.array(z.string()).default([]),
+    /** What we can and can't say about real agent traffic to a fixed page; shown in the fixes appendix. */
+    traffic: z.object({
+      heading: z.string(), paragraphs: z.array(z.string()), whySmall: z.array(z.string()), check: z.string(),
+      logRows: z.array(z.object({ group: z.string(), names: z.string() })), close: z.string(), sources: z.array(Source).default([]),
+    }).optional(),
     /** Opens the section above the step strip: what agents ran into, one line per fix, then how the cards are laid out. */
     intro: z.string().optional(),
     introItems: z.array(z.string()).default([]),
