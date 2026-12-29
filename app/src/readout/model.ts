@@ -201,8 +201,8 @@ export const ReadoutFile = z.object({
     choiceFallReviewPoints: z.number().default(12),
     /** The program is month to month; the vendor can cancel with this many days' notice. */
     cancelNoticeDays: z.number().int().default(30),
-    /** Optional: questions the vendor shapes itself, reported apart from the pass. Shown as proposed. */
-    ownQuestions: z.string().optional(),
+    /** Proposed extras in the pilot, reported apart from the pass: items, then one note. */
+    alsoInPilot: z.object({ items: z.array(z.string()), note: z.string().optional() }).optional(),
     /** Extra lines for "How each fix is judged", specific to this vendor's fixes. */
     judgedNotes: z.array(z.string()).default([]),
     vendorSigner: z.string().optional(),

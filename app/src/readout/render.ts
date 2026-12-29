@@ -267,7 +267,8 @@ export function pilotBody(r: Readout) {
       <li>3 to 5 fixes, ready to publish, each tied to a problem agents ran into.</li>
       <li>A simulated test of at least one fix before ${v} publishes anything.</li>
       <li>A short written result each week of the re-runs.</li>
-      <li>Advice for leadership on the problems no page can fix.</li>${p.ownQuestions ? `<li><span class="tag prop">Proposed</span> ${esc(p.ownQuestions)}</li>` : ""}</ol></div>
+      <li>Advice for leadership on the problems no page can fix.</li></ol>
+      ${p.alsoInPilot ? `<h3>Also in the pilot <span class="tag prop">Proposed</span></h3><ul>${p.alsoInPilot.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${p.alsoInPilot.note ? `<p class="small">${esc(p.alsoInPilot.note)}</p>` : ""}` : ""}</div>
     <div><h3>What ${v} does</h3><ul>
       <li>Name one person who can agree to these terms${p.vendorSigner ? ` (${esc(p.vendorSigner)})` : ""} and one who owns publishing${p.vendorPublisher ? ` (${esc(p.vendorPublisher)})` : ""}.</li></ul>
       <h3>How each fix is judged</h3><p class="small">Written down and confirmed by email before ${v} publishes. Frame, Discover and Evaluate are measured in the choice test, where ${v} is never named; Trial, Integrate and Approve in the rollout test, where it is. Pinned model versions, live web search, competitors tracked so drift isn't counted as lift. We'll also track how often agents choose ${v}, and report it every week. Raising that number isn't the pilot's goal. But if it falls by more than ${p.choiceFallReviewPoints} points, we'll review why before counting any fix as a success. ${p.judgedNotes.map((x) => esc(x)).join(" ")}${p.judgedNotes.length ? " " : ""}${v} sees every run log.</p></div>
