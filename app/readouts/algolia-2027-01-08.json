@@ -298,6 +298,8 @@
           "of": 12
         },
         "baselineText": "estimates 2.1 times apart when the search needs fixing, 1.7 when merchandisers need control and 2.3 for the shopping assistant; supporting check: 11 of 12 plans got no readable checkmarks",
+        "pilotMeasure": "How far apart agents' monthly cost estimates are for the same store; \"unclear which plan\" stuck points",
+        "pilotBaseline": "Estimates 1.7 to 2.3 times apart, by buyer situation",
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {
@@ -338,6 +340,7 @@
           "of": 22
         },
         "target": "Free repair: reported, doesn't count toward the pass",
+        "pilotMeasure": "Linked files that fail to open",
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {
@@ -370,6 +373,8 @@
           "of": 12
         },
         "baselineText": "trust questions answered: to confirm; supporting check: 1 of 12 plans received the trust content",
+        "pilotMeasure": "Security questions answered with a link to Algolia's own site",
+        "pilotBaseline": "To confirm",
         "rerunDate": "Weekly for 4 weeks after Algolia publishes",
         "sources": [
           {
@@ -654,9 +659,9 @@
     "rerunWeeks": 4,
     "alsoInPilot": {
       "items": [
-        "Test a few variants: change details of the buyer situations, such as budget, monthly searches or team size, to see what moves the answer.",
-        "Test a real request: Algolia writes one based on a real RFP, with names and confidential details removed.",
-        "See two more surfaces: at the end of the 4 weeks, we run the tests on the models behind ChatGPT and Gemini."
+        "Test a few variants, such as budget or team size",
+        "Test a request based on a real RFP",
+        "Try the models behind ChatGPT and Gemini after the 4 weeks"
       ],
       "note": "These don't count toward the pass. Variants and the request don't name Algolia and are fixed before the runs. We'd like to know which would help Algolia most."
     },

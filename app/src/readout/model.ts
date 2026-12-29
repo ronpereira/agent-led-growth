@@ -64,6 +64,9 @@ const Fix = z.object({
   baseline: Count.optional(),
   /** The baseline in words, when one count can't carry it (for example a measure with several parts). Shown instead of the count. */
   baselineText: z.string().optional(),
+  /** Short forms for the pilot's table, when the full measure or baseline is too long there. */
+  pilotMeasure: z.string().optional(),
+  pilotBaseline: z.string().optional(),
   target: z.string().optional(),
   rerunDate: z.string().optional(),
   sources: z.array(Source).default([]),
