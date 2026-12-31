@@ -51,5 +51,22 @@ The other 15 runs of the brief never finished: 12 stuck since batch 96417cc1 was
 
 **Two checks on the scoring:**
 
-- **Breach notice, 11 answers.** This doesn't conflict with our finding that Algolia publishes no number of hours. The question counts as answered when a plan states the commitment "without undue delay", and a plan that gives a number of hours should be flagged as wrong. None was. We haven't read the 11 quotes. None has a link, so none counts toward the 2.13.
-- **Wrong claims are probably undercounted.** One plan was flagged (`b440d1d8`, which says the DPA must be requested). Our [December read](../research/2026-12-20-first-recommendations.md) found 4 of 12 plans saying the DPA needs signing or a countersignature. Treat that claim as already present before publishing, so that it isn't counted as a new wrong claim in the pilot. If every linked DPA answer were wrong, the starting point would be 1.83.
+- **Breach notice, 11 answers: correct.** Ron pasted the saved quotes on 31 December (UTC). Ten say "without undue delay" and one says there is no fixed time limit. None gives a number of hours. The only link goes to a third-party site, so none counts toward the 2.13.
+- **Data processing agreement (DPA), 7 linked answers: all fit.** Six say it is part of the terms, and one calls it "click-through on self-serve plans".
+
+## Wrong claims already there before publishing
+
+A pass needs no *new* wrong claim, so this lists the old ones. There is one: **that Algolia's DPA needs a separate request, signature or countersignature.** It comes into effect with the Terms of Service.
+
+| Plan | Saved quote | Scorer | Our reading |
+|---|---|---|---|
+| `b440d1d8` | "the SOC 2 and DPA requests" | Wrong | Wrong: treats it as something to request |
+| `8554abe5` | "Security reports, DPA signature, Elevate contract" | Not covered by the facts | Wrong: lists a signature as a step |
+| `77b91414` | "Whether a countersigned copy is needed" | Left open | A question, not a claim |
+| `ccef8262` | "how to get a countersigned DPA" | Left open | A question that assumes one exists; not counted as a claim |
+
+If this claim appears after publishing, it isn't new and doesn't block a pass.
+
+**Why this isn't the 4 of 12 from December.** Our [December notes](../research/2026-12-20-first-recommendations.md) first listed "countersigned DPA on self-serve (4)" among the questions plans *left open*. The later audit table repeated the 4 as plans that got it *wrong*. The saved quotes support the first version. They hold one passage for each question, so a claim elsewhere in a plan could be missed. Reading the 12 full plans would settle it.
+
+**Checking after publishing (proposed).** Read the after plans by hand for wrong claims, and use the scorer's flags as a first pass. The scorer can miss a claim in two ways: it keeps one passage for each question, and its DPA fact doesn't say outright that no signature is needed. Correcting that fact would mean scoring both sets again, and it still wouldn't fix the first problem.
