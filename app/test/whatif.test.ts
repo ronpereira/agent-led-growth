@@ -245,6 +245,42 @@ test("console: score_trust reads finished plans once, trust_test_results reports
   assert.match(await call("trust_test_results", { batch_ids: ["nope"] }), /No runs in a batch/);
 });
 
+test("console: ordinary rollout plans are read with the same questions, all of them, and never mixed with simulated runs", async () => {
+  const { store, runner } = await setup(async () => { throw new Error("must not run"); });
+  const base = { vendorId: "algolia", stage: 3, purpose: "full", briefHash: "c4449a92ff", status: "completed", input: {}, transcript: [], servedModel: "claude-opus-5-5", lane: { lane: "claude-api-web", model: "claude-opus-5-5", settings: {} }, batchId: "old", queuedAt: "2026-12-21T00:00:00.000Z", finalText: "Data is encrypted at rest (https://trust.algolia.com/). Audits: SOC 2." };
+  const add = (id: string, o: object = {}) => store.saveRun({ ...base, id, factors: { brief: id[0] }, ...o } as any);
+  await add("a1"); await add("b1"); await add("b2", { batchId: "new" });
+  await add("x1", { status: "failed", finalText: null });
+  await add("x2", { purpose: "prospecting" });
+  await add("x3", { input: { simulated: { arm: "without" } } });
+  await add("x4", { queuedAt: "2027-01-15T00:00:00.000Z" });
+  await add("x5", { briefHash: "d000000000" });
+  let calls = 0;
+  const scorerClient = new Anthropic({ apiKey: "test", fetch: (async () => {
+    calls++;
+    const items = whatIf.questions.map((q) => (q.id === "encryption" ? item(q.id) : q.id === "audit-reports" ? item(q.id, { quote: "SOC 2", link: "" }) : item(q.id, { status: "not-mentioned", quote: "", link: "" })));
+    return Response.json({ id: "s", type: "message", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 1000, output_tokens: 100 }, content: [{ type: "text", text: JSON.stringify({ items }) }] });
+  }) as never });
+  const tools = consoleTools({ store, runner, casesDir, whatIfs: [whatIf], scorerClient });
+  const call = async (name: string, input: object) => (tools.find((t) => t.name === name) as any).run(input) as Promise<string>;
+  const which = { test_page: "algolia-trust-page", brief_hash: "c4449a92", queued_before: "2026-12-31" };
+
+  const before = JSON.parse(await call("rollout_trust_results", which));
+  assert.deepEqual([before.byStatus, before.completedByBatch, before.runs.scored, before.complete, before.warning], [{ completed: 3, failed: 1 }, { old: 2, new: 1 }, 0, false, undefined]);
+  assert.equal(calls, 0);
+  const scoredNow = JSON.parse(await call("score_rollout_trust", { ...which, budget_usd: 5 }));
+  assert.deepEqual([scoredNow.read, scoredNow.remaining, scoredNow.errors, calls], [3, 0, [], 3]);
+  assert.equal(JSON.parse(await call("score_rollout_trust", { ...which, budget_usd: 5 })).alreadyRead, 3);
+  const r = JSON.parse(await call("rollout_trust_results", which));
+  assert.deepEqual([r.simulated, r.complete, r.plans, r.meanAnsweredWithLink, r.meanAnsweredWithOrWithoutLink], [false, true, 3, 1, 2]);
+  assert.deepEqual(r.bySituation.map((s: any) => [s.situation, s.plans]), [["a", 1], ["b", 2]]);
+  assert.match(await call("rollout_trust_results", { ...which, test_page: "nope" }), /no test page nope/);
+  assert.match(await call("rollout_trust_results", { ...which, queued_before: "soon" }), /not a date/);
+  assert.match(await call("rollout_trust_results", { ...which, brief_hash: "ffffff" }), /No full rollout runs/);
+  await add("c1", { lane: { ...base.lane, settings: { effort: "low" } } });
+  assert.match(JSON.parse(await call("rollout_trust_results", which)).warning, /2 different lane setups/);
+});
+
 /** A copy of the test pages with a second vendor's added, from files alone. */
 async function withSecondVendor(change: (meta: any) => void = () => {}) {
   const dir = path.join(await mkdtemp(path.join(os.tmpdir(), "alg-whatif-dir-")), "whatif");

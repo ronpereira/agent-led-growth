@@ -12,6 +12,12 @@ No code changes. Add:
 
 The app refuses a page with missing facts, and refuses to run a page against another vendor's questions.
 
+## Reading ordinary rollout plans
+
+`score_rollout_trust` puts the same questions to rollout plans that were run without any draft, so a pilot has a count from before the vendor publishes. It takes every full run of one brief queued before a date, never a chosen list. `rollout_trust_results` is free and shows the counts and which runs they came from.
+
+A second vendor uses it with no code changes: it needs the folder above and rollout runs of its own. A person still picks the brief and the date. Don't compare these counts with the simulated test, which opens pages with a different reader.
+
 ## What stays manual
 
 - Researching the facts and drafting the page. An agent can draft both with sources, but a person checks them, because a wrong fact gives a wrong score.
