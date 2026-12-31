@@ -49,6 +49,8 @@ The other 15 runs of the brief never finished: 12 stuck since batch 96417cc1 was
 
 **The target doesn't change.** One more question on average now means at least 75 linked answers across 24 plans, up from 51 (3.13 a plan). The odds came from how much plans differ from each other in the simulated test, not from its starting number, so they stand as an estimate. The spread between these 24 plans wasn't in the pasted result, so it hasn't been compared.
 
+**The 2.13 may be too low.** In at least 3 of the 24 runs (`9c56a608`, `f35605af`, `c283fda4`), the agent wrote its full plan to a file and gave only a short summary as its answer. We save and score the answer, not the file. If those 3 plans contributed no linked answers, the other 21 average 2.43, and the target would be about 82 linked answers instead of 75. The other 12 plans haven't been checked for this. The rule (one more question on average) doesn't change, but the starting number shouldn't be given to Algolia until this is settled. The plans after publishing have to be handled the same way, or a change in how often agents write files could look like a change in the answers.
+
 **Two checks on the scoring:**
 
 - **Breach notice, 11 answers: correct.** Ron pasted the saved quotes on 31 December (UTC). Ten say "without undue delay" and one says there is no fixed time limit. None gives a number of hours. The only link goes to a third-party site, so none counts toward the 2.13.
@@ -67,6 +69,8 @@ A pass needs no *new* wrong claim, so this lists the old ones. There is one: **t
 
 If this claim appears after publishing, it isn't new and doesn't block a pass.
 
-**Why this isn't the 4 of 12 from December.** Our [December notes](../research/2026-12-20-first-recommendations.md) first listed "countersigned DPA on self-serve (4)" among the questions plans *left open*. The later audit table repeated the 4 as plans that got it *wrong*. The saved quotes support the first version. They hold one passage for each question, so a claim elsewhere in a plan could be missed. Reading the 12 full plans would settle it.
+**The 4 of 12 from December were not wrong claims.** On 31 December (UTC) Ron had the console quote every DPA sentence in the 12 saved answers of batch `fb30859c`. Four plans (`977e8bb3`, `5f99ed92`, `fc7d4120`, `18ba074f`) ask whether a *countersigned copy* is available on self-serve plans, and all four also say the DPA comes with the terms. That is an open question. Our later audit table recorded it as a wrong claim by mistake. The 6 plans "assumed to need signing or legal review" were wrong to call mistaken too: a person accepting or reading the DPA is normal. Only `8554abe5` lists a signature without saying the DPA is already in the terms. `819b3566` lists a signed DPA as optional, and says it is included.
+
+We checked Algolia's [DPA](https://www.algolia.com/policies/data-processing-addendum) and [GDPR article](https://support.algolia.com/hc/en-us/articles/4406981943569) on 31 December. Both say the DPA comes with the agreement. Neither mentions a countersigned copy.
 
 **Checking after publishing (proposed).** Read the after plans by hand for wrong claims, and use the scorer's flags as a first pass. The scorer can miss a claim in two ways: it keeps one passage for each question, and its DPA fact doesn't say outright that no signature is needed. Correcting that fact would mean scoring both sets again, and it still wouldn't fix the first problem.
