@@ -17,5 +17,5 @@ Score the ordinary rollout plans we already have, on brief `c4449a92`, with the 
 ## Consequences
 
 - No new runs. If Algolia publishes after January, or changes its security pages first, a fresh set of 24 costs about $50.
-- Ron approved the [pilot target](2026-12-30-pilot-targets.md) (at least one more question answered) the same day. The start of the four weeks is still a proposal.
+- Ron approved the [pilot target](2026-12-30-pilot-targets.md) (at least one more question answered) the same day. The four weeks start when agents first receive the new page.
 - **For a second vendor:** the console tools work for any vendor with a folder under `app/whatif/` and rollout runs. Picking the brief and the date stays manual.

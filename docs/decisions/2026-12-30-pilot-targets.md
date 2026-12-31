@@ -24,6 +24,8 @@ Both fixes count toward a pass. One hitting its target is enough, as long as no 
 
 2. The typical (median) estimate falls inside a range Algolia supplies for that store before it publishes. Without this, agents could pass by agreeing on a wrong number.
 
+**The four weeks start when our agents first receive the new page,** not on the day Algolia publishes. Agents can be given an older stored copy for a while, and those runs would count against the fix. This replaces the earlier pilot term.
+
 ## Consequences
 
 | | Trust | Pricing |
@@ -35,5 +37,6 @@ Both fixes count toward a pass. One hitting its target is enough, as long as no 
 - **The range condition can only lower the pricing odds.** Replaying the baseline estimates with a 40% improvement: 94% if Algolia's range runs 20% either side of what agents typically say, 88% at 10% either side, and 80% if a 20% range is centred 20% away. If agents land outside the range, it can't pass.
 - Algolia has to supply three ranges, one for each buyer situation, before publishing. If it doesn't, the pricing fix can't be judged.
 - The pricing fix has not been tested, even in a simulation. Trust is the stronger route to a pass.
-- **Still open:** when the four weeks start. The live pilot page doesn't show these targets yet.
+- After Algolia publishes, we check whether agents receive the new page before starting the four weeks.
+- The live pilot page doesn't show these terms yet.
 - **For a second vendor:** the method carries over. The numbers come from Algolia's baseline and need recalculating.
