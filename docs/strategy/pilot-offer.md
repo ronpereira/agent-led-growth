@@ -18,7 +18,7 @@ Status: draft for Ron. Rewritten 2026-12-20 to follow his decisions in the [fres
 
 ### What you do
 
-- Publish the fixes you accept within **2 weeks** of the readout. The four weeks start on the day you publish.
+- Publish the fixes you accept within **2 weeks** of the readout. The four weeks start when our agents first receive the new page, because agents can be given an older stored copy for a while ([why](../decisions/2026-12-30-pilot-targets.md)).
 - Name one person who can agree to these terms and one person who owns publishing.
 
 ### How each fix is judged (written down before you publish)

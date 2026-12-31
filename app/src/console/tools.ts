@@ -17,7 +17,7 @@ import { runDetails, runDetailsText } from "../engine/runDetails.js";
 import { RUBRIC_VERSION, scoreRun } from "../engine/scorer.js";
 import { readStrengths, strengthsOf, summarizeStrengths } from "../engine/strengths.js";
 import { summarizeConsoleCosts, summarizeCosts, summarizeStage1 } from "../engine/summary.js";
-import { readTrust, trustReadOf, trustTestResults } from "../engine/trustRead.js";
+import { readTrust, rolloutTrustCounts, trustReadOf, trustTestResults } from "../engine/trustRead.js";
 import type { WhatIf } from "../engine/whatif.js";
 import { canonicalJson } from "../engine/canonical.js";
 import type { PromptVariant, RunRecord, Stage } from "../engine/types.js";
@@ -95,6 +95,65 @@ async function trustTestRuns(store: Store, whatIfs: WhatIf[], batchIds: string[]
   return { whatIf, runs, batches: [...picked.keys()] };
 }
 
+/**
+ * Ordinary rollout plans to read with a test page's reviewer questions: every full stage 3 run of
+ * one brief queued before a date, never a hand-picked list. Simulated runs are left out.
+ */
+async function rolloutPlans(store: Store, whatIfs: WhatIf[], opts: { test_page: string; brief_hash: string; queued_before: string }): Promise<{ whatIf: WhatIf; runs: RunRecord[]; scope: Record<string, unknown> } | { error: string }> {
+  const whatIf = whatIfs.find((w) => w.id === opts.test_page);
+  if (!whatIf) return { error: `There is no test page ${opts.test_page}. Set up: ${whatIfs.map((w) => w.id).join(", ") || "none"}.` };
+  if (Number.isNaN(Date.parse(opts.queued_before))) return { error: `${opts.queued_before} is not a date. Use YYYY-MM-DD.` };
+  const until = new Date(opts.queued_before).toISOString();
+  const want = opts.brief_hash.trim().toLowerCase();
+  const runs = (await store.listRuns({ vendorId: whatIf.vendorId, stage: 3 })).filter((r) => !r.input.simulated && r.purpose === "full" && r.queuedAt < until && r.briefHash.toLowerCase().startsWith(want));
+  const briefs = [...new Set(runs.map((r) => r.briefHash))];
+  if (!briefs.length) return { error: `No full rollout runs for ${whatIf.vendorId} on a brief starting ${opts.brief_hash} before ${opts.queued_before}.` };
+  if (briefs.length > 1) return { error: `${opts.brief_hash} matches ${briefs.length} briefs: ${briefs.join(", ")}. Give more of the hash.` };
+  const completed = runs.filter((r) => r.status === "completed");
+  const tally = (rs: RunRecord[], key: (r: RunRecord) => string) => Object.fromEntries([...new Set(rs.map(key))].map((k) => [k, rs.filter((r) => key(r) === k).length]));
+  const setups = new Set(completed.map((r) => canonicalJson(r.lane))).size;
+  const scope = {
+    testPage: whatIf.id, vendor: whatIf.vendorId, briefHash: briefs[0], queuedBefore: until,
+    byStatus: tally(runs, (r) => r.status),
+    completedByBatch: tally(completed, (r) => r.batchId ?? "none"),
+    completedByLaneAndModel: tally(completed, (r) => `${r.lane.lane}, ${r.servedModel ?? r.lane.model}`),
+    ...(setups > 1 ? { warning: `The completed runs used ${setups} different lane setups. Say so before using them as one starting point.` } : {}),
+  };
+  return { whatIf, runs, scope };
+}
+
+/** Reads every finished plan that hasn't been read yet, up to the budget. Never changes a run. */
+async function scoreTrustPlans(ctx: ToolContext, whatIf: WhatIf, runs: RunRecord[], budgetUsd: number): Promise<{ read: number; alreadyRead: number; remaining: number; errors: string[]; spentUsd: number; budgetUsd: number } | { error: string }> {
+  const { store } = ctx;
+  const vendor = await store.getVendor(whatIf.vendorId);
+  if (!vendor) return { error: `No vendor ${whatIf.vendorId}.` };
+  const done = runs.filter((r) => r.status === "completed" && r.finalText);
+  const scores = new Map((await store.listScores(done.map((r) => r.id))).map((s) => [s.runId, s]));
+  const todo = done.filter((r) => !trustReadOf(scores.get(r.id)));
+  let spent = done.reduce((n, r) => n + (trustReadOf(scores.get(r.id))?.cost.usd ?? 0), 0);
+  let ok = 0;
+  let next = 0;
+  const errors: string[] = [];
+  const worker = async () => {
+    while (next < todo.length && spent < budgetUsd) {
+      const r = todo[next++];
+      try {
+        const trustRead = await readTrust(r, vendor, whatIf, ctx.scorerClient);
+        spent += trustRead.cost.usd;
+        const [current] = await store.listScores([r.id]);
+        await store.saveScore(current
+          ? { ...current, score: { ...current.score, trustRead } }
+          : { runId: r.id, scorer: { model: trustRead.model, rubricVersion: trustRead.version, cost: trustRead.cost }, score: { trustRead }, scoredAt: trustRead.scoredAt });
+        ok++;
+      } catch (e) {
+        errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(5, todo.length) }, worker));
+  return { read: ok, alreadyRead: done.length - todo.length, remaining: todo.length - ok, errors, spentUsd: Math.round(spent * 1e4) / 1e4, budgetUsd };
+}
+
 /** A vendor's runs, or every vendor's when no vendor is given. */
 async function runsFor(store: Store, vendorId?: string, stage?: number) {
   const ids = vendorId ? [vendorId] : (await store.listVendors()).map((v) => v.id);
@@ -119,6 +178,12 @@ async function meanRunCost(store: Store, vendorId: string, stage: number, purpos
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const json = (v: unknown) => JSON.stringify(v, null, 2);
+
+const RolloutPlans = z.object({
+  test_page: z.string().describe("The folder under whatif/ that holds the vendor's reviewer questions and published facts, such as algolia-trust-page."),
+  brief_hash: z.string().min(6).describe("The rollout brief's hash, or its first characters (at least 6)."),
+  queued_before: z.string().describe("Only runs queued before this date (YYYY-MM-DD, UTC). For a starting point, a date before the vendor publishes."),
+});
 
 const RepeatConfirmed = z.boolean().optional().describe(
   "Only true when an earlier call was refused as a repeat, you told the operator which batch it repeats, and their latest message says to start another anyway.",
@@ -609,33 +674,8 @@ export function consoleTools(ctx: ToolContext) {
         const picked = await trustTestRuns(store, ctx.whatIfs ?? [], batch_ids);
         if ("error" in picked) return picked.error;
         const { whatIf } = picked;
-        const vendor = await store.getVendor(whatIf.vendorId);
-        if (!vendor) return `No vendor ${whatIf.vendorId}.`;
-        const done = picked.runs.filter((r) => r.status === "completed" && r.finalText);
-        const scores = new Map((await store.listScores(done.map((r) => r.id))).map((s) => [s.runId, s]));
-        const todo = done.filter((r) => !trustReadOf(scores.get(r.id)));
-        let spent = done.reduce((n, r) => n + (trustReadOf(scores.get(r.id))?.cost.usd ?? 0), 0);
-        let ok = 0;
-        let next = 0;
-        const errors: string[] = [];
-        const worker = async () => {
-          while (next < todo.length && spent < budget_usd) {
-            const r = todo[next++];
-            try {
-              const trustRead = await readTrust(r, vendor, whatIf, ctx.scorerClient);
-              spent += trustRead.cost.usd;
-              const [current] = await store.listScores([r.id]);
-              await store.saveScore(current
-                ? { ...current, score: { ...current.score, trustRead } }
-                : { runId: r.id, scorer: { model: trustRead.model, rubricVersion: trustRead.version, cost: trustRead.cost }, score: { trustRead }, scoredAt: trustRead.scoredAt });
-              ok++;
-            } catch (e) {
-              errors.push(`${r.id}: ${e instanceof Error ? e.message : String(e)}`);
-            }
-          }
-        };
-        await Promise.all(Array.from({ length: Math.min(5, todo.length) }, worker));
-        return json({ batches: picked.batches, read: ok, alreadyRead: done.length - todo.length, remaining: todo.length - ok, errors, spentUsd: Math.round(spent * 1e4) / 1e4, budgetUsd: budget_usd });
+        const out = await scoreTrustPlans(ctx, whatIf, picked.runs, budget_usd);
+        return "error" in out ? out.error : json({ batches: picked.batches, ...out });
       },
     }),
 
@@ -648,6 +688,29 @@ export function consoleTools(ctx: ToolContext) {
         if ("error" in picked) return picked.error;
         const { whatIf } = picked;
         return json({ whatIf: whatIf.id, vendor: whatIf.vendorId, batches: picked.batches, ...trustTestResults(picked.runs, await store.listScores(picked.runs.map((r) => r.id)), whatIf) });
+      },
+    }),
+
+    betaZodTool({
+      name: "score_rollout_trust",
+      description: "Score ordinary rollout (stage 3) plans on the same reviewer questions as the simulated trust page test, to get the count before (or after) a vendor publishes. Takes every full run of one brief queued before a date, never a chosen list. It starts no runs and never changes a run. It calls the API and costs money (about $0.09 a plan): say how many plans it will read (rollout_trust_results shows this for free) and the budget, and get a clear yes in the operator's latest message first. Plans already read are skipped. Then use rollout_trust_results.",
+      inputSchema: RolloutPlans.extend({ budget_usd: z.number().positive().describe("Stop sending once reading these plans, earlier calls included, has cost this much.") }),
+      run: async ({ budget_usd, ...which }) => {
+        const picked = await rolloutPlans(store, ctx.whatIfs ?? [], which);
+        if ("error" in picked) return picked.error;
+        const out = await scoreTrustPlans(ctx, picked.whatIf, picked.runs, budget_usd);
+        return "error" in out ? out.error : json({ ...picked.scope, ...out });
+      },
+    }),
+
+    betaZodTool({
+      name: "rollout_trust_results",
+      description: "Free. How many reviewer questions ordinary rollout plans answer with a link to the vendor's own site, and with or without a link: overall, by buyer situation and by question, plus any wrong claims. Also shows which batches, statuses, lanes and models the plans come from, so use it before score_rollout_trust to see how many plans there are. These plans are not simulated. Never compare them with the simulated test's numbers: that test opened pages with a different reader.",
+      inputSchema: RolloutPlans,
+      run: async (which) => {
+        const picked = await rolloutPlans(store, ctx.whatIfs ?? [], which);
+        if ("error" in picked) return picked.error;
+        return json({ ...picked.scope, ...rolloutTrustCounts(picked.runs, await store.listScores(picked.runs.map((r) => r.id)), picked.whatIf) });
       },
     }),
 

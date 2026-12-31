@@ -182,3 +182,42 @@ export function trustTestResults(runs: RunRecord[], scores: RunScore[], whatIf: 
       : "no clear change",
   };
 }
+
+/**
+ * How ordinary rollout plans (no draft page served) answer the same reviewer questions, read the
+ * same way as the simulated test. This is the "before" count for a pilot (or, later, the "after").
+ * Only linked answers count; answers without a link are reported beside them.
+ */
+export function rolloutTrustCounts(runs: RunRecord[], scores: RunScore[], whatIf: WhatIf) {
+  const byId = new Map(scores.map((s) => [s.runId, s]));
+  const completed = runs.filter((r) => r.status === "completed" && r.finalText);
+  const read = completed.flatMap((run) => {
+    const t = trustReadOf(byId.get(run.id));
+    return t && t.whatIf === whatIf.id ? [{ run, items: t.items }] : [];
+  });
+  const answered = (i: TrustItem) => i.status === "answered" && i.quoteFound && i.check !== "contradicts";
+  const count = (x: (typeof read)[number], ok: (i: TrustItem) => boolean) => x.items.filter(ok).length;
+  const mean = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 100) / 100 : null);
+  const summary = (xs: typeof read) => ({
+    plans: xs.length,
+    meanAnsweredWithLink: mean(xs.map((x) => count(x, (i) => i.counts))),
+    meanAnsweredWithOrWithoutLink: mean(xs.map((x) => count(x, answered))),
+    perPlanWithLink: xs.map((x) => count(x, (i) => i.counts)).sort((a, b) => a - b),
+  });
+  const wrongClaims = read.flatMap((x) => x.items.filter((i) => i.check === "contradicts" && i.quoteFound).map((i) => ({ runId: x.run.id, question: i.question, quote: i.quote, why: i.why })));
+  const queued = runs.map((r) => r.queuedAt).sort();
+  return {
+    simulated: false,
+    measure: `Of ${whatIf.questions.length} reviewer questions, how many a plan answers with a link to ${whatIf.vendorSite} and without contradicting what it publishes.`,
+    runs: { total: runs.length, completed: completed.length, scored: read.length, firstQueued: queued[0] ?? null, lastQueued: queued.at(-1) ?? null },
+    complete: completed.length > 0 && read.length === completed.length,
+    ...summary(read),
+    plansWithAWrongClaim: new Set(wrongClaims.map((c) => c.runId)).size,
+    wrongClaims,
+    bySituation: [...new Set(read.map((x) => situationOf(x.run)))].sort().map((s) => ({ situation: s, ...summary(read.filter((x) => situationOf(x.run) === s)) })),
+    byQuestion: whatIf.questions.map((q) => {
+      const plans = (ok: (i: TrustItem) => boolean) => read.filter((x) => x.items.some((i) => i.question === q.id && ok(i))).length;
+      return { question: q.id, ask: q.ask, withLink: plans((i) => i.counts), withOrWithoutLink: plans(answered) };
+    }),
+  };
+}
