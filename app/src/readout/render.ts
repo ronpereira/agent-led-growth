@@ -222,6 +222,17 @@ function testTable(r: Readout, steps: StepId[], kind: "choice" | "rollout", fixS
   }).join("")}</tbody></table>`;
 }
 
+/** What agents meant when they passed on the vendor, by buyer situation. */
+function losses(r: Readout) {
+  const l = r.decision?.losses;
+  if (!l) return "";
+  return `<h3>${esc(l.title)}</h3>
+  <p>${esc(l.lead)}</p>
+  <table class="losses"><thead><tr><th>Buyer situation</th><th>Passed on ${esc(r.vendorName)}</th><th>Chose instead</th><th>What agents meant</th></tr></thead><tbody>${l.rows.map((x) => `<tr><th scope="row">${esc(x.situation)}</th><td>${frac(x.passed)}</td><td>${esc(x.chose)}</td><td>${esc(x.meaning)}</td></tr>`).join("")}</tbody></table>
+  ${l.points.length ? `<ul>${l.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+  <p class="muted small">${esc(l.note)}</p>`;
+}
+
 /** The agents' own reasons for choosing the vendor. Shown with the evidence, labelled as what agents said, not what we observed. */
 function strengths(r: Readout) {
   const s = r.decision?.strengths;
@@ -264,6 +275,7 @@ function evidence(r: Readout, n: number) {
   ${testTable(r, CHOICE_STEPS, "choice", fixSteps)}
   ${CHOICE_STEPS.some((x) => r.intervals[x]) ? `<p class="muted small">The likely range is the 95% margin of error: where the true rate most likely sits, given this many runs.</p>` : ""}
   <p class="muted small">${esc(r.cycleSource.note)}</p>
+  ${losses(r)}
   <h3>Can the agent roll ${v} out?</h3>
   ${r.tests ? `<p class="muted small">The rollout test: ${r.tests.rolloutPlans} plans, ${v} named.</p>` : ""}
   ${testTable(r, ROLLOUT_STEPS, "rollout", fixSteps)}

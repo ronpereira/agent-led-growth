@@ -132,7 +132,46 @@
       "Other sites fill in what Algolia doesn't state. The first run put Elevate at around $50,000 a year, citing a blog by AddSearch, another search vendor.",
       "Meaning-based search being on Elevate only is a real gap, not a misreading."
     ],
-    "limits": "We record every search, every page read and the full answer, but not the agent's private reasoning between searches. The reasons are the ones it gave."
+    "limits": "We record every search, every page read and the full answer, but not the agent's private reasoning between searches. The reasons are the ones it gave.",
+    "losses": {
+      "title": "Why agents say Algolia costs too much",
+      "lead": "All 57 runs that passed on Algolia gave cost as a reason. Agents had Algolia's published rates right. But \"cost\" meant something different in each situation:",
+      "rows": [
+        {
+          "situation": "Search needs fixing",
+          "passed": {
+            "count": 29,
+            "of": 45
+          },
+          "chose": "Doofinder in 27 of 29",
+          "meaning": "The step up to a higher plan. Grow costs about the same as Doofinder. But 26 of the 29 said meaning-based search is only on Elevate."
+        },
+        {
+          "situation": "Merchandisers need control",
+          "passed": {
+            "count": 10,
+            "of": 45
+          },
+          "chose": "Searchspring (Athos Commerce) in all 10",
+          "meaning": "An uncertain gap. Agents compared Algolia's published price with a rival's that is mostly their own guess, because it sells by quote."
+        },
+        {
+          "situation": "Shopping assistant",
+          "passed": {
+            "count": 18,
+            "of": 45
+          },
+          "chose": "Typesense Cloud in 17 of 18",
+          "meaning": "A real gap: about $50 to $300 a month, against $245 to $495 on Grow. Typesense charges by server, so the gap grows with traffic."
+        }
+      ],
+      "points": [
+        "Agents have to guess how many searches a store creates. In one answer, the high estimate is typically 2.5 times the low one.",
+        "Algolia's pricing page gives no price for Elevate. 35 of the 57 runs put it at about $50,000 a year, taken from other sites. We'd like Algolia to confirm it.",
+        "A clearer pricing page can help with the search estimate and with which plan includes what. It can't close a real price gap or move a feature to another plan."
+      ],
+      "note": "Counted from the 57 of 135 choice-test runs that passed on Algolia. These are the reasons agents gave, not proven causes. Agents that chose Algolia worked out similar bills and gave more weight to saving the team's time."
+    }
   },
   "baseline": {
     "batchId": "ffe31663-e40e-4906-9502-f8203485d325",
@@ -184,7 +223,7 @@
         "of": 135
       },
       "topReasons": [],
-      "note": "In every buyer situation, cost was the top reason agents gave for dropping Algolia."
+      "note": "In every buyer situation, cost was the top reason agents gave for dropping Algolia. What they meant by cost differs, as the table below shows."
     },
     {
       "step": "trial",
@@ -233,10 +272,6 @@
           "count": 11
         },
         {
-          "reason": "Breach-notification window left open",
-          "count": 9
-        },
-        {
           "reason": "Encryption at rest left open",
           "count": 8
         },
@@ -253,8 +288,12 @@
           "count": 7
         },
         {
-          "reason": "Data processing agreement (DPA) assumed to need signing or legal review",
-          "count": 6
+          "reason": "Breach-notification window left open",
+          "count": 4
+        },
+        {
+          "reason": "Whether a countersigned data processing agreement (DPA) is available left open",
+          "count": 4
         }
       ],
       "source": "Rollout test, 12 plans, 4 per buyer situation, 22 December",
@@ -275,8 +314,8 @@
   ],
   "fixes": {
     "status": "proposed",
-    "heading": "Three fixes Algolia can implement in days",
-    "lead": "These fixes can improve Algolia's standing with agents.",
+    "heading": "Three fixes to what Algolia publishes",
+    "lead": "Each fix targets a problem agents ran into. The pilot tests whether it changes what they answer.",
     "closing": [
       "Where agents are right about a real gap, a page can't fix it. Those are in the advice for leadership.",
       "To implement, Algolia would approve every pricing and security statement before publishing it."
@@ -307,7 +346,7 @@
           "of": 12
         },
         "howOftenLabel": "rollout-test plans that opened the pricing page and got a plan table with no readable checkmarks",
-        "agentReason": "\"The per-plan tick marks didn't come through.\" 9 of the 11 got a short piece of the page, with no search prices either; 2 got the full page. Plans couldn't tell which plan includes Merchandising Studio (when merchandisers need control, 4 of 4) or Agent Studio (for the shopping assistant, 3 of 4).",
+        "agentReason": "\"The per-plan tick marks didn't come through.\" 9 of the 11 got only a short piece of the page, without search prices. 7 of those 9 found the prices on Algolia's plan pages instead. Plans couldn't tell which plan includes Merchandising Studio (when merchandisers need control, 4 of 4) or Agent Studio (for the shopping assistant, 3 of 4).",
         "whatToPublish": "A pricing page an agent can read as plain text, not a slider: how to get from store visits to monthly search requests and what counts as a request, including that one call bundling up to 50 queries bills as one; the rate for each plan; finished monthly totals at about five volumes from 0.5 to 10 million requests; a table of which plan includes Merchandising Studio, Agent Studio and NeuralSearch; the SLA by current plan name; and one consistent answer on AI Synonyms, which the Grow page lists under two plans.",
         "measure": "In the choice test, how far apart agents' monthly estimates for Algolia are for the same store, high end over low end across answers; in the rollout test, \"unclear which plan\" stuck points. Supporting check, not a target: rollout plans that open the pricing page and get no readable plan checkmarks (checked in the page text)",
         "baseline": {
@@ -384,7 +423,7 @@
           "name": "A trust page agents can read",
           "area": "Security and legal review",
           "problem": "The Trust Center gave agents a title and a welcome message, but no security answers, in 10 of 12 plans.",
-          "fix": "Publish one plain-text trust page with the answers Algolia already has.",
+          "fix": "Publish one plain-text trust page with the answers Algolia already has. Who controls the Trust Center's address is to be confirmed.",
           "know": "Agents answer more security questions with a link to Algolia's site."
         },
         "title": "A trust page agents can read",
@@ -396,7 +435,7 @@
           "of": 12
         },
         "howOftenLabel": "rollout-test plans that opened the Trust Center and got only a title and a welcome text",
-        "agentReason": "\"The Trust Center loads with JavaScript, and I got no content from it.\" Plans left open the uptime commitment (SLA) on Grow or Grow Plus (11), the breach-notification window (9), encryption at rest (8), MFA and pen tests (7 each), and whether customer data trains AI models (7). 6 assumed the data processing agreement (DPA) needs signing or legal review, which is wrong.",
+        "agentReason": "\"The Trust Center loads with JavaScript, and I got no content from it.\" Plans left open the uptime commitment (SLA) on Grow or Grow Plus (11), encryption at rest (8), MFA and pen tests (7 each), whether customer data trains AI models (7), and the breach-notification window (4). 4 asked whether a countersigned copy of the data processing agreement (DPA) is available, and 1 listed a DPA signature as a step, which isn't needed.",
         "whatToPublish": "One plain-text trust page that collects answers Algolia already publishes in its Trust Center, a support article, legal terms and a policy page: encryption at rest, model training on customer data and the opt-out, the SOC 2, SOC 3, ISO 27001 and 27017 security audits and how to get the report, and that the DPA applies with the Terms of Service, with nothing to sign. Include the pen-test attestation and the HackerOne program its Trust Center lists, and link the support article on two-factor sign-in (MFA). Add whether Agent Studio is in audit scope.",
         "measure": "Trust questions answered with a link to Algolia's own page. Supporting check, not a target: plans that receive the trust content, checked in the page text",
         "baseline": {
@@ -482,14 +521,14 @@
       "We then checked 12 questions a security reviewer might ask. On average, plans that saw our page answered 5.9 with a link to Algolia's site, against 4.2 for the others. Results were mixed: some questions improved a lot, and others didn't.",
       "This suggests the fix is worth trying. It doesn't show that it would work on Algolia's live site, with other assistants, or that agents would choose Algolia more often. The pilot is how we'd find out."
     ],
-    "smallNote": "24 runs on one Claude model, scored by an AI model. Some scores moved when the same plans were scored twice, and we corrected one fact in our answer key after the first 6. Details are in the appendix.",
+    "smallNote": "24 runs on one Claude model, scored by an AI model. Some scores moved when the same plans were scored twice, and we corrected one fact in our answer key after the first 6. Without those 6 runs, the result misses the rule we set. Details are in the appendix.",
     "details": [
       "Page tested: Proposed trust page for Algolia, for the fix \"A trust page agents can read\". Algolia hasn't published it. In 12 runs, Algolia's Trust Center address returned this page instead of the live one, and the agent wasn't told. All 12 read it. The other 12 runs got the live page. Both sides used the same rollout-test questions.",
-      "An answer counted only if it linked to Algolia's own site and didn't contradict what Algolia publishes. Plans with the page averaged 5.9 of 12, against 4.2 without it. That passes the rule we wrote before the runs (p = 0.02).",
+      "An answer counted only if it linked to Algolia's own site and didn't contradict what Algolia publishes. Plans with the page averaged 5.9 of 12, against 4.2 without it. With all 24 runs, that passes the rule we wrote before the runs (p = 0.02). Without the first 6 it doesn't: 5.6 against 4.0, p = 0.06, from fewer runs than the rule needs.",
       "Counting answers with or without a link, plans with the page answered 10.6 of 12 questions, against 6.3 without it. That count wasn't part of the rule we set.",
       "The biggest gains were on AI training (8 plans against 1), the uptime commitment (11 against 6) and encryption at rest (7 against 3).",
       "Plans for the retailer with a growing catalog gave more answers, but no more with a link. On two-factor sign-in, all 12 plans with the page gave the right answer, but only one linked to its source, so only one counted. Without the page, 5 counted.",
-      "An AI model did the scoring, and some scores moved when we scored the same plans twice. We corrected one fact in our answer key after seeing the first 6 scores, then scored all 24 plans again."
+      "An AI model did the scoring, and some scores moved when we scored the same plans twice. We corrected one fact in our answer key after seeing the first 6 scores, then scored all 24 plans again. Read strictly, our rule leaves those 6 out."
     ],
     "without": {
       "count": 12,
@@ -514,10 +553,10 @@
     "right": 6,
     "wrong": 1,
     "stale": 0,
-    "unverifiable": 7,
+    "unverifiable": 8,
     "examples": [
       {
-        "claim": "The DPA needs signing or a countersignature on self-serve plans (4 plans)",
+        "claim": "The DPA needs a signature (1 plan)",
         "finding": "The DPA forms part of the Terms of Service: entering the agreement enters the DPA, with nothing to sign.",
         "verdict": "wrong",
         "group": 1,
@@ -617,7 +656,23 @@
         ]
       },
       {
-        "claim": "No fixed breach-notification window (open in 9)",
+        "claim": "Whether a countersigned DPA is available on self-serve plans (open in 4)",
+        "finding": "Algolia's DPA and GDPR pages say the DPA comes with the agreement. Neither mentions a countersigned copy.",
+        "verdict": "unverifiable",
+        "group": 2,
+        "sources": [
+          {
+            "label": "DPA",
+            "url": "https://www.algolia.com/policies/data-processing-addendum"
+          },
+          {
+            "label": "GDPR article",
+            "url": "https://support.algolia.com/hc/en-us/articles/4406981943569"
+          }
+        ]
+      },
+      {
+        "claim": "No fixed breach-notification window (reported in 7, left open in 4)",
         "finding": "The DPA says \"without undue delay\" and the security measures say \"promptly\". No hours are given.",
         "verdict": "right",
         "group": 4,
@@ -701,7 +756,7 @@
         "title": "Publish a fixed breach-notification window",
         "step": "approve",
         "owner": "Security and legal",
-        "evidence": "9 of 12 plans left the window open. The DPA says \"without undue delay\" and the security measures say \"promptly\", with no hours.",
+        "evidence": "7 of 12 plans reported that there is no fixed window, and 4 left it open. The DPA says \"without undue delay\" and the security measures say \"promptly\", with no hours.",
         "suggestion": "Whether to commit to a stated number of hours, as reviewers expect."
       },
       {
@@ -715,7 +770,7 @@
         "title": "Meaning-based search outside Elevate",
         "step": "trial",
         "owner": "Pricing and product",
-        "evidence": "All 12 plans say NeuralSearch is Elevate only, through sales, and 7 of 10 choice-test runs that dropped Algolia said the same. The plan pages agree.",
+        "evidence": "All 12 plans say NeuralSearch is Elevate only, through sales, and so did 26 of the 29 choice-test runs that passed on Algolia when the search needed fixing. The plan pages agree.",
         "suggestion": "Whether a self-serve way to try meaning-based search would keep mid-market buyers."
       },
       {

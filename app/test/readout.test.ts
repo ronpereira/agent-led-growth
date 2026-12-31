@@ -32,7 +32,7 @@ test("the readout follows the approved demo order, and the pilot is last", async
   assert.doesNotMatch(html, /Not run yet/);
   assert.match(html, /A simulated test of one fix/);
   // The fixes section is a three-row summary; the cards are in an appendix.
-  assert.match(html, /Three fixes Algolia can implement in days/);
+  assert.match(html, /Three fixes to what Algolia publishes/);
   assert.match(html, /How we'll know it worked/);
   assert.ok(html.indexOf('id="fix-details"') > html.indexOf('id="pilot"'));
   assert.match(html, /An early sign, not proof/);
@@ -195,4 +195,14 @@ test("Algolia readout explains real agent traffic to the pricing page in the app
   assert.match(html, /Claude-User, ChatGPT-User/);
   assert.match(html, /href="#agent-traffic"/);
   assert.doesNotMatch(html.slice(html.indexOf('id="agent-traffic"')).split("</div>")[0], /\byou\b/i);
+});
+
+test("why agents passed on the vendor is shown by situation, and must add up to the runs that dropped it", async () => {
+  const f = (await loadReadoutFile(DIR, "algolia-2027-01-08"))!;
+  const html = renderReadout(await buildReadout(f));
+  assert.match(html, /Why agents say Algolia costs too much/);
+  assert.ok(html.indexOf("Why agents say Algolia costs too much") < html.indexOf("Can the agent roll"));
+  const rows = f.decision!.losses!.rows.map((x, i) => (i ? x : { ...x, passed: { ...x.passed, count: x.passed.count + 1 } }));
+  const bad = await buildReadout({ ...f, decision: { ...f.decision!, losses: { ...f.decision!.losses!, rows } } });
+  assert.ok(checkReadout(bad).some((x) => x.includes("add up to 58")));
 });

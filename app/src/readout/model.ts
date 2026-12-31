@@ -116,6 +116,16 @@ const Decision = z.object({
       note: z.string(),
     })
     .optional(),
+  /** Why agents passed on the vendor, situation by situation, when one word such as "cost" covers different things. Shown under the choice test. */
+  losses: z
+    .object({
+      title: z.string(),
+      lead: z.string(),
+      rows: z.array(z.object({ situation: z.string(), passed: Count, chose: z.string(), meaning: z.string() })).min(1),
+      points: z.array(z.string()).default([]),
+      note: z.string().describe("Must say these are stated reasons, not proven causes."),
+    })
+    .optional(),
   takeaways: z.array(z.string()),
   limits: z.string().describe("What the record can't show."),
 });
@@ -343,7 +353,10 @@ export function checkReadout(r: ReadoutFile): string[] {
     if ((c.step === "operate" || c.step === "renew") && c.status !== "stated-plan") out.push(`Step ${STEP_INFO[c.step].n} is a stated plan for this demo, not a measurement.`);
   }
   if (r.decision) {
-    const { path: steps, comparison, strengths } = r.decision;
+    const { path: steps, comparison, strengths, losses } = r.decision;
+    const passed = losses?.rows.reduce((n, x) => n + x.passed.count, 0);
+    const dropped = r.cycle.find((c) => c.step === "evaluate")?.drops?.count;
+    if (passed !== undefined && dropped !== undefined && passed !== dropped) out.push(`The runs that passed on the vendor add up to ${passed} by situation, but ${dropped} in the choice test.`);
     for (const x of strengths?.items ?? []) if (x.runs > strengths!.of) out.push(`The strength "${x.label}" counts more runs than chose the vendor.`);
     for (const row of comparison.rows) if (row.cells.length !== comparison.runs.length) out.push(`The run comparison row "${row.label}" needs one entry per run.`);
     for (const f of r.fixes.items) if (f.pathStep && f.pathStep > steps.length) out.push(`Fix "${f.title}" points to a step that isn't on the agent's path.`);
