@@ -8,7 +8,7 @@ Agents are now part of the buying team on every surface. Here is how they see Al
 
 ## What changed in this revision
 
-- **The product is the optimizations, not the assessment.** The demo leads with three to five optimizations, each a page Algolia could publish, and the evidence is there to justify each one. Two different tests are involved, and they shouldn't be confused:
+- **The product is the optimizations, not the assessment.** The demo leads with three to five optimizations, each a change Algolia could make (information it publishes, a tool for agents such as a skill or code sample, or access), and the evidence is there to justify each one. Two different tests are involved, and they shouldn't be confused:
   - **Before the call, one page on its own (simulated).** The what-if test swaps one draft page in for one live page and shows whether that single change moves selection.
   - **After the call, all the pages together (the pilot).** Algolia publishes all three to five, and the re-run measures their combined effect on how often agents choose Algolia. The pilot result is for the set, not for each page. The report also splits runs by which new pages the agent actually read, which gives a rough sense of each page's part, but not a clean per-page result.
 - **Several surfaces.** Buyers and their agents use ChatGPT, Codex, Gemini, Copilot and Claude. The demo states the plan for covering them; it runs on Claude only (Ron, 2026-12-19).
