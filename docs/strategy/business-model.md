@@ -127,7 +127,7 @@ The ledger is the same data as the fix library and the proven-lifts north star (
 
 ## Standard briefs and custom brief panels (Ron's idea, 2026-12-20)
 
-**Standard briefs are simple and best effort.** The first runs use short, general briefs we write from public sources. We say plainly that we are not experts in the vendor's domain. Later runs use briefs the vendor has validated (Ron, 2026-12-20). Validation checks realism only: the vendor can't add requirements, and a changed brief starts a new baseline. Standard briefs are the same for every vendor in a category, so results can be compared across vendors, and they are the only briefs the blind baseline, the pilot targets and proven lifts are measured on.
+**Standard briefs are simple and best effort.** The first runs use short, general briefs we write from public sources. We say plainly that we are not experts in the vendor's domain. New briefs from 31 December 2026 are written as an experienced buyer would write them ([decision](../decisions/2026-12-31-cases-from-domain-experience.md)). Later runs use briefs the vendor has validated (Ron, 2026-12-20). Validation checks realism only: the vendor can't add requirements, and a changed brief starts a new baseline. Standard briefs are the same for every vendor in a category, so results can be compared across vendors, and they are the only briefs the blind baseline, the pilot targets and proven lifts are measured on.
 
 **Custom brief panels are a paid tier.** The vendor helps shape extra briefs and variants for the buyers it cares about: segments, loads, existing stacks, compliance needs, and wording from real RFPs or lost deals. This belongs in the program, as "Program Plus", not in the free pilot.
 
