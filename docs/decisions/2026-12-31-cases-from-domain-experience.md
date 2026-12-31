@@ -15,6 +15,6 @@ Write every new case, for every vendor, as if by someone with experience in that
 ## Consequences
 
 - Nothing is rerun now, and existing case files stay as they are. The pilot baseline has to be rerun word for word to be a fair comparison, so changing it would mean a new baseline.
-- Findings from the current requests should say that the requests were short and simple. Part of the spread in cost estimates may come from that.
+- Findings from the current requests should say that they were not written with domain experience. Being short is not the problem: a short request can still carry what an expert would know. Part of the spread in cost estimates may come from the missing search volume.
 - Whether an experienced buyer's request narrows the spread hasn't been tested.
 - Someone who knows the field should check a new case where we don't. That step stays manual for each vendor.
