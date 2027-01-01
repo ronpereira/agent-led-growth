@@ -14,6 +14,6 @@ The offering was re-checked against every vendor tested so far. Some were known 
 
 ## Consequences
 
-- A readout still reports when an agent leaves the vendor out. This follows from leaving "finds" out of the line; the boundary in the next point is Claude's wording of it.
-- Fixes cover what an agent needs to judge fit, such as the systems a vendor works with, its connectors and its listings. Content, press and rankings meant to raise mentions are out of scope.
+- A readout still reports when an agent leaves the vendor out.
+- Fixes cover only what an agent needs to judge fit, such as the systems a vendor works with, its connectors and its listings. Content, press and rankings meant to raise mentions are out of scope. This boundary is how Claude worded it from the decision, for Ron to correct.
 - "We make sure" is a statement of what we work on. No fix has been shown to work live yet, and vendor materials must keep saying so.
