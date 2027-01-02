@@ -96,7 +96,15 @@ The pilot baseline is `outdoor-gear-search/v1/experiments/pilot-baseline.json`: 
 
 `/api/batches/<batch id>/pages?match=<part of an address>` downloads the page text a batch's agents received from matching addresses, with each run's answer, to check by hand what came back. A fetch marked as read can still have returned an empty page. Repeat `match` for more addresses. Free.
 
+## Readout written as a document
+
+A readout can be one page of words in `readouts/<slug>.html`. Algolia's is one (`algolia-2027-01-08`). It opens at `/readout/<slug>/`, fits a phone, and has an "Export to PDF" button. It has no pilot page and no data address, and nothing in it is counted live.
+
+To add one for another vendor, agree the words in a document first, export it as HTML, and save the part from the title down, with no styling or scripts. Draw a bar chart as in Algolia's file, because charts don't come through the export. The file doesn't follow later edits to the document, so change both. Tests check that it names the vendor instead of "you" and holds no links to our own systems.
+
 ## Readout and pilot offer screen
+
+This is the older layout, built from a data file. Only the invented layout sample uses it in the app.
 
 The view shown to a vendor's leadership on the call, in the order set by [`docs/strategy/demo-must-prove.md`](../docs/strategy/demo-must-prove.md): the frame, the fixes placed on the eight-step cycle, the proof (one fix tested with and without, labelled simulated, with how many runs read the page), the evidence across the whole cycle with the belief audit, advice for leadership, and the pilot offer last (option C from [`pilot-offer.md`](../docs/strategy/pilot-offer.md): proven lifts fix by fix, one proven fix is a pass, plus the standing ledger).
 

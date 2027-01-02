@@ -247,6 +247,27 @@ export async function listReadouts(dir: string): Promise<string[]> {
   }
 }
 
+/**
+ * A readout written as a document: `readouts/<slug>.html` holds its words, as HTML exported from the approved
+ * document. It has no pilot page and no data address. Only we write these files, so they are shown as they are.
+ */
+export async function listReadoutPages(dir: string): Promise<string[]> {
+  try {
+    return (await readdir(dir)).filter((f) => f.endsWith(".html")).map((f) => f.slice(0, -5)).sort();
+  } catch {
+    return [];
+  }
+}
+
+export async function loadReadoutPage(dir: string, slug: string): Promise<string | null> {
+  if (!/^[a-z0-9-]+$/.test(slug)) return null;
+  try {
+    return await readFile(path.join(dir, `${slug}.html`), "utf8");
+  } catch {
+    return null;
+  }
+}
+
 export async function loadReadoutFile(dir: string, slug: string): Promise<ReadoutFile | null> {
   if (!/^[a-z0-9-]+$/.test(slug)) return null;
   let raw: string;
