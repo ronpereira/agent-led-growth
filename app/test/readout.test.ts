@@ -1,18 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { baselineSteps, buildReadout, checkReadout, listReadouts, loadReadoutFile, type ReadoutFile } from "../src/readout/model.ts";
-import { renderPilot, renderReadout } from "../src/readout/render.ts";
+import { baselineSteps, buildReadout, checkReadout, listReadoutPages, listReadouts, loadReadoutFile, loadReadoutPage, type ReadoutFile } from "../src/readout/model.ts";
+import { renderIndex, renderPage, renderPilot, renderReadout } from "../src/readout/render.ts";
 import type { RunRecord } from "../src/engine/types.ts";
 import type { RunScore, Store } from "../src/store/store.ts";
 
 const DIR = path.join(import.meta.dirname, "..", "readouts");
+/** The December Algolia readout, replaced in the app on 2 January 2027. Kept only to test the data-file layout. */
+const OLD = path.join(import.meta.dirname, "fixtures", "readouts");
+
+const dataFiles = async () =>
+  (await Promise.all([DIR, OLD].map(async (dir) => (await listReadouts(dir)).map((s) => [dir, s] as const)))).flat();
 
 test("every readout file parses and passes the demo checks", async () => {
-  const slugs = await listReadouts(DIR);
-  assert.ok(slugs.includes("algolia-2027-01-08"));
-  for (const s of slugs) {
-    const f = await loadReadoutFile(DIR, s);
+  for (const [dir, s] of await dataFiles()) {
+    const f = await loadReadoutFile(dir, s);
     assert.ok(f, s);
     assert.deepEqual(checkReadout(f!), [], s);
   }
@@ -23,7 +26,7 @@ test("slugs can't reach outside the readouts folder", async () => {
 });
 
 test("the readout follows the approved demo order, and the pilot is last", async () => {
-  const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
+  const r = await buildReadout((await loadReadoutFile(OLD, "algolia-december"))!);
   const html = renderReadout(r);
   const order = ["id=\"frame\"", "id=\"decision\"", "id=\"evidence\"", "id=\"fixes\"", "id=\"proof\"", "id=\"advice\"", "id=\"pilot\"", "id=\"appendix\""].map((x) => html.indexOf(x));
   assert.ok(order.every((x) => x > 0));
@@ -45,7 +48,7 @@ test("the readout follows the approved demo order, and the pilot is last", async
 });
 
 test("how an agent decides: both runs side by side, fixes point to the path, and it is optional", async () => {
-  const f = (await loadReadoutFile(DIR, "algolia-2027-01-08"))!;
+  const f = (await loadReadoutFile(OLD, "algolia-december"))!;
   const html = renderReadout(await buildReadout(f));
   for (const x of f.decision!.comparison.runs) assert.ok(html.includes(x.chose) && !html.includes(x.runId.slice(0, 8)));
   assert.ok(!html.includes("Where it acts on the agent's path"));
@@ -101,7 +104,7 @@ test("pilot screen states option C: one proven fix is a pass, fee, standing ledg
 });
 
 test("text from a readout file is escaped", async () => {
-  const f = (await loadReadoutFile(DIR, "algolia-2027-01-08"))!;
+  const f = (await loadReadoutFile(OLD, "algolia-december"))!;
   const r = await buildReadout({ ...f, title: "<script>x</script>" });
   assert.ok(!renderReadout(r).includes("<script>x</script>"));
 });
@@ -126,7 +129,7 @@ test("steps 1 to 3 come from the baseline batch only", () => {
 });
 
 test("live numbers replace the snapshot when the store has the batch, and the snapshot stays if it fails", async () => {
-  const f = (await loadReadoutFile(DIR, "algolia-2027-01-08"))!;
+  const f = (await loadReadoutFile(OLD, "algolia-december"))!;
   const batch = f.baseline!.batchId;
   const store = {
     listVendors: async () => [{ id: "v1", name: "Algolia", aliases: [] }],
@@ -144,7 +147,7 @@ test("live numbers replace the snapshot when the store has the batch, and the sn
 });
 
 test("proposed fixes are labelled on the readout and the pilot screen, with the caveats", async () => {
-  const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
+  const r = await buildReadout((await loadReadoutFile(OLD, "algolia-december"))!);
   assert.equal(r.fixes.status, "proposed");
   for (const html of [renderReadout(r), renderPilot(r)]) {
     assert.match(html, /Proposed:/);
@@ -161,8 +164,8 @@ test("proposed fixes are labelled on the readout and the pilot screen, with the 
 const esc = (x: string) => x.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
 
 test("the readout and pilot screen name the vendor instead of saying you (Ron, 28 December)", async () => {
-  for (const slug of await listReadouts(DIR)) {
-    const r = await buildReadout((await loadReadoutFile(DIR, slug))!);
+  for (const [dir, slug] of await dataFiles()) {
+    const r = await buildReadout((await loadReadoutFile(dir, slug))!);
     for (const html of [renderReadout(r), renderPilot(r)]) {
       const text = html
         .replace(/<style>[\s\S]*?<\/style>|<script>[\s\S]*?<\/script>/g, "")
@@ -175,7 +178,7 @@ test("the readout and pilot screen name the vendor instead of saying you (Ron, 2
 });
 
 test("Algolia pilot says what the monthly fee buys and the first 12 months, both pages", async () => {
-  const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
+  const r = await buildReadout((await loadReadoutFile(OLD, "algolia-december"))!);
   for (const html of [renderPilot(r), renderReadout(r)]) {
     assert.match(html, /What \$6,000 a month buys/);
     assert.match(html, /The first 12 months/);
@@ -186,7 +189,7 @@ test("Algolia pilot says what the monthly fee buys and the first 12 months, both
 });
 
 test("Algolia readout explains real agent traffic to the pricing page in the appendix", async () => {
-  const r = await buildReadout((await loadReadoutFile(DIR, "algolia-2027-01-08"))!);
+  const r = await buildReadout((await loadReadoutFile(OLD, "algolia-december"))!);
   const html = renderReadout(r);
   assert.match(html, /id="agent-traffic"/);
   assert.match(html, /How much agent traffic reaches Algolia(&#39;|'|&#x27;)s pricing page/);
@@ -195,4 +198,35 @@ test("Algolia readout explains real agent traffic to the pricing page in the app
   assert.match(html, /Claude-User, ChatGPT-User/);
   assert.match(html, /href="#agent-traffic"/);
   assert.doesNotMatch(html.slice(html.indexOf('id="agent-traffic"')).split("</div>")[0], /\byou\b/i);
+});
+
+test("the Algolia readout in the app is the new one, with nothing that was set aside", async () => {
+  assert.ok((await listReadoutPages(DIR)).includes("algolia-2027-01-08"));
+  assert.equal(await loadReadoutFile(DIR, "algolia-2027-01-08"), null);
+  const html = renderPage((await loadReadoutPage(DIR, "algolia-2027-01-08"))!);
+  assert.match(html, /<title>Can an AI agent do its job with Algolia\?<\/title>/);
+  assert.match(html, /No fix has been shown to work yet\./);
+  assert.doesNotMatch(html, /6,000|50,000|pilot|a month buys/i);
+});
+
+test("readouts written as a document are safe to share", async () => {
+  const pages = await listReadoutPages(DIR);
+  const data = await listReadouts(DIR);
+  for (const slug of pages) {
+    assert.ok(!data.includes(slug), `${slug} has both a document and a data file`);
+    const html = (await loadReadoutPage(DIR, slug))!;
+    assert.match(html, /^<h1>/, slug);
+    assert.doesNotMatch(html, /<(script|iframe|img|link)|claude\.ai|railway|github\.com|peartree/i, slug);
+    for (const [, url] of html.matchAll(/href="([^"]*)"/g)) assert.match(url, /^https:\/\//, slug);
+    const text = html.replace(/<[^>]+>/g, " ").replace(/“[^”]*”/g, "");
+    assert.doesNotMatch(text, /\byou(r|rs|’ve|’re)?\b/i, slug);
+  }
+  assert.equal(await loadReadoutPage(DIR, "../package"), null);
+});
+
+test("the list links a pilot page only for readouts that have one", () => {
+  const html = renderIndex(["a-page"], ["b-data"]);
+  assert.match(html, /\/readout\/a-page\/"/);
+  assert.doesNotMatch(html, /a-page\/pilot/);
+  assert.match(html, /b-data\/pilot/);
 });
