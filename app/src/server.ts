@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
-import { basicAuth } from "hono/basic-auth";
+import { parseReadoutLogins, signIn } from "./access.js";
 import { chatTurn } from "./console/chat.js";
 import { runsInBatch } from "./console/tools.js";
 import { createClaudeApiLane } from "./engine/lanes/claudeApi.js";
@@ -60,7 +60,8 @@ if (!password && deployed) {
   throw new Error("OPERATOR_PASSWORD must be set when deployed.");
 }
 if (password) {
-  app.use("*", basicAuth({ username: process.env.OPERATOR_USER ?? "operator", password }));
+  const operator = { username: process.env.OPERATOR_USER ?? "operator", password };
+  app.use("*", ...signIn(operator, parseReadoutLogins(process.env.READOUT_LOGINS, await listReadouts(readoutsDir), operator)));
 } else {
   console.warn("OPERATOR_PASSWORD is not set: listening on 127.0.0.1 only.");
 }

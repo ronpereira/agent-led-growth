@@ -74,7 +74,17 @@ npm test
    - Watch paths: `/app/**` (so a docs-only merge doesn't redeploy; a redeploy interrupts a running batch, which loses the runs in flight and resumes about 3 minutes later)
 5. Under **Settings, Networking**, generate a domain. Open it, sign in as `operator` with your password.
 
-Optional variables: `RUN_MODEL` (default `claude-opus-5-5`), `CONSOLE_MODEL` (default `claude-opus-5-5`), `RUN_CONCURRENCY` (default 3), `OPERATOR_USER`.
+Optional variables: `RUN_MODEL` (default `claude-opus-5-5`), `CONSOLE_MODEL` (default `claude-opus-5-5`), `RUN_CONCURRENCY` (default 3), `OPERATOR_USER`, `READOUT_LOGINS` (below).
+
+### Give a vendor its own login
+
+The operator login opens the console and every vendor's results, so never share it. To let a vendor open its readout, set `READOUT_LOGINS` under **Variables** to `<readout slug>=<password>`, with commas or new lines between vendors:
+
+```
+algolia-2027-01-08=<a password of 16 or more characters, with no commas>
+```
+
+The vendor opens `/readout/<slug>/` and signs in with the slug as the username. That login opens that one page. The console, the data addresses, other readouts and the separate pilot page answer "not found". A mistake in the variable stops the app from starting, so a wrong entry can't open too much. Remove the entry to end the access. Changing the variable restarts the app, which cuts off runs in progress. To check a vendor login yourself, use a private browser window.
 
 ## Experiments (variant screen)
 
@@ -90,7 +100,7 @@ The pilot baseline is `outdoor-gear-search/v1/experiments/pilot-baseline.json`: 
 
 The view shown to a vendor's leadership on the call, in the order set by [`docs/strategy/demo-must-prove.md`](../docs/strategy/demo-must-prove.md): the frame, the fixes placed on the eight-step cycle, the proof (one fix tested with and without, labelled simulated, with how many runs read the page), the evidence across the whole cycle with the belief audit, advice for leadership, and the pilot offer last (option C from [`pilot-offer.md`](../docs/strategy/pilot-offer.md): proven lifts fix by fix, one proven fix is a pass, plus the standing ledger).
 
-- Open `/readout` for the list, `/readout/<slug>/` for a readout, `/readout/<slug>/pilot` for the pilot offer on its own, `/api/readouts/<slug>` for the data. "Export to PDF" prints one section per landscape A4 page.
+- Open `/readout` for the list, `/readout/<slug>/` for a readout, `/readout/<slug>/pilot` for the pilot offer on its own, `/api/readouts/<slug>` for the data. These need the operator login; a vendor's own login opens only `/readout/<slug>/` ([setup](#give-a-vendor-its-own-login)). "Export to PDF" prints one section per landscape A4 page.
 - Content lives in `readouts/<slug>.json`, outside `cases/` so no lane sees a vendor's name. Each part that waits on results has `status: "pending"` and shows what it is waiting on; set it to `"ready"` and fill the fields to drop the results in. Steps 4 to 8 work the same way per step (`measured`, `pending`, `stated-plan`).
 - Steps 1 to 3 are computed live from the frozen baseline batch named in `baseline.batchId` when its scored runs are in the store, and fall back to the numbers in the file.
 - "How an agent decides" (optional `decision` in the file) sits between the frame and the fixes: the agent's path in five steps, real runs of the same request side by side, and what they mean for the vendor. A fix's `pathStep` points to the step it acts on. Copy facts from the run's details page, and say how often the vendor was chosen on that request.
