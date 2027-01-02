@@ -34,7 +34,7 @@ A product manager can ask any assistant "would you recommend us for e-commerce s
 |---|---|---|
 | One surface, usually the one the team uses | Agenting happens in ten classes of surface, and they disagree. On Discovered Labs' own test sites (start a trial, book a call, buy shoes), coding agents passed 86 to 100% of runs while ChatGPT, Gemini and Google AI Mode passed none (small samples). | Section 3. |
 | The question names the vendor | Agents choose before they know who you are. | The thesis guardrail; Ron's prototype never chose Algolia blind. |
-| A made-up prompt | What real buyers put in their briefs decides build or buy: cost of ownership, team, compliance, speed. Leave them out and agents default to building. | Sajid's call; Amplifying found custom or DIY the most common answer in 12 of 20 categories. |
+| A made-up prompt | What real buyers put in their briefs decides build or buy: cost of ownership, team, compliance, speed. Leave them out and agents default to building. | Sajid's call; Amplifying found custom or DIY the most common answer overall (12% of picks), leading in 2 of 20 categories. |
 | One answer | Agents disagree with themselves; you need a distribution. | Armature: the same agent on the same repository disagrees with itself more than a quarter of the time. Our first live run chose Algolia; the prototype never did. |
 | Today's model | Choices swing on model updates. | Amplifying: a JavaScript ORM went from Prisma 79% to Drizzle 100% between two Claude models. |
 | "Do you know us?" | Surviving the whole cycle, through cost at load, human gates, approval and renewal. | The prototype dropped the vendor on cost at load and a sales gate, not on discovery. |
