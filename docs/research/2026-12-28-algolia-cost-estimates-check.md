@@ -34,15 +34,15 @@ Sources: [Grow page](https://www.algolia.com/pricing/grow-plan), [Grow Plus page
 
 ## Cause 2: a different volume. Real, but small between wins and losses
 
-Volume is always a guess, and most answers say so. The table shows typical (median) middle estimates, worked out by hand from the ranges, so treat them as approximate.
+Volume is always a guess, and most answers say so. The table shows typical (median) middle estimates, from the [recorded figures for each run](2026-12-28-cost-spread-baseline.md).
 
 | Situation (400,000 visits a month) | Runs that chose Algolia | Runs that did not |
 |---|---|---|
-| A. Fix our search | about 0.8 million requests | about 0.75 million |
+| A. Fix our search | about 0.8 million requests | about 0.7 million |
 | B. Growing catalog | about 4 requests a visit ($2,800 on Grow Plus) | about 5 a visit ($3,500) |
-| C. Shopping assistant | about 0.75 million | about 0.9 million |
+| C. Shopping assistant | about 0.7 million | about 1 million |
 
-- The spread inside a single answer is far wider, usually two to four times from low to high. In B, answers range from 2 to 12 requests a visit.
+- The spread inside a single answer is far wider, usually two to three times from low to high and at most five. In B, answers range from 2 to 12 requests a visit.
 - One call can bundle up to 50 queries and bills as one request, according to the billing article. Only 17 of 135 answers mention bundling.
 
 ## Cause 3: a real price gap. Yes, but it differs by rival
@@ -64,7 +64,7 @@ Those answers (batch 904eb425) are not in the saved file, so they were not check
 ## What it means for the pricing fix
 
 - **Don't present it as correcting a mistake.** There is no mistake to correct. The fix makes cost quicker to find and narrows the volume guess.
-- **Visits to requests is the useful part.** Typical requests per visit from Algolia's own customers, plus typing delay, caching and bundling, would replace a guess that now moves the bill two to four times.
+- **Visits to requests is the useful part.** Typical requests per visit from Algolia's own customers, plus typing delay, caching and bundling, would replace a guess that now moves the bill two to three times.
 - **State the price above 1 million requests.** Several winning B runs already plan to ask for an Elevate quote at about $4,000 a month. A published volume rate would answer that.
 - **Expect little effect in C.** Clearer content does not close a real gap. Value does: what the extra cost saves in developer time.
 - **The larger lever in A is packaging.** Which plan includes AI and meaning-based search is Algolia's decision, not a content change.
