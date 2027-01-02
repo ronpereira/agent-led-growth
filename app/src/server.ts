@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { readFile } from "node:fs/promises";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
-import { basicAuth } from "hono/basic-auth";
+import { parseReadoutLogins, signIn } from "./access.js";
 import { chatTurn } from "./console/chat.js";
 import { runsInBatch } from "./console/tools.js";
 import { createClaudeApiLane } from "./engine/lanes/claudeApi.js";
@@ -16,8 +16,8 @@ import { runDetails, runDetailsText } from "./engine/runDetails.js";
 import { strengthsExport } from "./engine/strengths.js";
 import { summarizeCosts, summarizeStage1 } from "./engine/summary.js";
 import { storeFromEnv } from "./store/fileStore.js";
-import { buildReadout, listReadouts, loadReadoutFile } from "./readout/model.js";
-import { renderIndex, renderPilot, renderReadout } from "./readout/render.js";
+import { buildReadout, listReadoutPages, listReadouts, loadReadoutFile, loadReadoutPage } from "./readout/model.js";
+import { renderIndex, renderPage, renderPilot, renderReadout } from "./readout/render.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, "..");
@@ -60,7 +60,9 @@ if (!password && deployed) {
   throw new Error("OPERATOR_PASSWORD must be set when deployed.");
 }
 if (password) {
-  app.use("*", basicAuth({ username: process.env.OPERATOR_USER ?? "operator", password }));
+  const operator = { username: process.env.OPERATOR_USER ?? "operator", password };
+  const known = [...(await listReadoutPages(readoutsDir)), ...(await listReadouts(readoutsDir))];
+  app.use("*", ...signIn(operator, parseReadoutLogins(process.env.READOUT_LOGINS, known, operator)));
 } else {
   console.warn("OPERATOR_PASSWORD is not set: listening on 127.0.0.1 only.");
 }
@@ -119,13 +121,15 @@ app.get("/api/batches/:batch/pages", async (c) => {
 });
 
 // The readout for a vendor's leadership and its pilot offer screen (docs/strategy/demo-must-prove.md).
-app.get("/readout", async (c) => c.html(renderIndex(await listReadouts(readoutsDir))));
+app.get("/readout", async (c) => c.html(renderIndex(await listReadoutPages(readoutsDir), await listReadouts(readoutsDir))));
 app.get("/readout/:slug", (c) => c.redirect(`/readout/${c.req.param("slug")}/`));
 const readout = async (slug: string) => {
   const file = await loadReadoutFile(readoutsDir, slug);
   return file ? buildReadout(file, store) : null;
 };
 app.get("/readout/:slug/", async (c) => {
+  const page = await loadReadoutPage(readoutsDir, c.req.param("slug"));
+  if (page) return c.html(renderPage(page));
   const r = await readout(c.req.param("slug"));
   return r ? c.html(renderReadout(r)) : c.text("not found", 404);
 });

@@ -1,0 +1,192 @@
+<h1>Can an AI agent do its job with Algolia?</h1>
+<p>December 30, 2026 · Ron Pereira</p>
+<p>Buyers now put an AI agent on the team that picks, plans and rolls out software. We make sure it can do its job with Algolia, and keeps the evaluation moving. We find where the AI agent fails as it works with everything a vendor puts in front of it: information, tools, sign-up and the product itself. Then we propose fixes and measure whether they work.</p>
+<p><strong>For Algolia, the agent does much of the job well.</strong> The AI often chooses Algolia, gets the prices right and finds the developer tools. The AI gets stuck when it can’t find a fact it needs, doesn’t know about a tool or a way in, or reaches a step that needs a person. Then the AI usually hands those questions back to the buyer. Sometimes it gets the answer wrong and recommends a rival.</p>
+<h2>What we asked, and what agents chose</h2>
+<p>We gave an AI agent the kind of request a mid-size online retailer would write. The store sells outdoor gear, with about 4,000 products and 400,000 visits a month. The request never named Algolia. We ran each of three versions 45 times.</p>
+<table>
+<thead>
+<tr class="header">
+<th>What the retailer needs</th>
+<th>Chose Algolia</th>
+<th>Main alternative chosen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fix search that doesn’t understand shoppers</td>
+<td>16 of 45</td>
+<td>Doofinder, 27</td>
+</tr>
+<tr class="even">
+<td>Growing catalog, merchandisers in control</td>
+<td>35 of 45</td>
+<td>Searchspring (Athos Commerce), 10</td>
+</tr>
+<tr class="odd">
+<td>Add a shopping assistant</td>
+<td>27 of 45</td>
+<td>Typesense, 17</td>
+</tr>
+<tr class="even">
+<td><strong>All three</strong></td>
+<td><strong>78 of 135</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>All 135 answers mentioned Algolia, so awareness isn’t the problem. We then told the agent the retailer had picked Algolia and asked for a rollout plan. We read 24 of those plans.</p>
+<h2>Where the agent gets stuck</h2>
+<p>Four of the agent’s jobs showed the same pattern. When Algolia’s facts were easy to read, it mostly got them right. When they were hard to read or missing, it left the question open for someone on the buyer’s team.</p>
+<table>
+<thead>
+<tr class="header">
+<th>The agent’s job</th>
+<th>What it did well</th>
+<th>Where it got stuck</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Evaluate:</strong> pick the right plan</td>
+<td>43 of 45 growing-catalog answers found Merchandising Studio, the feature this buyer needs.</td>
+<td>31 of the 45 couldn’t settle which plan includes it.</td>
+</tr>
+<tr class="even">
+<td><strong>Evaluate:</strong> estimate the monthly cost</td>
+<td>120 answers quoted Algolia’s price per search. We found none that got it wrong.</td>
+<td>It didn’t know how many billed requests to expect. Estimates for the same store ran from $295 to $745 a month.</td>
+</tr>
+<tr class="odd">
+<td><strong>Trial:</strong> start the sign-up</td>
+<td>It found the free plan and listed the steps that need a person.</td>
+<td>Only 2 of 24 plans cited Algolia’s July announcement that agents can start the sign-up.</td>
+</tr>
+<tr class="even">
+<td><strong>Integrate:</strong> find the setup instructions</td>
+<td>All 24 plans found Algolia’s command-line tool and MCP servers. 14 mentioned its agent skills.</td>
+<td>13 of 24 couldn’t open the detailed documentation indexes. The links return “not found”.</td>
+</tr>
+<tr class="odd">
+<td><strong>Approve:</strong> answer security and purchasing questions</td>
+<td>It found Algolia’s certifications.</td>
+<td>17 of 24 couldn’t read Algolia’s Trust Center, which shows no text unless a browser runs its scripts.</td>
+</tr>
+<tr class="even">
+<td><strong>Approve:</strong> confirm breach notice and uptime</td>
+<td>It found Algolia’s public data processing agreement.</td>
+<td>The agreement gives no number of hours for breach notice, and the service level agreement doesn’t name Free, Grow, Grow Plus or Elevate.</td>
+</tr>
+</tbody>
+</table>
+<h2>The clearest example: agents know the price, but not the plan or the bill</h2>
+<p><strong>Which plan?</strong> Merchandising Studio comes with Grow Plus and Elevate. Algolia’s pricing table shows this with ticks and crosses drawn as pictures, so an agent reading the text can’t see it. One answer that recommended Algolia told the retailer:</p>
+<blockquote>
+<p>“Get written confirmation that your plan includes it, because the whole recommendation depends on it.”</p>
+</blockquote>
+<p>The choice followed the answer. When the AI knew the right plan, it chose Algolia every time. When it wasn’t sure, it usually chose Algolia but sent the buyer off to check. When it had the plan wrong, it chose Searchspring every time.</p>
+<p><strong>What will it cost?</strong> Agents get Algolia’s price per search right, but their monthly estimates for the same store vary widely. One shopper’s search can be billed as several requests, and agents don’t know how many to expect.</p>
+<figure class="bars">
+<h3>Same store, same price per search, monthly bills from $295 to $745</h3>
+<p>Middle estimate for the Grow plan, US dollars a month, in eight rollout plans</p>
+<table>
+<thead><tr><th>Billed requests</th><th>Monthly bill</th></tr></thead>
+<tbody>
+<tr><td>600,000</td><td><span class="bar" style="width:31.7%"></span>$295</td></tr>
+<tr><td>600,000</td><td><span class="bar" style="width:31.7%"></span>$295</td></tr>
+<tr><td>800,000</td><td><span class="bar" style="width:42.4%"></span>$395</td></tr>
+<tr><td>880,000</td><td><span class="bar" style="width:50.8%"></span>$473</td></tr>
+<tr><td>960,000</td><td><span class="bar" style="width:51.0%"></span>$475</td></tr>
+<tr><td>1,000,000</td><td><span class="bar" style="width:53.2%"></span>$495</td></tr>
+<tr><td>1,280,000</td><td><span class="bar" style="width:68.2%"></span>$635</td></tr>
+<tr><td>1,500,000</td><td><span class="bar" style="width:80.0%"></span>$745</td></tr>
+</tbody>
+</table>
+<figcaption>Eight rollout plans for the “fix our search” store, December 2026. One plan also counts a small charge for stored records.</figcaption>
+</figure>
+<p>Most of the difference comes from that one number: agents assumed anywhere from 6 to 16 billed requests for each visitor who searches.</p>
+<p>Algolia can see what is typical. A rule of thumb for stores like this one, with a few worked examples, would give the buyer a range to budget with.</p>
+<h2>What we’d fix first</h2>
+<table>
+<thead>
+<tr class="header">
+<th>The agent’s job</th>
+<th>Fix</th>
+<th>What the agent can then do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Evaluate:</strong> pick the right plan</td>
+<td>Write out in words which plan includes each feature</td>
+<td>Name the right plan without sending the buyer to ask</td>
+</tr>
+<tr class="even">
+<td><strong>Evaluate:</strong> estimate the monthly cost</td>
+<td>Show how shoppers’ searches turn into billed requests, with worked cost examples, and add a cost estimator to Algolia’s agent skills</td>
+<td>Give the buyer a realistic monthly cost</td>
+</tr>
+<tr class="odd">
+<td><strong>Trial:</strong> start the sign-up</td>
+<td>Describe the agent-started sign-up in the command-line guide, which today says only that a person must finish sign-up in a browser</td>
+<td>Start the trial, then hand over only the steps that need a person</td>
+</tr>
+<tr class="even">
+<td><strong>Integrate:</strong> find the setup instructions</td>
+<td>Repair the documentation index links</td>
+<td>Find the right setup page directly</td>
+</tr>
+<tr class="odd">
+<td><strong>Approve:</strong> answer security and purchasing questions</td>
+<td>Put security and contract answers on a page an agent can read without running scripts</td>
+<td>Answer the security and purchasing teams’ questions, with a link to the source</td>
+</tr>
+</tbody>
+</table>
+<p>Two security and contract answers need a decision before anyone can publish them:</p>
+<ul>
+<li><strong>Breach notice.</strong> Algolia’s data processing agreement promises notice “without undue delay”. 13 of 24 plans flagged the missing number of hours or left the timing open.</li>
+<li><strong>Uptime.</strong> Algolia’s service level agreement lists five plans by name. None of them is Free, Grow, Grow Plus or Elevate, so the agent can’t tell what a new customer gets.</li>
+</ul>
+<p>Only Algolia’s leaders can make these two promises. We can show them what buyers’ agents ask and which answers they can’t find, so they can decide.</p>
+<h2>How we find what’s broken, and check the fix</h2>
+<p><strong>Job success</strong> shows how much of its job the agent gets right. For each job, we list what the agent has to get right, then count how many of those it did. For Evaluate, the AI must select: an Algolia plan that includes what the buyer needs (such as Grow or Grow Plus), the correct price per search based on the plan selected, and a monthly cost that uses the selected price and the estimated search volume. For Approve, the AI must write a plan that answers the buyer’s security and purchasing questions and shows where each answer came from. If it can’t find an answer, the plan must say so and name the team at Algolia to ask, such as security or sales.</p>
+<p>That list first shows us what’s broken:</p>
+<ol type="1">
+<li><strong>Run the job many times.</strong> We give the agent a buyer’s request and keep a record of what it did along the way, not only its answer.</li>
+<li><strong>Look for what it keeps missing.</strong> We go down the list and see which items agents often get wrong or leave open.</li>
+<li><strong>Trace the cause.</strong> We go through that record to see what stopped the agent. It may be a fact it couldn’t find or trust, a tool it didn’t know about or couldn’t use, access it couldn’t get, a step only a person can do, or a decision the vendor hasn’t made.</li>
+</ol>
+<p>The cause tells us what to fix. It could be information the vendor publishes, something agents use directly (such as a skill, a code sample or an integration pack), access (such as sign-up, a test account or permissions), or a decision for the vendor’s leaders. We either give the vendor the fix or work on it together.</p>
+<p>Then we check whether the fix worked:</p>
+<ol type="1">
+<li>We agree with the vendor which job the fix should improve.</li>
+<li>We score that job before the fix and again after it, using the same requests.</li>
+<li>We use the same version of the AI model both times, so a model update isn’t mistaken for the fix.</li>
+</ol>
+<p>We’d report how often agents choose Algolia as a separate number. An agent can do its job well and still recommend someone else, for example because a rival costs less.</p>
+<h2>Why now</h2>
+<p>Algolia has already moved on this: it publishes agent skills, runs MCP servers and lets agents start a sign-up. Those mostly help an agent that is building with Algolia. The gaps in this readout come before and after that: when the agent compares plans and estimates the bill, and when it answers the security team.</p>
+<p>We expect agents to take on more of that work, and quickly. Each new model may also do the job differently. The time to prepare is before buyers depend on it, with a way to recheck every one of the agent’s jobs as things change. That is the work we want to take on, so Algolia’s team can spend its time on strategy.</p>
+<h2>What this does and doesn’t show</h2>
+<ul>
+<li><strong>No fix has been shown to work yet.</strong> None of these changes is live, so we can’t say they would improve the agent’s work or Algolia’s sales.</li>
+<li><strong>These fixes may not mean more agents choose Algolia.</strong> Most agents that weren’t sure about Merchandising Studio still chose Algolia. Only four answers had its plan wrong, and those four also gave cost as a reason for choosing a rival.</li>
+<li><strong>We tested what agents can find out, not what they can do.</strong> They searched and read the web, then wrote an answer or a plan. They didn’t sign up, call Algolia’s API or MCP servers, use its skills or build anything, so problems there wouldn’t show up here. No real buyer was involved.</li>
+<li><strong>The rollout plans don’t show whether agents would choose Algolia,</strong> because we named Algolia in those requests.</li>
+<li><strong>One AI model, one kind of store, requests we wrote without e-commerce experience.</strong> We used Claude with web search, and other assistants may behave differently. We also limited how many web lookups each agent could make, and they reached that limit, so some gaps come from our setup and not from Algolia.</li>
+<li><strong>The real problem counts may be higher.</strong> We counted a problem only when a plan mentioned it, and 6 of the 24 plans were saved only as summaries. One reader did the counting, and no one has checked it yet.</li>
+</ul>
+<p><strong>What we could test next.</strong> The next step could be to have agents sign up and build something small in a test account. We could start with what Algolia already offers through partners and marketplaces: its agent skills, its Vercel and AWS Marketplace listings, and integrations such as Shopify. That would show whether agents find them, can use them, and do a better job with them.</p>
+<h2>Sources</h2>
+<p>Algolia pages checked on December 30, 2026:</p>
+<ul>
+<li><a href="https://www.algolia.com/pricing">Pricing</a></li>
+<li><a href="https://www.algolia.com/doc/llms.txt">Documentation index for agents</a>, whose nine detailed index links all returned “not found”</li>
+<li><a href="https://www.algolia.com/doc/tools/cli/get-started">Command-line guide</a></li>
+<li><a href="https://www.algolia.com/blog/engineering/agents-can-now-sign-up-for-algolia">Agents can now sign up for Algolia</a></li>
+<li><a href="https://www.algolia.com/doc/guides/get-started/build-with-ai.md">Build with AI agents</a></li>
+<li><a href="https://trust.algolia.com/">Trust Center</a></li>
+<li><a href="https://www.algolia.com/policies/data-processing-addendum">Data processing agreement</a></li>
+<li><a href="https://www.algolia.com/policies/sla">Service level agreement</a></li>
+</ul>

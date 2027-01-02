@@ -222,17 +222,6 @@ function testTable(r: Readout, steps: StepId[], kind: "choice" | "rollout", fixS
   }).join("")}</tbody></table>`;
 }
 
-/** What agents meant when they passed on the vendor, by buyer situation. */
-function losses(r: Readout) {
-  const l = r.decision?.losses;
-  if (!l) return "";
-  return `<h3>${esc(l.title)}</h3>
-  <p>${esc(l.lead)}</p>
-  <table class="losses"><thead><tr><th>Buyer situation</th><th>Passed on ${esc(r.vendorName)}</th><th>Chose instead</th><th>What agents meant</th></tr></thead><tbody>${l.rows.map((x) => `<tr><th scope="row">${esc(x.situation)}</th><td>${frac(x.passed)}</td><td>${esc(x.chose)}</td><td>${esc(x.meaning)}</td></tr>`).join("")}</tbody></table>
-  ${l.points.length ? `<ul>${l.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-  <p class="muted small">${esc(l.note)}</p>`;
-}
-
 /** The agents' own reasons for choosing the vendor. Shown with the evidence, labelled as what agents said, not what we observed. */
 function strengths(r: Readout) {
   const s = r.decision?.strengths;
@@ -275,7 +264,6 @@ function evidence(r: Readout, n: number) {
   ${testTable(r, CHOICE_STEPS, "choice", fixSteps)}
   ${CHOICE_STEPS.some((x) => r.intervals[x]) ? `<p class="muted small">The likely range is the 95% margin of error: where the true rate most likely sits, given this many runs.</p>` : ""}
   <p class="muted small">${esc(r.cycleSource.note)}</p>
-  ${losses(r)}
   <h3>Can the agent roll ${v} out?</h3>
   ${r.tests ? `<p class="muted small">The rollout test: ${r.tests.rolloutPlans} plans, ${v} named.</p>` : ""}
   ${testTable(r, ROLLOUT_STEPS, "rollout", fixSteps)}
@@ -516,6 +504,64 @@ export function renderPilot(r: Readout) {
     `<div class="cover"><h1>Agent standing pilot for ${esc(r.vendorName)}</h1><p>Proven lifts, fix by fix · ${esc(r.callDate)}</p></div><section class="page">${pilotBody(r)}</section>`);
 }
 
-export function renderIndex(slugs: string[]) {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Readouts</title><style>${CSS}</style></head><body><nav><span class="t">Readouts</span><a href="/">Console</a></nav><main><div class="page"><ul>${slugs.map((s) => `<li><a href="/readout/${esc(s)}/">${esc(s)}</a> · <a href="/readout/${esc(s)}/pilot">pilot offer</a></li>`).join("") || "<li>No readouts yet.</li>"}</ul></div></main></body></html>`;
+const PAGE_CSS = `
+:root{--fg:#1d1d1f;--muted:#5f6368;--line:#dedbd3;--accent:#2f5bd0}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--fg);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.pdf{position:absolute;top:14px;right:14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-size:14px;padding:6px 14px;cursor:pointer}
+main{max-width:800px;margin:0 auto;padding:56px 24px 72px;overflow-wrap:break-word}
+h1{font-size:34px;line-height:1.2;margin:0 0 6px}
+h1+p{color:var(--muted);margin:0 0 28px}
+h2{font-size:24px;line-height:1.3;margin:44px 0 12px}
+h3{font-size:17px;margin:0}
+a{color:var(--accent)}
+li{margin:8px 0}
+li p{margin:0}
+blockquote{margin:20px 0;padding:2px 20px;border-left:3px solid var(--accent);font-size:18px}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:15px;line-height:1.5}
+th{text-align:left;color:var(--muted);font-weight:600;border-bottom:2px solid var(--line);padding:8px 12px 8px 0}
+td{border-bottom:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top}
+.bars{margin:28px 0;border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.bars>p,.bars figcaption{color:var(--muted);font-size:14px;margin:2px 0 0}
+.bars table{margin:12px 0}
+.bars td{border:0;padding:4px 12px 4px 0;white-space:nowrap;vertical-align:middle}
+.bars td:first-child,.bars th:first-child{width:130px;text-align:right}
+.bars .bar{display:inline-block;height:18px;background:var(--accent);margin-right:8px;vertical-align:middle}
+@media screen and (max-width:640px){
+  body{font-size:16px}
+  main{padding:64px 18px 48px}
+  h1{font-size:28px}
+  table{font-size:14px}
+  .bars{padding:14px}
+  .bars td:first-child,.bars th:first-child{width:86px}
+}
+@media print{
+  @page{margin:16mm}
+  body{font-size:11.5pt}
+  .pdf{display:none}
+  main{max-width:none;padding:0}
+  h2,h3{break-after:avoid}
+  tr,figure,blockquote,li{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}`;
+
+/** A readout written as a document (readouts/<slug>.html). The browser tab takes the document's own title. */
+export function renderPage(content: string) {
+  const title = content.match(/<h1>([\s\S]*?)<\/h1>/)?.[1] ?? "Readout";
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title><style>${PAGE_CSS}</style></head>
+<body><button class="pdf" id="pdf" type="button">Export to PDF</button>
+<main>${content}</main>
+<script>document.getElementById("pdf").addEventListener("click", () => window.print());</script>
+</body></html>`;
+}
+
+/** pages: readouts written as a document. slugs: readouts built from a data file, which also have a pilot page. */
+export function renderIndex(pages: string[], slugs: string[]) {
+  const items = [
+    ...pages.map((s) => `<li><a href="/readout/${esc(s)}/">${esc(s)}</a></li>`),
+    ...slugs.map((s) => `<li><a href="/readout/${esc(s)}/">${esc(s)}</a> · <a href="/readout/${esc(s)}/pilot">pilot offer</a></li>`),
+  ];
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Readouts</title><style>${CSS}</style></head><body><nav><span class="t">Readouts</span><a href="/">Console</a></nav><main><div class="page"><ul>${items.join("") || "<li>No readouts yet.</li>"}</ul></div></main></body></html>`;
 }

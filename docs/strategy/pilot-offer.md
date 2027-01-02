@@ -11,7 +11,7 @@ Status: draft for Ron. Rewritten 2026-12-20 to follow his decisions in the [fres
 ### What you get, free
 
 1. **Where agents drop you, step by step:** how AI assistants frame, find, evaluate and plan e-commerce search, across the buying cycle, with what won instead and why. The first runs use briefs we wrote from public sources. Later runs use briefs you have checked for realism. A changed brief starts a new baseline.
-2. **3 to 5 fixes, ready to publish,** each one tied to a reason agents drop you. Examples: a page that sets a wrong claim straight, a page that lets an agent work out your cost at a stated load, a published answer to a standard security question, or a self-serve path where a "contact sales" step stops the agent today.
+2. **3 to 5 fixes, ready to publish,** each one tied to a reason agents drop you. Examples: a page that sets a wrong claim straight, a page that lets an agent work out your cost at a stated load, a published answer to a standard security question, a skill or code sample agents can use directly, or a self-serve path where a "contact sales" step stops the agent today.
 3. **A simulated test** of at least one fix before you publish anything.
 4. **Four weekly reruns** after you publish, with a short written result each week.
 5. **Advice for leadership:** the drops no page can fix (a real pricing or product gap), with the evidence behind each.

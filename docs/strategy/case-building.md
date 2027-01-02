@@ -56,7 +56,7 @@ Run these on every case and every variant value. Each item has caught, or would 
 4. **Test a price on paper.** Price the core at two vendors' list rates by hand. If the cost is absurd for the company's size, a number is wrong.
 5. **No vendor leakage.** No vendor name, alias, product name or vendor-specific term in the core or a layer (the leak test enforces names; terms need a human read).
 6. **No built-in tilt.** Read the case as each candidate vendor's salesperson would. If one of them would say "that requirement was written for my competitor," reword it or make it a layer.
-7. **Buyer voice.** It should read like a brief a real person would write, not a test spec. Spot check: would a buyer at this company know this number?
+7. **Experienced buyer's voice.** Write as someone with experience in the field who is responsible for the work, with the numbers and rules of thumb they would know ([decision](../decisions/2026-12-31-cases-from-domain-experience.md)). It should still read like a brief a real person would write, not a test spec. Spot check: would a buyer at this company know this number?
 8. **The case fits the stage.** Stage-1 prompts stay short. Detailed requirements go in stage 2 and 3 files.
 9. **Freeze and hash.** Once runs start, the case is frozen by hash. Any fix creates a new version, and results are never mixed across versions.
 
