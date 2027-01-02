@@ -80,7 +80,10 @@
       try { data = JSON.parse(body); } catch {
         throw new Error(`The connection to the server dropped or timed out (HTTP ${res.status}: ${body.slice(0, 80)}). Work the console started, such as runs or scoring, keeps going or is saved as it finishes. Ask "status" to see where it got to.`);
       }
-      if (!res.ok) throw new Error(data.error || res.statusText);
+      if (!res.ok) {
+        // The app's own errors carry "error". The host's proxy answers with JSON too when the app doesn't respond, but only with "message".
+        throw new Error(data.error || `The server did not answer (HTTP ${res.status}${data.message ? `: ${data.message}` : ""}). The request may have been too large or taken too long. Try a smaller one. Ask "status" to see whether anything had started.`);
+      }
       messages = data.messages;
       sessionStorage.setItem("messages", JSON.stringify(messages));
       waiting.textContent = data.reply || "(no reply)";
